@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- A Thymeleaf template: plain HTML, plus th: attributes that Java fills in. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Chess Insights</h1>
+    <p>The app is running and connected to its database.</p>
+
+    <!-- th:text replaces the placeholder text with a value from Java. -->
+    <dl class="facts">
+      <dt>Database</dt>
+      <dd th:text="${db.name()}">chess_insights</dd>
+      <dt>Server</dt>
+      <dd th:text="${db.version()}">PostgreSQL</dd>
+      <dt>Checked at</dt>
+      <dd th:text="${#temporals.format(db.checkedAt(), 'yyyy-MM-dd HH:mm:ss')}">2026-01-01 12:00:00</dd>
+    </dl>
+  </main>
+</body>
+</html>

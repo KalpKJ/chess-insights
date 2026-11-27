@@ -1,0 +1,11 @@
+# Build output
+target/
+
+# Local secrets: the database password and the setup script that holds it
+local.properties
+db/local-setup.sql
+
+# Editor files
+.idea/
+*.iml
+.vscode/

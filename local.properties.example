@@ -1,0 +1,3 @@
+# Copy this file to local.properties and fill in the password you gave the
+# chess_insights database account. Git ignores local.properties.
+spring.datasource.password=
