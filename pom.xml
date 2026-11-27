@@ -42,6 +42,16 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-thymeleaf</artifactId>
     </dependency>
+    <!-- Builds and updates the database from numbered .sql files at start-up. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-flyway</artifactId>
+    </dependency>
+    <!-- Flyway's support for PostgreSQL, which it keeps in a separate module. -->
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
     <!-- The driver that lets Java talk to PostgreSQL. Only needed when running. -->
     <dependency>
       <groupId>org.postgresql</groupId>
