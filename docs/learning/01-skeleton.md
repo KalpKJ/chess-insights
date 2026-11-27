@@ -5,8 +5,8 @@ the name of its database, the PostgreSQL version and the time, all read from
 the database. That small page uses every layer the real app will use:
 
 ```
-browser  --GET /-->  HomeController (Java)  --SQL-->  PostgreSQL
-browser  <--HTML--   home.html (template)   <--row--  PostgreSQL
+browser --GET /--> HomeController --asks--> DatabaseInfoRepository --SQL--> PostgreSQL
+browser <--HTML--  home.html      <--record-- JdbcDatabaseInfoRepository <--row--
 ```
 
 Once this chain works, every later feature is "more of the same": a new URL,
@@ -22,7 +22,11 @@ chess-insights/
 └── src/main/
     ├── java/io/github/kalpkj/chessinsights/
     │   ├── ChessInsightsApplication.java    starts everything
-    │   └── HomeController.java              answers the home page
+    │   └── home/                            everything for the home page
+    │       ├── HomeController.java          answers the URL, picks the page
+    │       ├── DatabaseInfo.java            the data the page shows
+    │       ├── DatabaseInfoRepository.java  the interface: "give me the data"
+    │       └── JdbcDatabaseInfoRepository.java  the SQL that answers it
     └── resources/
         ├── application.properties           settings: which database to use
         ├── templates/home.html              the page, with gaps Java fills
@@ -32,6 +36,9 @@ chess-insights/
 `src/main/java` holds Java. `src/main/resources` holds everything else the
 app needs while running. Maven expects this layout, so it finds things
 without being told.
+
+Code is grouped by feature: everything for the home page is in the `home`
+package. Later there will be `games`, `openings` and so on.
 
 ## pom.xml: the build file
 
@@ -75,7 +82,7 @@ difference is the one line inside it. `SpringApplication.run` does a lot:
 
 1. Reads `application.properties`.
 2. Scans this package and the ones under it for classes with annotations
-   such as `@Controller`.
+   such as `@Controller` and `@Repository`.
 3. Creates one object of each, and passes in whatever each one asks for in
    its constructor (more on that below).
 4. Opens a pool of connections to PostgreSQL.
@@ -83,90 +90,27 @@ difference is the one line inside it. `SpringApplication.run` does a lot:
 
 The `@SpringBootApplication` annotation is what switches all that on.
 
-## HomeController.java: where a request becomes a page
+## Why four classes for one page?
 
-### The annotation
+The first version did everything in `HomeController`: it answered the URL
+*and* ran the SQL. That works, but it mixes two jobs. As the app grows, a
+controller full of SQL becomes hard to read and impossible to test without a
+real database. So the work is split, following two of the SOLID principles:
 
-```java
-@Controller
-public class HomeController {
-```
+- **Single responsibility.** `HomeController` only deals with the web.
+  `JdbcDatabaseInfoRepository` only deals with SQL.
+- **Dependency inversion.** The controller depends on an *interface*,
+  `DatabaseInfoRepository`, not on the class that runs SQL. Any class that
+  implements the interface can be plugged in: the real one, or a fake one in
+  a test that returns made-up data with no database at all.
 
-`@Controller` tells Spring: "this class answers web requests; create one and
-keep it." You never write `new HomeController()` yourself.
+`CONTRIBUTING.md` lists all five SOLID principles and how this project
+applies them.
 
-### Getting a JdbcTemplate: dependency injection
-
-```java
-private final JdbcTemplate jdbc;
-
-public HomeController(JdbcTemplate jdbc) {
-    this.jdbc = jdbc;
-}
-```
-
-The constructor asks for a `JdbcTemplate`. Spring already made one, connected
-to our database, so it passes that in when it creates the controller. This is
-called **dependency injection**: a class says what it needs, and something
-else supplies it. It keeps the class simple. It doesn't know the database
-address or password; it just gets a ready-to-use object.
-
-You've done the manual version in Java many times:
-`new HomeController(someJdbcTemplate)`. Spring just does the `new` for you.
-
-### Mapping a URL to a method
+## DatabaseInfo.java: the data
 
 ```java
-@GetMapping("/")
-public String home(Model model) {
-```
-
-`@GetMapping("/")` means: when a browser asks for `/` (the home page), call
-this method. A browser asking for a page is a **GET request**. Later, forms
-that change data will use POST, with `@PostMapping`.
-
-`Model` is like a `Map<String, Object>`. Whatever you put in it, the template
-can read.
-
-### The query
-
-```java
-DatabaseInfo info = jdbc.queryForObject(
-        """
-        SELECT current_database() AS name,
-               version()          AS version,
-               now()              AS checked_at
-        """,
-        (row, rowNumber) -> new DatabaseInfo(
-                row.getString("name"),
-                row.getString("version"),
-                row.getObject("checked_at", OffsetDateTime.class)));
-```
-
-Two parts:
-
-1. **The SQL**, in a Java text block (the `"""` string that can span lines).
-   It calls three built-in PostgreSQL functions. `AS name` gives each column a
-   name, so Java can ask for it by name instead of by position. This is SQL
-   from your course; Java only carries it to the database.
-
-2. **The row mapper**, the lambda `(row, rowNumber) -> ...`. A query returns
-   rows. `queryForObject` expects exactly one row, and calls the lambda to
-   turn it into a Java object. `row` is a `ResultSet` positioned on that row;
-   `row.getString("name")` reads the `name` column as a `String`.
-
-   It's the same as writing a small class that implements an interface with
-   one method, `mapRow(ResultSet row, int rowNumber)`. The lambda is the short
-   way to write that.
-
-If the query returned zero rows or two rows, `queryForObject` would throw an
-exception. For many rows, you'll use `jdbc.query(...)`, which returns a
-`List`. That comes in lesson 3.
-
-### The record
-
-```java
-record DatabaseInfo(String name, String version, OffsetDateTime checkedAt) {
+public record DatabaseInfo(String name, String version, LocalDateTime checkedAt) {
 }
 ```
 
@@ -175,15 +119,125 @@ This one line gives you a constructor, the methods `name()`, `version()` and
 `checkedAt()`, plus `equals`, `hashCode` and `toString`. Records arrived in
 Java 16, so your course may not have used them yet.
 
-### Choosing the page
+## DatabaseInfoRepository.java: the interface
 
 ```java
-model.addAttribute("db", info);
-return "home";
+public interface DatabaseInfoRepository {
+    DatabaseInfo fetch();
+}
 ```
 
-Put the record in the model as `db`, then return the template's name. Spring
-finds `templates/home.html`, fills it in, and sends the HTML to the browser.
+A plain Java interface: "something that can fetch a `DatabaseInfo`". It says
+nothing about SQL. "Repository" is the usual name for a class whose job is
+reading and writing stored data.
+
+## JdbcDatabaseInfoRepository.java: the SQL
+
+```java
+@Repository
+class JdbcDatabaseInfoRepository implements DatabaseInfoRepository {
+```
+
+`@Repository` tells Spring: "create one of these and keep it." The class is
+not `public`: nothing outside the `home` package needs to know it exists.
+Everyone else only sees the interface.
+
+### Getting a JdbcTemplate: dependency injection
+
+```java
+private final JdbcTemplate jdbc;
+
+JdbcDatabaseInfoRepository(JdbcTemplate jdbc) {
+    this.jdbc = jdbc;
+}
+```
+
+The constructor asks for a `JdbcTemplate`. Spring already made one, connected
+to our database, so it passes that in when it creates the repository. This is
+called **dependency injection**: a class says what it needs, and something
+else supplies it. The class doesn't know the database address or password;
+it just gets a ready-to-use object.
+
+You've done the manual version in Java many times:
+`new JdbcDatabaseInfoRepository(someJdbcTemplate)`. Spring just does the
+`new` for you.
+
+### The query
+
+```java
+private static final String SQL = """
+        SELECT current_database() AS name,
+               version()          AS version,
+               localtimestamp     AS checked_at
+        """;
+```
+
+The SQL sits in a Java text block (the `"""` string that can span lines). It
+calls three built-in PostgreSQL functions. `AS name` gives each column a
+name, so Java can ask for it by name instead of by position. This is SQL
+from your course; Java only carries it to the database.
+
+`localtimestamp` is the current time in the connection's time zone, which the
+driver sets to this computer's. The first version used `now()`, which came
+back in UTC: the page said 04:08 when it was 23:08 here.
+
+### Running it
+
+```java
+@Override
+public DatabaseInfo fetch() {
+    return jdbc.queryForObject(SQL, (row, rowNumber) -> new DatabaseInfo(
+            row.getString("name"),
+            row.getString("version"),
+            row.getObject("checked_at", LocalDateTime.class)));
+}
+```
+
+`queryForObject` runs the SQL and expects exactly one row back. The lambda
+`(row, rowNumber) -> ...` is the **row mapper**: it turns that row into a
+Java object. `row` is a `ResultSet` positioned on the row;
+`row.getString("name")` reads the `name` column as a `String`.
+
+It's the same as writing a small class that implements an interface with one
+method, `mapRow(ResultSet row, int rowNumber)`. The lambda is the short way
+to write that.
+
+If the query returned zero rows or two rows, `queryForObject` would throw an
+exception. For many rows, you'll use `jdbc.query(...)`, which returns a
+`List`. That comes in lesson 3.
+
+## HomeController.java: the web side
+
+```java
+@Controller
+class HomeController {
+
+    private final DatabaseInfoRepository databaseInfo;
+
+    HomeController(DatabaseInfoRepository databaseInfo) {
+        this.databaseInfo = databaseInfo;
+    }
+```
+
+`@Controller` tells Spring this class answers web requests. Its constructor
+asks for a `DatabaseInfoRepository`, the interface. Spring finds the one class
+that implements it (`JdbcDatabaseInfoRepository`) and passes that in.
+
+```java
+@GetMapping("/")
+String home(Model model) {
+    model.addAttribute("db", databaseInfo.fetch());
+    return "home";
+}
+```
+
+`@GetMapping("/")` means: when a browser asks for `/` (the home page), call
+this method. A browser asking for a page is a **GET request**. Later, forms
+that change data will use POST, with `@PostMapping`.
+
+`Model` is like a `Map<String, Object>`. The method fetches the data, puts it
+in the model as `db`, and returns the template's name. Spring finds
+`templates/home.html`, fills it in, and sends the HTML to the browser.
 
 ## home.html: the template
 
@@ -236,11 +290,18 @@ PostgreSQL has two functions for it:
 
 You'll touch all three layers:
 
-1. **SQL:** add a fourth column to the query, named with `AS size`.
-2. **Java:** add a `String size` field to the record, and read it in the row
-   mapper with `row.getString("size")`.
-3. **HTML:** add a `<dt>` and a `<dd>` to the list, using `${db.size()}`.
+1. **SQL** in `JdbcDatabaseInfoRepository`: add a fourth column, named with
+   `AS size`, and read it in the row mapper with `row.getString("size")`.
+2. **Java** in `DatabaseInfo`: add a `String size` field to the record.
+3. **HTML** in `home.html`: add a `<dt>` and a `<dd>`, using `${db.size()}`.
+
+Do it on a branch, as `CONTRIBUTING.md` describes:
+
+```
+git switch -c feature/home-database-size
+```
 
 Restart the app and reload the page. If something breaks, read the error in
 the terminal from the top: the first line usually names the problem. Then
-tell me what you wrote and what happened, and I'll review it.
+tell me what you wrote and what happened, and I'll review it before you
+commit.
