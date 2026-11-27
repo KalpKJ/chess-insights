@@ -34,8 +34,8 @@ manual step in the board settings. Carried into sprint 1.
 - Every change went through a branch, a pull request and a review.
 - CI passed on its first run, so the test database setup works on a clean
   machine, not only this one.
-- Splitting the home page into controller and repository in sprint "minus
-  one" made it testable with a stub straight away.
+- Splitting the home page into controller and repository before the sprint
+  began made it testable with a stub straight away.
 
 **To improve**
 
