@@ -1,0 +1,132 @@
+# Architecture
+
+Diagrams are written in Mermaid, so GitHub draws them and they change in the
+same pull request as the code they describe. They follow the C4 model:
+start wide (who uses the system), then zoom in (what runs where, then what's
+inside the app).
+
+Solid lines are built. Dashed lines are planned.
+
+## 1. Context: who and what the system talks to
+
+```mermaid
+flowchart LR
+    player(["Chess player<br/><i>wants to know where they go wrong</i>"])
+    app["<b>Chess Insights</b><br/>imports the player's games,<br/>finds patterns, drills mistakes"]
+    chesscom["<b>Chess.com</b><br/>public game archives<br/><i>external</i>"]
+
+    player -- "uses, in a browser" --> app
+    app -. "downloads games<br/>(HTTPS, JSON)" .-> chesscom
+```
+
+## 2. Containers: what runs where
+
+```mermaid
+flowchart LR
+    browser["<b>Browser</b><br/>HTML and CSS,<br/>HTMX later"]
+    subgraph server ["Server"]
+        app["<b>Web app</b><br/>Java 21, Spring Boot 4<br/>pages, import, insights"]
+        db[("<b>PostgreSQL 17</b><br/>games, positions,<br/>openings, drills")]
+    end
+    chesscom["<b>Chess.com API</b><br/><i>external</i>"]
+
+    browser -- "HTTP: pages and forms" --> app
+    app -- "SQL over JDBC" --> db
+    app -. "HTTPS: monthly archives" .-> chesscom
+```
+
+Two containers we own: the app and its database. The browser gets finished
+HTML from the server; there is no separate JavaScript frontend (KISS).
+
+## 3. Components: inside the web app
+
+Code is grouped by feature. Every feature has the same layers, and calls
+only go one way: down.
+
+```mermaid
+flowchart TB
+    subgraph web ["Web layer: URLs, forms, templates"]
+        homeC["HomeController"]
+        gamesC["GamesController"]:::planned
+        insightsC["InsightsController"]:::planned
+        drillsC["DrillsController"]:::planned
+    end
+
+    subgraph logic ["Service layer: rules, only where there are rules"]
+        importS["GameImportService"]:::planned
+        drillS["DrillScheduler"]:::planned
+    end
+
+    subgraph data ["Repository layer: interfaces, with JDBC implementations holding the SQL"]
+        homeR["DatabaseInfoRepository"]
+        gamesR["GameRepository"]:::planned
+        statsR["OpeningStatsRepository"]:::planned
+        drillR["DrillRepository"]:::planned
+    end
+
+    client["ChessComClient<br/>(interface)"]:::planned
+    db[("PostgreSQL")]
+    chesscom["Chess.com API"]
+
+    homeC --> homeR
+    gamesC -.-> importS
+    importS -.-> client
+    importS -.-> gamesR
+    insightsC -.-> statsR
+    drillsC -.-> drillS
+    drillS -.-> drillR
+
+    homeR --> db
+    gamesR -.-> db
+    statsR -.-> db
+    drillR -.-> db
+    client -.-> chesscom
+
+    classDef planned stroke-dasharray: 5 5
+```
+
+The rules that keep it this way:
+
+- **Down only.** A controller calls a service or a repository; a repository
+  never calls a controller. No layer skips upward.
+- **Least knowledge.** A controller talks to the object directly below it.
+  It never reaches through it (`service.repository().jdbc()`).
+- **Interfaces at the edges.** Anything that leaves the app (the database,
+  Chess.com) sits behind an interface, so tests can swap in a stub or fake.
+- **Services only where there are rules.** The home page has no rules, so its
+  controller talks straight to its repository. Importing games has rules
+  (skip duplicates, keep going after a bad game), so it gets a service.
+
+## 4. A request, step by step: the home page today
+
+```mermaid
+sequenceDiagram
+    actor P as Player
+    participant B as Browser
+    participant C as HomeController
+    participant R as JdbcDatabaseInfoRepository
+    participant D as PostgreSQL
+
+    P->>B: opens localhost:8080
+    B->>C: GET /
+    C->>R: fetch()
+    R->>D: SELECT current_database(), version(), localtimestamp
+    D-->>R: one row
+    R-->>C: DatabaseInfo
+    C-->>B: home.html, filled in
+    B-->>P: the page
+```
+
+Every page in the app will follow this same path.
+
+## 5. How each layer is tested
+
+| Layer | Test kind | Stand-ins | Database |
+|---|---|---|---|
+| Controllers | Unit test, plus a web slice test for the HTML | Stub or fake repositories and services | None |
+| Services | Unit tests | Fakes for repositories, a stub for the Chess.com client | None |
+| Repositories (the SQL) | Integration tests | None: the SQL is what's being tested | `chess_insights_test` |
+| The whole app | One smoke test: it starts | None | `chess_insights_test` |
+
+Most tests are fast unit tests. Fewer tests are slow ones that need a
+database. That's the test pyramid.
