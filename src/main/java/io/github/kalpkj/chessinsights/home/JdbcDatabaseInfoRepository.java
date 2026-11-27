@@ -1,6 +1,6 @@
 package io.github.kalpkj.chessinsights.home;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -12,7 +12,7 @@ class JdbcDatabaseInfoRepository implements DatabaseInfoRepository {
     private static final String SQL = """
             SELECT current_database() AS name,
                    version()          AS version,
-                   now()              AS checked_at
+                   localtimestamp     AS checked_at
             """;
 
     private final JdbcTemplate jdbc;
@@ -27,6 +27,6 @@ class JdbcDatabaseInfoRepository implements DatabaseInfoRepository {
         return jdbc.queryForObject(SQL, (row, rowNumber) -> new DatabaseInfo(
                 row.getString("name"),
                 row.getString("version"),
-                row.getObject("checked_at", OffsetDateTime.class)));
+                row.getObject("checked_at", LocalDateTime.class)));
     }
 }
