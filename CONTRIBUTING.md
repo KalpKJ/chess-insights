@@ -1,5 +1,60 @@
 # How work is done here
 
+## The workflow
+
+The project runs in one-week sprints.
+
+1. **Backlog.** Every piece of work is a GitHub issue. Features are user
+   stories ("As a player, I want ..., so that ...") with acceptance criteria,
+   written with the *User story* issue form.
+2. **Sprint planning.** At the start of a sprint, pick the issues it will
+   finish and put them in that sprint's milestone.
+3. **Work.** One issue, one branch, one pull request that says
+   `Closes #12`. Tests come first (see [Testing](#testing)).
+4. **Review.** Every pull request is reviewed and must pass CI before it is
+   merged.
+5. **Sprint review and retro.** A few lines in `docs/sprints/`: what shipped,
+   what went well, what to change next time.
+
+## Definition of Done
+
+An issue is done when:
+
+- its acceptance criteria are covered by tests that were written first,
+  seen failing, and now pass;
+- all tests pass on CI;
+- the code follows the rules below;
+- the lesson, README or architecture diagram is updated if the change
+  affects them;
+- no secrets were committed;
+- the pull request is reviewed and merged.
+
+The pull request template repeats this as a checklist.
+
+## Testing
+
+Tests are written first: red (a failing test that says what's wanted), green
+(the least code that passes it), refactor (tidy up, tests still green). The
+history shows it as a `test:` commit followed by a `feat:` or `fix:` commit.
+
+Each layer has its own kind of test and stand-in ("test double"):
+
+| Layer | Test | Stand-in |
+|---|---|---|
+| Controllers | Unit, plus a web slice for the HTML | Stub or fake repository |
+| Services | Unit | Fake repositories, stub Chess.com client |
+| Repositories | Integration, against `chess_insights_test` | None: the SQL is what's tested |
+
+- **Dummy:** passed in only because a signature needs it; never used.
+- **Stub:** returns canned answers; no logic.
+- **Fake:** really works, in a simpler way (an in-memory list instead of a
+  table).
+- **Mock:** checks that a call happened. Used sparingly; tests that check
+  *what came out* survive refactoring better than tests that check *how*.
+
+Run them all with `mvn test`. Database tests need `chess_insights_test`
+(see `db/create-test-database.sql`).
+
 ## Branches
 
 `main` always builds and runs. Nothing is written on it directly.
