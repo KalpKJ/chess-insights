@@ -1,0 +1,40 @@
+# Builds the app and runs every test on each pull request and on main.
+# GitHub starts a throwaway PostgreSQL next to the build for the database tests.
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: chess_insights
+          # Only for this throwaway database, which is deleted after each run.
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: chess_insights_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U chess_insights"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and run the tests
+        run: mvn --batch-mode verify
+        env:
+          SPRING_DATASOURCE_PASSWORD: ci-only-password
