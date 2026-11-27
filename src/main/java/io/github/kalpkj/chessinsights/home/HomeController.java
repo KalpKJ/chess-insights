@@ -1,4 +1,4 @@
-package io.github.kalpkj.chessinsights;
+package io.github.kalpkj.chessinsights.home;
 
 import java.time.OffsetDateTime;
 
@@ -44,9 +44,5 @@ public class HomeController {
 
         // Show src/main/resources/templates/home.html.
         return "home";
-    }
-
-    /** What the home page shows about the database. */
-    record DatabaseInfo(String name, String version, OffsetDateTime checkedAt) {
     }
 }
