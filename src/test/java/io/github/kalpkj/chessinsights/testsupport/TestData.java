@@ -74,4 +74,22 @@ public final class TestData {
     public long insertGame() {
         return insertGame(aGame(insertPlayer("white"), insertPlayer("black")));
     }
+
+    // --- positions and moves ---
+
+    public long insertPosition(String fen) {
+        return jdbc.queryForObject("INSERT INTO positions (fen) VALUES (?) RETURNING id", Long.class, fen);
+    }
+
+    public long insertMove(long fromPositionId, long toPositionId, String uci, String san) {
+        return jdbc.queryForObject("""
+                INSERT INTO moves (from_position_id, to_position_id, uci, san)
+                VALUES (?, ?, ?, ?)
+                RETURNING id
+                """, Long.class, fromPositionId, toPositionId, uci, san);
+    }
+
+    public void insertGameMove(long gameId, int ply, long moveId) {
+        jdbc.update("INSERT INTO game_moves (game_id, ply, move_id) VALUES (?, ?, ?)", gameId, ply, moveId);
+    }
 }
