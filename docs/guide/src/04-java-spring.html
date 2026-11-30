@@ -1,0 +1,135 @@
+<section class="chapter" id="java-spring" data-num="4" data-title="Java, Spring and Maven" style="--c: var(--orange)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">☕</span>
+    <div class="num">Chapter 4</div>
+    <h2>Java, Spring and Maven: the parts we use</h2>
+    <p>You know Java. These are the pieces of Java and Spring Boot in this project that a university course usually doesn't cover, each explained with the code where it appears.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <h3>Maven: the build tool</h3>
+  <p>In your courses you probably compiled with <code>javac</code> or pressed Run in an IDE. A real project has dozens of libraries, tests, and steps to package the result. <b>Maven</b> does all of it from one file (<code>pom.xml</code>) with one command.</p>
+  <p>Maven works in <b>phases</b>, always in this order. Asking for a phase runs every phase before it too:</p>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--amber)"><b>validate</b>is pom.xml OK?</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--orange)"><b>compile</b><code>src/main/java</code> → <code>target/classes</code></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--pink)"><b>test-compile</b>compile <code>src/test/java</code></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>test</b>run every test</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--cyan)"><b>package</b>build <code>target/chess-insights-0.1.0.jar</code></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--violet)"><b>verify</b>final checks (CI runs this)</div>
+    </div>
+    <figcaption>Maven's lifecycle. <code>mvn test</code> runs the first four; <code>mvn verify</code> runs all six.</figcaption>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>mvn compile</code></td><td>Just compile the app. Quick check that the code has no syntax errors.</td></tr>
+    <tr><td><code>mvn test</code></td><td>Compile everything and run every test. The one you'll use most.</td></tr>
+    <tr><td><code>mvn verify</code></td><td>Everything, including packaging. What CI runs.</td></tr>
+    <tr><td><code>mvn spring-boot:run</code></td><td>Compile and start the app. Not a phase: a "goal" added by the Spring Boot plugin.</td></tr>
+    <tr><td><code>mvn clean</code></td><td>Delete <code>target/</code>. Rarely needed; useful when something is behaving strangely.</td></tr>
+    <tr><td><code>mvn -q ...</code></td><td>Quiet: only print warnings and errors.</td></tr>
+  </table></div>
+
+  <h3>Annotations: the @ words</h3>
+  <p>An <b>annotation</b> is a label starting with <code>@</code> placed on a class, method or field. By itself it does nothing; it's information that other code (here, Spring and JUnit) reads and acts on.</p>
+  <div class="box plain"><span class="tag">In plain words</span><p>Sticky notes. A sticky note saying "fragile" on a box doesn't make the box fragile; it tells the delivery person how to treat it. <code>@Controller</code> on a class tells Spring "treat this as a web controller".</p></div>
+  <div class="tw"><table>
+    <tr><th>Annotation</th><th>Where</th><th>Tells ... to ...</th></tr>
+    <tr><td><code>@SpringBootApplication</code></td><td>ChessInsightsApplication</td><td>Spring Boot: this is the app; scan this package and below</td></tr>
+    <tr><td><code>@Controller</code></td><td>HomeController</td><td>Spring: create one of these; it answers web requests</td></tr>
+    <tr><td><code>@GetMapping("/")</code></td><td>HomeController.home</td><td>Spring: call this method for <code>GET /</code></td></tr>
+    <tr><td><code>@Repository</code></td><td>JdbcDatabaseInfoRepository</td><td>Spring: create one of these; it accesses data</td></tr>
+    <tr><td><code>@Override</code></td><td>JdbcDatabaseInfoRepository.fetch</td><td>The compiler: check this really implements an interface method</td></tr>
+    <tr><td><code>@Test</code></td><td>every test method</td><td>JUnit: run this as a test</td></tr>
+    <tr><td><code>@ParameterizedTest</code> + <code>@ValueSource</code></td><td>PositionsSchemaTest</td><td>JUnit: run this test once per listed value</td></tr>
+    <tr><td><code>@BeforeEach</code></td><td>schema tests' <code>setUp()</code></td><td>JUnit: run this before every test</td></tr>
+    <tr><td><code>@JdbcTest</code>, <code>@WebMvcTest</code>, <code>@SpringBootTest</code></td><td>test classes</td><td>Spring: start this much of the app for the test (chapter 6)</td></tr>
+    <tr><td><code>@ActiveProfiles("test")</code></td><td>database tests</td><td>Spring: use the "test" profile (the test database)</td></tr>
+    <tr><td><code>@Autowired</code></td><td>test fields</td><td>Spring: fill this field with the matching object</td></tr>
+  </table></div>
+
+  <h3>Beans and dependency injection</h3>
+  <p>When the app starts, Spring scans for classes with <code>@Controller</code>, <code>@Repository</code> (and a few others), creates <b>one object of each</b>, and keeps them. These Spring-managed objects are called <b>beans</b>. Spring also makes beans of its own, such as the <code>JdbcTemplate</code> already connected to our database.</p>
+  <p>To create a bean, Spring calls its constructor. If the constructor asks for something, Spring passes in the bean of that type:</p>
+  <pre data-label="HomeController.java"><code class="lang-java">HomeController(DatabaseInfoRepository databaseInfo) {
+    this.databaseInfo = databaseInfo;
+}</code></pre>
+  <p>Spring sees "this needs a <code>DatabaseInfoRepository</code>", finds the one bean that implements that interface (<code>JdbcDatabaseInfoRepository</code>), and passes it in. That's <b>dependency injection</b>: a class declares what it needs, and something else supplies it.</p>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--cyan)"><b>Spring creates</b>JdbcTemplate (connected to the DB)</div><div class="arrow">→ passed into →</div>
+      <div class="node" style="--nc: var(--blue)"><b>JdbcDatabaseInfoRepository</b>(constructor asks for a JdbcTemplate)</div><div class="arrow">→ passed into →</div>
+      <div class="node" style="--nc: var(--pink)"><b>HomeController</b>(constructor asks for a DatabaseInfoRepository)</div>
+    </div>
+    <figcaption>Spring builds the objects bottom-up and wires them together at start-up.</figcaption>
+  </figure>
+  <p>You've written the manual version many times: <code>new HomeController(new JdbcDatabaseInfoRepository(jdbcTemplate))</code>. Spring just does the <code>new</code>s for you, in the right order. The big win shows up in tests: a test can do the <code>new</code> itself and pass in a stand-in, like <code>new HomeController(new StubDatabaseInfoRepository(...))</code>.</p>
+  <div class="box warn"><span class="tag">Watch out</span><p>If a constructor asks for something no bean provides, the app refuses to start with "Parameter 0 of constructor ... required a bean of type ... that could not be found". That's what the smoke test (chapter 6) exists to catch.</p></div>
+
+  <h3>Records</h3>
+  <pre data-label="DatabaseInfo.java"><code class="lang-java">public record DatabaseInfo(String name, String version, LocalDateTime checkedAt) {
+}</code></pre>
+  <p>A <b>record</b> (Java 16+) is a short way to write a class that only carries data and never changes. That one line gives you:</p>
+  <ul>
+    <li>three private final fields;</li>
+    <li>a constructor taking all three;</li>
+    <li>"accessor" methods <code>name()</code>, <code>version()</code>, <code>checkedAt()</code> (no <code>get</code> prefix);</li>
+    <li><code>equals</code>, <code>hashCode</code> and <code>toString</code> that compare and print every field.</li>
+  </ul>
+  <p>The same class written the old way would be about 40 lines. Because <code>equals</code> compares fields, a test can check <code>assertThat(model.getAttribute("db")).isEqualTo(INFO)</code>.</p>
+
+  <h3>Interfaces and package-private classes</h3>
+  <pre data-label="DatabaseInfoRepository.java"><code class="lang-java">public interface DatabaseInfoRepository {
+    DatabaseInfo fetch();
+}</code></pre>
+  <pre data-label="JdbcDatabaseInfoRepository.java (first line)"><code class="lang-java">class JdbcDatabaseInfoRepository implements DatabaseInfoRepository {</code></pre>
+  <p>Notice the class has no <code>public</code>. A class with no access modifier is <b>package-private</b>: only code in the same package (<code>home</code>) can see it. Everything else only sees the public interface. That's deliberate (the principle of least knowledge, chapter 11): outsiders can't depend on the SQL class, so it can change freely.</p>
+
+  <h3>Text blocks</h3>
+  <pre data-label="JdbcDatabaseInfoRepository.java"><code class="lang-java">private static final String SQL = """
+        SELECT current_database() AS name,
+               version()          AS version,
+               localtimestamp     AS checked_at
+        """;</code></pre>
+  <p>A <b>text block</b> (Java 15+) is a string between triple quotes that can span lines, with the indentation removed automatically. Perfect for SQL, which would otherwise be a mess of <code>"..." + "..."</code>.</p>
+
+  <h3>Lambdas: the row mapper</h3>
+  <pre data-label="JdbcDatabaseInfoRepository.fetch()"><code class="lang-java">return jdbc.queryForObject(SQL, (row, rowNumber) -> new DatabaseInfo(
+        row.getString("name"),
+        row.getString("version"),
+        row.getObject("checked_at", LocalDateTime.class)));</code></pre>
+  <p><code>(row, rowNumber) -> new DatabaseInfo(...)</code> is a <b>lambda</b>: a small function written inline. <code>queryForObject</code> needs to know "how do I turn one row of the result into a Java object?", and the lambda is the answer. It's the short form of writing a whole class:</p>
+  <pre data-label="The same thing without a lambda" data-nocopy><code class="lang-java">class DatabaseInfoMapper implements RowMapper&lt;DatabaseInfo&gt; {
+    public DatabaseInfo mapRow(ResultSet row, int rowNumber) throws SQLException {
+        return new DatabaseInfo(row.getString("name"), row.getString("version"),
+                row.getObject("checked_at", LocalDateTime.class));
+    }
+}</code></pre>
+  <p><code>row</code> is a <b>ResultSet</b> positioned on one row. <code>row.getString("name")</code> reads the column called <code>name</code>, which is why the SQL says <code>AS name</code>: it names the column so Java can ask for it by name.</p>
+  <div class="tw"><table>
+    <tr><th>JdbcTemplate method</th><th>Use when the query returns...</th></tr>
+    <tr><td><code>queryForObject(sql, mapper, args...)</code></td><td>exactly one row (zero or two rows throws an exception)</td></tr>
+    <tr><td><code>queryForObject(sql, Integer.class, args...)</code></td><td>exactly one row with one column, e.g. <code>count(*)</code></td></tr>
+    <tr><td><code>query(sql, mapper, args...)</code></td><td>any number of rows, as a <code>List</code></td></tr>
+    <tr><td><code>queryForList(sql, args...)</code></td><td>any number of rows, as a list of maps (column → value). Used in tests</td></tr>
+    <tr><td><code>update(sql, args...)</code></td><td>nothing: it's an <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code>. Returns how many rows changed</td></tr>
+  </table></div>
+  <p>The <code>?</code> marks in SQL are <b>parameters</b>, filled with the extra arguments in order: <code>jdbc.queryForObject("SELECT username FROM players WHERE id = ?", String.class, id)</code>. Never glue values into SQL with <code>+</code>: parameters are what protect against <b>SQL injection</b> (someone typing SQL into a form field to run their own commands).</p>
+
+  <h3>Thymeleaf templates</h3>
+  <p>A Thymeleaf template is a normal HTML file plus <code>th:</code> attributes, which Thymeleaf replaces with real values before the page is sent.</p>
+  <div class="tw"><table>
+    <tr><th>Syntax</th><th>Means</th></tr>
+    <tr><td><code>th:text="${db.name()}"</code></td><td>Replace this element's text with the value. <code>db</code> is what the controller put in the model.</td></tr>
+    <tr><td><code>${...}</code></td><td>An expression: read from the model, call methods</td></tr>
+    <tr><td><code>#temporals.format(date, 'yyyy-MM-dd HH:mm:ss')</code></td><td>A helper that formats dates and times</td></tr>
+    <tr><td>Later: <code>th:each</code>, <code>th:if</code>, <code>th:href</code></td><td>Repeat for each item in a list; show only if; build a link</td></tr>
+  </table></div>
+  <p>The text inside the tag (like <code>chess_insights</code> in <code>&lt;dd th:text="..."&gt;chess_insights&lt;/dd&gt;</code>) is a placeholder that's thrown away. It just makes the file look sensible when opened directly in a browser. Thymeleaf also <b>escapes</b> values: if a username contained <code>&lt;script&gt;</code>, it would be shown as text, not run. That protects against cross-site scripting.</p>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">What would happen if you deleted <code>@Repository</code> from <code>JdbcDatabaseInfoRepository</code>?</p><button type="button">Show answer</button><div class="a"><p>Spring would no longer create it as a bean, so nothing would implement <code>DatabaseInfoRepository</code>. <code>HomeController</code>'s constructor would have nothing to receive, and the app would refuse to start. The smoke test would fail.</p></div></div>
+  <div class="quiz"><p class="q">What's the difference between <code>mvn test</code> and <code>mvn verify</code>?</p><button type="button">Show answer</button><div class="a"><p><code>verify</code> is a later phase: it does everything <code>test</code> does, then packages the app into a jar and runs final checks. CI uses <code>verify</code> to prove the app also packages correctly.</p></div></div>
+  <div class="quiz"><p class="q">Why is the SQL's column called <code>AS checked_at</code>?</p><button type="button">Show answer</button><div class="a"><p>So the row mapper can read it by name with <code>row.getObject("checked_at", ...)</code>. Without a name, PostgreSQL would call the column <code>localtimestamp</code>, and the code would have to match that or use a column number.</p></div></div>
+</section>

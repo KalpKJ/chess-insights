@@ -1,0 +1,431 @@
+<section class="chapter" id="database" data-num="5" data-title="The database" style="--c: var(--cyan)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">🗄️</span>
+    <div class="num">Chapter 5</div>
+    <h2>The database</h2>
+    <p>Where the data lives, how PostgreSQL is organised, how Flyway builds the tables, every table and constraint, and why each design decision went the way it did.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <h3>PostgreSQL in one picture</h3>
+  <p><b>PostgreSQL</b> (often "Postgres") is a database <b>server</b>: a program that runs in the background, stores data on disk, and answers SQL sent to it over the network. On your PC it runs as a Windows service called <code>postgresql-x64-17</code>, set to start automatically, so it's always on. Its files are in <code>C:\Program Files\PostgreSQL\17\data</code>. You never open those files yourself; everything goes through SQL.</p>
+  <p>One PostgreSQL server holds several things, nested like folders:</p>
+  <figure class="fig">
+    <div class="layers">
+      <div class="layer" style="--lc: var(--cyan)"><b>Server (also called a cluster)</b><small>The one running PostgreSQL 17 program, listening on port 5432.</small></div>
+      <div class="layer" style="--lc: var(--blue); margin-left: 1.5rem"><b>Databases</b><small><code>postgres</code> (comes with it), <code>chess_insights</code> (the app's real data), <code>chess_insights_test</code> (the tests'). Completely separate from each other.</small></div>
+      <div class="layer" style="--lc: var(--violet); margin-left: 3rem"><b>Schemas</b><small>Folders inside a database. We only use the default one, <code>public</code>.</small></div>
+      <div class="layer" style="--lc: var(--pink); margin-left: 4.5rem"><b>Tables and views</b><small><code>players</code>, <code>games</code>, <code>positions</code>, <code>moves</code>, <code>game_moves</code>, the view <code>player_games</code>, and Flyway's <code>flyway_schema_history</code>.</small></div>
+      <div class="layer" style="--lc: var(--amber); margin-left: 6rem"><b>Rows and columns</b><small>The data itself.</small></div>
+    </div>
+    <figcaption>How PostgreSQL is organised, from biggest to smallest.</figcaption>
+  </figure>
+  <p>Beside the databases, the server keeps <b>roles</b> (accounts):</p>
+  <div class="tw"><table>
+    <tr><th>Role</th><th>Password</th><th>Can do</th><th>Used by</th></tr>
+    <tr><td><code>postgres</code></td><td>yours, chosen when you installed PostgreSQL</td><td>Everything (superuser)</td><td>You, only for setup (creating accounts and databases)</td></tr>
+    <tr><td><code>chess_insights</code></td><td>generated, in <code>local.properties</code></td><td>Only its own two databases, which it owns</td><td>The app and the tests</td></tr>
+  </table></div>
+  <p>Why two accounts? If the app had a bug (or was ever attacked), the most it could damage is its own data, never anything else on the server. That's the <b>principle of least privilege</b>.</p>
+
+  <h3>Three databases, and why</h3>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--cyan)"><span class="em">💻</span><b>chess_insights</b>on your PC. The real one the app uses when you run it. Will hold your games.</div>
+      <div class="node" style="--nc: var(--green)"><span class="em">🧪</span><b>chess_insights_test</b>on your PC. Only tests use it. Each test cleans up after itself.</div>
+      <div class="node" style="--nc: var(--violet)"><span class="em">☁️</span><b>CI's database</b>on GitHub's machine. Created fresh for every CI run, deleted after.</div>
+      <div class="node" style="--nc: var(--gray, var(--muted))"><span class="em">🌍</span><b>Hosted database</b>Sprint 6: on a server, for the public app.</div>
+    </div>
+    <figcaption>Every one of these must have exactly the same tables. That's Flyway's job.</figcaption>
+  </figure>
+
+  <h3>Flyway: how the tables get built</h3>
+  <p>In your course you probably type <code>CREATE TABLE ...</code> into psql or pgAdmin. That works for one database, but we have three (soon four) that must always match exactly. If you added a column by hand to one, the others wouldn't have it.</p>
+  <p>Instead, every change to the database structure (the <b>schema</b>) is a numbered SQL file called a <b>migration</b>, kept in Git next to the code. <b>Flyway</b> runs them.</p>
+  <figure class="fig">
+    <ol class="steps">
+      <li><b>The app starts</b> (or a test starts the app).</li>
+      <li><b>Flyway reads <code>flyway_schema_history</code></b>, its own table listing every migration already applied to <i>this</i> database. (On a brand-new database, it creates that table first.)</li>
+      <li><b>It compares</b> with the files in <code>src/main/resources/db/migration</code>. It also checks that files it ran before haven't changed, using a checksum (a fingerprint of the file's contents).</li>
+      <li><b>It runs each newer file</b>, in version order, each inside a transaction: if a file fails halfway, its changes are undone and the app stops.</li>
+      <li><b>It records</b> each one in <code>flyway_schema_history</code>, so it's never run twice.</li>
+    </ol>
+    <figcaption>What Flyway does every time the app starts. On an up-to-date database, steps 4 and 5 have nothing to do.</figcaption>
+  </figure>
+  <p>The result: start the app against <i>any</i> database (empty, half-built or current) and it ends up with exactly the same schema.</p>
+  <div class="tw"><table>
+    <tr><th>File</th><th>Creates</th><th>Sprint / issue</th></tr>
+    <tr><td><code>V1__create_players.sql</code></td><td>players table</td><td>1 / #13</td></tr>
+    <tr><td><code>V2__create_games.sql</code></td><td>games table and its constraints</td><td>1 / #13</td></tr>
+    <tr><td><code>V3__create_player_games_view.sql</code></td><td>player_games view</td><td>1 / #13</td></tr>
+    <tr><td><code>V4__create_positions.sql</code></td><td>positions table</td><td>1 / #14</td></tr>
+    <tr><td><code>V5__create_moves.sql</code></td><td>moves table</td><td>1 / #14</td></tr>
+    <tr><td><code>V6__create_game_moves.sql</code></td><td>game_moves table</td><td>1 / #14</td></tr>
+  </table></div>
+  <p>The naming rule is strict: capital <code>V</code>, the version number, <b>two</b> underscores, a description with single underscores, <code>.sql</code>.</p>
+  <div class="box warn"><span class="tag">Watch out: never edit a migration that has run</span>
+    <p>Once a migration has been applied anywhere, it's history. If you edit <code>V2</code> after it ran, Flyway sees the checksum changed and refuses to start: <i>"Migration checksum mismatch for migration version 2"</i>. To change the schema, add a new file, for example <code>V7__add_rating_to_players.sql</code>. The old databases can't un-run V2, but they can all run V7.</p>
+  </div>
+
+  <h3>Data types used</h3>
+  <div class="tw"><table>
+    <tr><th>Type</th><th>Holds</th><th>Used for</th></tr>
+    <tr><td><code>bigint</code></td><td>whole numbers up to about 9 quintillion (8 bytes)</td><td>every <code>id</code> and foreign key</td></tr>
+    <tr><td><code>integer</code></td><td>whole numbers up to about 2 billion (4 bytes)</td><td>ratings</td></tr>
+    <tr><td><code>smallint</code></td><td>whole numbers up to 32,767 (2 bytes)</td><td><code>ply</code> (no game has 32,767 half-moves)</td></tr>
+    <tr><td><code>text</code></td><td>text of any length</td><td>usernames, URLs, results, FEN, PGN</td></tr>
+    <tr><td><code>boolean</code></td><td>true or false</td><td><code>rated</code></td></tr>
+    <tr><td><code>uuid</code></td><td>a 128-bit unique ID like <code>6f4deb88-7718-11e3-8016-000000000000</code></td><td>Chess.com's IDs for players and games</td></tr>
+    <tr><td><code>timestamptz</code></td><td>an exact moment in time, time-zone aware</td><td><code>ended_at</code></td></tr>
+  </table></div>
+
+  <h3>Constraints: rules the database enforces</h3>
+  <p>A <b>constraint</b> is a rule written into a table. PostgreSQL checks it on every insert and update, and refuses the change if it's broken. These are the kinds we use:</p>
+  <div class="tw"><table>
+    <tr><th>Constraint</th><th>Means</th><th>Example</th></tr>
+    <tr><td><code>PRIMARY KEY</code></td><td>Identifies each row. Unique and never null. Automatically indexed.</td><td><code>id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY</code></td></tr>
+    <tr><td><code>GENERATED ALWAYS AS IDENTITY</code></td><td>PostgreSQL picks the number (1, 2, 3, ...). Inserting your own value is refused.</td><td>every <code>id</code></td></tr>
+    <tr><td><code>NOT NULL</code></td><td>Must have a value.</td><td><code>black_player_id ... NOT NULL</code></td></tr>
+    <tr><td><code>UNIQUE</code></td><td>No two rows may have the same value (or combination).</td><td><code>url text NOT NULL UNIQUE</code></td></tr>
+    <tr><td><code>REFERENCES</code> (foreign key)</td><td>The value must exist as a primary key in another table.</td><td><code>white_player_id ... REFERENCES players (id)</code></td></tr>
+    <tr><td><code>CHECK (...)</code></td><td>A true/false condition every row must satisfy.</td><td><code>CHECK (white_rating &gt;= 0)</code></td></tr>
+    <tr><td><code>CONSTRAINT name ...</code></td><td>Gives a constraint a name, which then appears in error messages.</td><td><code>CONSTRAINT different_players CHECK (...)</code></td></tr>
+    <tr><td><code>ON DELETE CASCADE</code></td><td>When the referenced row is deleted, delete this row too.</td><td>game_moves rows go with their game</td></tr>
+  </table></div>
+  <div class="box plain"><span class="tag">Why rules belong in the database</span>
+    <p>The Java import will also check its data. So why repeat the rules in the tables? Because the database is the <b>last line of defence</b>. Code has bugs, and later there may be more code writing to these tables. A constraint holds for every insert from anywhere, forever. If a bug ever tries to store a draw "ended by checkmate", the database refuses it and the bug is found immediately, instead of quietly corrupting your statistics.</p>
+  </div>
+
+  <h3>The tables, one by one</h3>
+
+  <h4>players (V1)</h4>
+  <pre data-label="V1__create_players.sql"><code class="lang-sql">CREATE TABLE players (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    chess_com_uuid uuid NOT NULL UNIQUE,
+    username       text NOT NULL
+);</code></pre>
+  <p>Everyone who appears in an imported game: you and every opponent. Three columns:</p>
+  <ul>
+    <li><code>id</code>: our own number for the player. Foreign keys point here.</li>
+    <li><code>chess_com_uuid</code>: Chess.com's permanent ID for the player. <b>UNIQUE</b>, so each player is stored once however many games they appear in.</li>
+    <li><code>username</code>: just a label. Chess.com lets people change usernames, so a username can't identify anyone. (This was discovered by looking at real data first.)</li>
+  </ul>
+
+  <h4>games (V2)</h4>
+  <pre data-label="V2__create_games.sql (shortened slightly)"><code class="lang-sql">CREATE TABLE games (
+    id               bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    chess_com_uuid   uuid NOT NULL UNIQUE,
+    url              text NOT NULL UNIQUE,
+    white_player_id  bigint NOT NULL REFERENCES players (id),
+    black_player_id  bigint NOT NULL REFERENCES players (id),
+    white_rating     integer NOT NULL CHECK (white_rating >= 0),
+    black_rating     integer NOT NULL CHECK (black_rating >= 0),
+    result           text NOT NULL CHECK (result IN ('1-0', '0-1', '1/2-1/2')),
+    ended_by         text NOT NULL CHECK (ended_by IN ('checkmate', 'resignation', 'timeout',
+                         'abandonment', 'agreement', 'repetition', 'stalemate',
+                         'insufficient_material', 'fifty_move_rule',
+                         'timeout_vs_insufficient_material')),
+    time_class       text NOT NULL CHECK (time_class IN ('bullet', 'blitz', 'rapid', 'daily')),
+    time_control     text NOT NULL,
+    rated            boolean NOT NULL,
+    ended_at         timestamptz NOT NULL,
+    pgn              text NOT NULL,
+
+    CONSTRAINT different_players CHECK (white_player_id &lt;&gt; black_player_id),
+    CONSTRAINT result_matches_ending CHECK (
+        (result IN ('1-0', '0-1')
+            AND ended_by IN ('checkmate', 'resignation', 'timeout', 'abandonment'))
+        OR (result = '1/2-1/2'
+            AND ended_by IN ('agreement', 'repetition', 'stalemate', 'insufficient_material',
+                             'fifty_move_rule', 'timeout_vs_insufficient_material'))
+    )
+);</code></pre>
+  <div class="tw"><table>
+    <tr><th>Column</th><th>Means</th><th>Rule</th></tr>
+    <tr><td><code>chess_com_uuid</code>, <code>url</code></td><td>Chess.com's ID and web address for the game</td><td>each UNIQUE: importing the same month twice can't duplicate a game</td></tr>
+    <tr><td><code>white_player_id</code>, <code>black_player_id</code></td><td>who played each colour</td><td>NOT NULL, must exist in players, must differ</td></tr>
+    <tr><td><code>white_rating</code>, <code>black_rating</code></td><td>each player's rating <i>at the time of this game</i></td><td>0 or more</td></tr>
+    <tr><td><code>result</code></td><td>in chess notation: <code>1-0</code> White won, <code>0-1</code> Black won, <code>1/2-1/2</code> draw</td><td>only those three</td></tr>
+    <tr><td><code>ended_by</code></td><td>how it ended, in our own words (Chess.com says <code>resigned</code>; we say <code>resignation</code>)</td><td>one of ten; must fit the result</td></tr>
+    <tr><td><code>time_class</code></td><td>bullet, blitz, rapid or daily</td><td>only those four</td></tr>
+    <tr><td><code>time_control</code></td><td>as Chess.com writes it: <code>180+2</code> = 3 minutes + 2 seconds per move; <code>1/86400</code> = one day per move</td><td>required</td></tr>
+    <tr><td><code>rated</code></td><td>whether it counted for rating</td><td>required</td></tr>
+    <tr><td><code>ended_at</code></td><td>when it finished</td><td>required</td></tr>
+    <tr><td><code>pgn</code></td><td>the whole game as PGN text (the standard chess game format)</td><td>required</td></tr>
+  </table></div>
+  <p><code>result_matches_ending</code> is the most interesting constraint: a CHECK that looks at <b>two columns at once</b>. A decisive result needs a decisive ending, and a draw needs a drawn ending. A draw "ended by checkmate" is impossible in chess, so it's impossible in the table.</p>
+  <p><code>&lt;&gt;</code> is SQL for "not equal". <code>IN (...)</code> means "is one of".</p>
+
+  <h4>player_games: a view (V3)</h4>
+  <p>A <b>view</b> is a saved query you can select from as if it were a table. It stores no data of its own; every time you query it, PostgreSQL runs the saved query.</p>
+  <pre data-label="V3__create_player_games_view.sql (shortened)"><code class="lang-sql">CREATE VIEW player_games AS
+SELECT g.id AS game_id, g.white_player_id AS player_id, 'white' AS color,
+       g.white_rating AS rating, g.black_player_id AS opponent_id, g.black_rating AS opponent_rating,
+       CASE g.result WHEN '1-0' THEN 'win' WHEN '0-1' THEN 'loss' ELSE 'draw' END AS outcome,
+       g.ended_by, g.time_class, g.time_control, g.rated, g.ended_at
+FROM games g
+UNION ALL
+SELECT g.id, g.black_player_id, 'black',
+       g.black_rating, g.white_player_id, g.white_rating,
+       CASE g.result WHEN '0-1' THEN 'win' WHEN '1-0' THEN 'loss' ELSE 'draw' END,
+       g.ended_by, g.time_class, g.time_control, g.rated, g.ended_at
+FROM games g;</code></pre>
+  <p>It shows every game <b>twice</b>: once from White's side, once from Black's, with <code>outcome</code> from that player's point of view.</p>
+  <div class="box example"><span class="tag">Example</span>
+    <p>One game in <code>games</code>: White = player 1 (rated 1500), Black = player 2 (1400), result <code>1-0</code>. In <code>player_games</code> it becomes two rows:</p>
+    <div class="tw"><table>
+      <tr><th>game_id</th><th>player_id</th><th>color</th><th>rating</th><th>opponent_id</th><th>opponent_rating</th><th>outcome</th></tr>
+      <tr><td>1</td><td>1</td><td>white</td><td>1500</td><td>2</td><td>1400</td><td><span class="pill p-green">win</span></td></tr>
+      <tr><td>1</td><td>2</td><td>black</td><td>1400</td><td>1</td><td>1500</td><td><span class="pill p-red">loss</span></td></tr>
+    </table></div>
+  </div>
+  <p>Now any question about one player is simple: <code>SELECT outcome, count(*) FROM player_games WHERE player_id = 1 GROUP BY outcome;</code></p>
+  <ul>
+    <li><b><code>CASE ... WHEN ... THEN ... ELSE ... END</code></b> is SQL's if/else: pick a value depending on a condition.</li>
+    <li><b><code>UNION ALL</code></b> stacks two query results on top of each other. Plain <code>UNION</code> would also remove duplicate rows, which costs a sort and isn't needed: the two halves can never contain the same row, because <code>color</code> differs.</li>
+    <li><b>Why not store <code>outcome</code> in a column?</b> Because it can be worked out from <code>result</code> and the colour. Storing it would make two copies of one fact that could one day disagree. That's what third normal form (3NF) forbids, below.</li>
+  </ul>
+
+  <h4>positions (V4)</h4>
+  <pre data-label="V4__create_positions.sql"><code class="lang-sql">CREATE TABLE positions (
+    id  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    fen text NOT NULL UNIQUE
+        CHECK (fen ~ '^([pnbrqkPNBRQK1-8]{1,8}/){7}[pnbrqkPNBRQK1-8]{1,8} [wb] (-|[KQkq]{1,4}) (-|[a-h][36])$')
+);</code></pre>
+  <p>Every distinct chess position reached in any imported game, stored <b>once</b>. A position is written as <b>FEN</b> (Forsyth–Edwards Notation), the standard one-line text for a chess position:</p>
+  <pre data-label="The starting position in full FEN" data-nocopy><code>rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</code></pre>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>Here</th><th>Means</th><th>Kept?</th></tr>
+    <tr><td>Placement</td><td><code>rnbqkbnr/pppppppp/8/.../RNBQKBNR</code></td><td>Rank 8 down to rank 1, separated by <code>/</code>. Letters are pieces (k king, q queen, r rook, b bishop, n knight, p pawn); UPPER case White, lower case Black. Digits count empty squares.</td><td><span class="pill p-green">yes</span></td></tr>
+    <tr><td>Side to move</td><td><code>w</code></td><td>White (<code>w</code>) or Black (<code>b</code>) to move</td><td><span class="pill p-green">yes</span></td></tr>
+    <tr><td>Castling</td><td><code>KQkq</code></td><td>Who may still castle, and which side; <code>-</code> if nobody</td><td><span class="pill p-green">yes</span></td></tr>
+    <tr><td>En passant</td><td><code>-</code></td><td>A square a pawn may capture onto en passant</td><td><span class="pill p-green">yes</span></td></tr>
+    <tr><td>Halfmove clock</td><td><code>0</code></td><td>Half-moves since the last capture or pawn move</td><td><span class="pill p-red">dropped</span></td></tr>
+    <tr><td>Move number</td><td><code>1</code></td><td>The full move number</td><td><span class="pill p-red">dropped</span></td></tr>
+  </table></div>
+  <p><b>Why drop the last two?</b> They only <i>count</i>. The same position reached on move 5 in one game and move 9 in another would have different text, and the database would treat them as two positions. Without the counters, one position = one text = one row.</p>
+  <p><b>The CHECK</b> uses <code>~</code>, PostgreSQL's "matches this regular expression" operator. A regular expression is a pattern for text. This one reads: seven ranks each followed by <code>/</code>, an eighth rank, a space, <code>w</code> or <code>b</code>, castling rights or <code>-</code>, and an en passant square on rank 3 or 6 or <code>-</code>, and nothing after (<code>$</code> means "end of text"). So a FEN that still has its counters is refused.</p>
+  <div class="box warn"><span class="tag">Watch out: the en passant subtlety</span>
+    <p>Standard FEN writes an en passant square after <i>every</i> two-square pawn move, even when no enemy pawn could actually capture. That would make the same position appear with two different texts depending on how it was reached. So the import (Sprint 2) must write the square <b>only when a capture there is possible</b>. The database can't check that; it's written down in <code>docs/database.md</code> and as a comment on issue #17 so it isn't forgotten.</p>
+  </div>
+
+  <h4>moves (V5)</h4>
+  <pre data-label="V5__create_moves.sql"><code class="lang-sql">CREATE TABLE moves (
+    id                bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    from_position_id  bigint NOT NULL REFERENCES positions (id),
+    to_position_id    bigint NOT NULL REFERENCES positions (id),
+    uci               text NOT NULL CHECK (uci ~ '^[a-h][1-8][a-h][1-8][qrbn]?$'),
+    san               text NOT NULL CHECK (san ~ '^(O-O(-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|([a-h]x)?[a-h][1-8](=[QRBN])?)[+#]?$'),
+    CONSTRAINT one_row_per_move UNIQUE (from_position_id, uci),
+    CONSTRAINT move_changes_position CHECK (from_position_id &lt;&gt; to_position_id)
+);</code></pre>
+  <p>Every distinct move ever played from a position, stored once: an arrow from one position to the next. Each move is written two ways:</p>
+  <div class="tw"><table>
+    <tr><th></th><th>UCI</th><th>SAN</th></tr>
+    <tr><td>Example</td><td><code>g1f3</code>, <code>e7e8q</code></td><td><code>Nf3</code>, <code>e8=Q</code></td></tr>
+    <tr><td>Says</td><td>from-square, to-square, promotion piece</td><td>piece, disambiguation, capture, square, promotion, check</td></tr>
+    <tr><td>Made for</td><td>computers: always unambiguous</td><td>people: what's printed in chess books</td></tr>
+    <tr><td>Role here</td><td>identifies the move (it's in the UNIQUE constraint)</td><td>what pages will show</td></tr>
+  </table></div>
+  <p>SAN's shapes, all accepted by the CHECK: <code>e4</code> (pawn move), <code>exd5</code> (pawn capture), <code>e8=Q</code> (promotion), <code>Nf3</code> (piece move), <code>Nbd2</code> (which knight: the one on the b-file), <code>R1e1</code> (which rook: the one on rank 1), <code>Bxf7+</code> (capture with check), <code>O-O</code> and <code>O-O-O</code> (castling, with the letter O), <code>#</code> (checkmate).</p>
+
+  <h4>game_moves (V6)</h4>
+  <pre data-label="V6__create_game_moves.sql"><code class="lang-sql">CREATE TABLE game_moves (
+    game_id  bigint NOT NULL REFERENCES games (id) ON DELETE CASCADE,
+    ply      smallint NOT NULL CHECK (ply >= 1),
+    move_id  bigint NOT NULL REFERENCES moves (id),
+    PRIMARY KEY (game_id, ply)
+);</code></pre>
+  <p>Which move each game played at each turn. A <b>ply</b> is a half-move: ply 1 is White's first move, ply 2 Black's reply, ply 3 White's second move. (Chess "move 1" is plies 1 and 2.)</p>
+  <ul>
+    <li><b><code>PRIMARY KEY (game_id, ply)</code></b> is a <b>composite key</b>: no single column identifies a row, but the pair does. "Game 7, ply 12" happens once. This one constraint also means a game can't have two moves at the same turn.</li>
+    <li><b><code>ON DELETE CASCADE</code></b>: a game's move list means nothing without the game, so deleting a game deletes its <code>game_moves</code> rows. The shared <code>positions</code> and <code>moves</code> are <i>not</i> deleted: other games may use them.</li>
+  </ul>
+
+  <h3>The ER diagram</h3>
+  <p>An <b>entity-relationship (ER) diagram</b> shows the tables (entities) and how they're linked (relationships). <code>1</code> and <code>*</code> mean "one" and "many": one player plays many games.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 740 480" role="img" aria-label="ER diagram: players, games, game_moves, moves, positions" style="width:100%;max-width:760px;display:block;margin:0 auto;height:auto">
+      <defs>
+        <style>
+          .tb { fill: #1a2130; stroke: #3a4763; stroke-width: 1.5; }
+          .th { font-weight: 800; font-size: 16px; fill: #60a5fa; }
+          .col { font-size: 13.5px; fill: #c3cad6; }
+          .pk { fill: #fbbf24; font-weight: 800; } .fk { fill: #a78bfa; font-weight: 800; } .uk { fill: #22d3ee; font-weight: 800; }
+          .ln { stroke: #8e9aad; stroke-width: 1.8; fill: none; }
+          .card { font-size: 14px; font-weight: 800; fill: #e9edf4; }
+          .lbl { font-size: 12px; fill: #8e9aad; }
+        </style>
+      </defs>
+      <rect class="tb" x="10" y="40" width="175" height="105" rx="10"/>
+      <text class="th" x="24" y="66">players</text>
+      <text class="col" x="24" y="92"><tspan class="pk">PK</tspan> id</text>
+      <text class="col" x="24" y="112"><tspan class="uk">UK</tspan> chess_com_uuid</text>
+      <text class="col" x="24" y="132">username</text>
+
+      <rect class="tb" x="235" y="10" width="220" height="335" rx="10"/>
+      <text class="th" x="249" y="36">games</text>
+      <text class="col" x="249" y="62"><tspan class="pk">PK</tspan> id</text>
+      <text class="col" x="249" y="82"><tspan class="uk">UK</tspan> chess_com_uuid</text>
+      <text class="col" x="249" y="102"><tspan class="uk">UK</tspan> url</text>
+      <text class="col" x="249" y="122"><tspan class="fk">FK</tspan> white_player_id</text>
+      <text class="col" x="249" y="142"><tspan class="fk">FK</tspan> black_player_id</text>
+      <text class="col" x="249" y="162">white_rating, black_rating</text>
+      <text class="col" x="249" y="182">result</text>
+      <text class="col" x="249" y="202">ended_by</text>
+      <text class="col" x="249" y="222">time_class, time_control</text>
+      <text class="col" x="249" y="242">rated</text>
+      <text class="col" x="249" y="262">ended_at</text>
+      <text class="col" x="249" y="282">pgn</text>
+      <text class="lbl" x="249" y="312">+ CHECK different_players</text>
+      <text class="lbl" x="249" y="330">+ CHECK result_matches_ending</text>
+
+      <rect class="tb" x="525" y="40" width="205" height="105" rx="10"/>
+      <text class="th" x="539" y="66">game_moves</text>
+      <text class="col" x="539" y="92"><tspan class="pk">PK</tspan> <tspan class="fk">FK</tspan> game_id</text>
+      <text class="col" x="539" y="112"><tspan class="pk">PK</tspan> ply</text>
+      <text class="col" x="539" y="132"><tspan class="fk">FK</tspan> move_id</text>
+
+      <rect class="tb" x="525" y="195" width="205" height="150" rx="10"/>
+      <text class="th" x="539" y="221">moves</text>
+      <text class="col" x="539" y="247"><tspan class="pk">PK</tspan> id</text>
+      <text class="col" x="539" y="267"><tspan class="fk">FK</tspan> from_position_id</text>
+      <text class="col" x="539" y="287"><tspan class="fk">FK</tspan> to_position_id</text>
+      <text class="col" x="539" y="307">uci</text>
+      <text class="col" x="539" y="327">san</text>
+
+      <rect class="tb" x="525" y="400" width="205" height="70" rx="10"/>
+      <text class="th" x="539" y="426">positions</text>
+      <text class="col" x="539" y="452"><tspan class="pk">PK</tspan> id   <tspan class="uk">UK</tspan> fen</text>
+
+      <path class="ln" d="M185 75 H235"/><text class="card" x="190" y="69">1</text><text class="card" x="224" y="69">*</text>
+      <text class="lbl" x="188" y="92">White</text>
+      <path class="ln" d="M185 125 C210 125 210 150 235 150"/><text class="card" x="190" y="119">1</text><text class="card" x="224" y="144">*</text>
+      <text class="lbl" x="188" y="166">Black</text>
+      <path class="ln" d="M455 92 H525"/><text class="card" x="461" y="86">1</text><text class="card" x="513" y="86">*</text>
+      <path class="ln" d="M627 195 V145"/><text class="card" x="633" y="185">1</text><text class="card" x="633" y="160">*</text>
+      <path class="ln" d="M590 400 V345"/><text class="card" x="596" y="392">1</text><text class="card" x="596" y="360">*</text><text class="lbl" x="552" y="378">from</text>
+      <path class="ln" d="M670 400 V345"/><text class="card" x="676" y="392">1</text><text class="card" x="676" y="360">*</text><text class="lbl" x="684" y="378">to</text>
+    </svg>
+    <figcaption>PK primary key · FK foreign key · UK unique. Read "1 ── *" as "one ... has many ...". The same diagram, drawn by GitHub, is in <code>docs/database.md</code>.</figcaption>
+  </figure>
+
+  <h3>Positions and moves form a graph</h3>
+  <p>Picture every position as a dot and every move as an arrow between dots. That's a <b>graph</b> (in the maths sense: points and connections). Each position and each move is stored once, however many games pass through it. A game is a <b>path</b> through the graph.</p>
+  <p>The reason this matters is <b>transpositions</b>: different move orders reaching the same position. Here's the real one from the tests:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 900 250" role="img" aria-label="Two games reaching the same position through different move orders" style="width:100%;height:auto">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8e9aad"/></marker>
+        <style>.pt{fill:#1a2130;stroke-width:2}.pl{font-size:15px;font-weight:800;fill:#e9edf4;text-anchor:middle}.ps{font-size:11.5px;fill:#8e9aad;text-anchor:middle}.mv{font-size:14px;font-weight:800;text-anchor:middle}.e{stroke:#8e9aad;stroke-width:2;fill:none}</style>
+      </defs>
+      <circle class="pt" cx="70" cy="125" r="42" stroke="#fbbf24"/><text class="pl" x="70" y="122">start</text><text class="ps" x="70" y="140">position</text>
+      <circle class="pt" cx="270" cy="55" r="36" stroke="#60a5fa"/><text class="pl" x="270" y="61">A</text>
+      <circle class="pt" cx="490" cy="55" r="36" stroke="#60a5fa"/><text class="pl" x="490" y="61">B</text>
+      <circle class="pt" cx="270" cy="195" r="36" stroke="#f472b6"/><text class="pl" x="270" y="201">C</text>
+      <circle class="pt" cx="490" cy="195" r="36" stroke="#f472b6"/><text class="pl" x="490" y="201">D</text>
+      <circle class="pt" cx="760" cy="125" r="50" stroke="#4ade80"/><text class="pl" x="760" y="122">T</text><text class="ps" x="760" y="140">same position</text>
+      <path class="e" d="M108 108 L234 66" marker-end="url(#ar)"/><text class="mv" x="165" y="75" fill="#60a5fa">1.Nf3</text>
+      <path class="e" d="M306 55 L454 55" marker-end="url(#ar)"/><text class="mv" x="380" y="45" fill="#60a5fa">1...d5</text>
+      <path class="e" d="M524 66 L712 112" marker-end="url(#ar)"/><text class="mv" x="625" y="76" fill="#60a5fa">2.d4</text>
+      <path class="e" d="M108 142 L234 184" marker-end="url(#ar)"/><text class="mv" x="165" y="185" fill="#f472b6">1.d4</text>
+      <path class="e" d="M306 195 L454 195" marker-end="url(#ar)"/><text class="mv" x="380" y="218" fill="#f472b6">1...d5</text>
+      <path class="e" d="M524 184 L712 138" marker-end="url(#ar)"/><text class="mv" x="625" y="185" fill="#f472b6">2.Nf3</text>
+    </svg>
+    <figcaption>Game one (blue) plays 1.Nf3 d5 2.d4. Game two (pink) plays 1.d4 d5 2.Nf3. Both arrive at position T, which is one row in <code>positions</code>.</figcaption>
+  </figure>
+  <p>Because T is one row, one query finds both games:</p>
+  <pre data-label="How many games reached position T?"><code class="lang-sql">SELECT count(DISTINCT gm.game_id)
+FROM game_moves gm
+JOIN moves m ON m.id = gm.move_id
+WHERE m.to_position_id = ?;      -- T's id. Answer: 2</code></pre>
+  <p><code>count(DISTINCT ...)</code> counts each game once even if it passed through T twice (a repetition). If positions were stored per game, or with move counters, the answer would wrongly be 1.</p>
+
+  <h3>Following one real game into the tables</h3>
+  <div class="box example"><span class="tag">Example: the first two half-moves of a game, 1.e4 e5</span>
+    <p><b>positions</b> gets three rows (if they're not already there from another game):</p>
+    <div class="tw"><table>
+      <tr><th>id</th><th>fen</th></tr>
+      <tr><td>1</td><td><code>rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -</code></td></tr>
+      <tr><td>2</td><td><code>rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -</code></td></tr>
+      <tr><td>3</td><td><code>rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -</code></td></tr>
+    </table></div>
+    <p><b>moves</b> gets two arrows:</p>
+    <div class="tw"><table>
+      <tr><th>id</th><th>from_position_id</th><th>to_position_id</th><th>uci</th><th>san</th></tr>
+      <tr><td>1</td><td>1</td><td>2</td><td>e2e4</td><td>e4</td></tr>
+      <tr><td>2</td><td>2</td><td>3</td><td>e7e5</td><td>e5</td></tr>
+    </table></div>
+    <p><b>game_moves</b> records the path for game 7 (say):</p>
+    <div class="tw"><table>
+      <tr><th>game_id</th><th>ply</th><th>move_id</th></tr>
+      <tr><td>7</td><td>1</td><td>1</td></tr>
+      <tr><td>7</td><td>2</td><td>2</td></tr>
+    </table></div>
+    <p>A second game starting 1.e4 e5 adds <b>nothing</b> to positions or moves: it only adds two <code>game_moves</code> rows pointing at moves 1 and 2. That's how the database stays small even with thousands of games.</p>
+    <p>Notice the en passant field is <code>-</code> after 1.e4: no black pawn could capture on e3, so the square isn't written (the rule from the "Watch out" box above).</p>
+  </div>
+
+  <h3>The design decisions, and why</h3>
+  <p>Two places had a real choice, and you made both. They're good interview material, so here's the full reasoning.</p>
+  <h4>Decision 1 (#13): two players in one row (you chose A)</h4>
+  <div class="grid2">
+    <div class="card" style="--cc: var(--green)"><h5>A. white/black columns in games ✔</h5><p><code>white_player_id</code>, <code>black_player_id</code> and both ratings in the games row. <b>NOT NULL guarantees every game has exactly one White and one Black.</b> Per-player questions need the <code>player_games</code> view.</p></div>
+    <div class="card" style="--cc: var(--muted)"><h5>B. a game_sides table</h5><p>One row per colour per game. Per-player queries are direct, but plain constraints can't say "exactly two rows per game": a bug could save a game with only White.</p></div>
+  </div>
+  <p>A won on <b>integrity</b>; the view gives it B's convenience.</p>
+  <h4>Decision 2 (#14): where a move's details live (you chose B)</h4>
+  <p>This one is about <b>functional dependencies</b>. "X → Y" means "knowing X decides Y". In chess:</p>
+  <pre data-nocopy><code>(from_position, uci)  →  to_position, san</code></pre>
+  <p>From a given position, the move <code>g1f3</code> always leads to the same next position and is always written <code>Nf3</code>, in every game. It's a fact about the <i>position</i>, not the game.</p>
+  <div class="grid2">
+    <div class="card" style="--cc: var(--muted)"><h5>A. everything in game_moves</h5><p>Key <code>(game_id, ply)</code>, plus positions before/after and the move. The dependency above lives inside a table where <code>(from_position, uci)</code> isn't a key, so the move's details repeat in every game that plays it (1.e4 appears in most games ever played).</p></div>
+    <div class="card" style="--cc: var(--green)"><h5>B. a shared moves table ✔</h5><p>The dependency gets its own table, <code>moves</code>, where <code>(from_position_id, uci)</code> <b>is</b> a key (<code>UNIQUE</code>). Every fact stored once. <code>game_moves</code> shrinks to "which arrow at which turn".</p></div>
+  </div>
+
+  <h3>Normalisation, checked</h3>
+  <p><b>Normalisation</b> is designing tables so each fact is stored once. The normal forms from your course, applied:</p>
+  <div class="tw"><table>
+    <tr><th>Form</th><th>Rule (simplified)</th><th>Here</th></tr>
+    <tr><td><b>1NF</b></td><td>Each column holds one value; no repeating groups</td><td>✔ <code>pgn</code> is one value (a document we never query inside); positions get their own table</td></tr>
+    <tr><td><b>2NF</b></td><td>No column depends on only part of a composite key</td><td>✔ <code>game_moves</code>' only other column, <code>move_id</code>, depends on the whole <code>(game_id, ply)</code></td></tr>
+    <tr><td><b>3NF</b></td><td>No column depends on another non-key column</td><td>✔ <code>outcome</code> is computed in the view, not stored; usernames live only in <code>players</code></td></tr>
+    <tr><td><b>BCNF</b></td><td>Every determinant (left side of a dependency) is a key</td><td>✔ <code>(from_position_id, uci)</code> is a key of <code>moves</code>: that was decision 2</td></tr>
+  </table></div>
+  <p>And one thing that <i>looks</i> like it breaks the rules but doesn't: <code>white_rating</code> is in <code>games</code>, not <code>players</code>. A rating isn't a property of the player; it's the player's rating <i>in that game</i>, and it changes every game.</p>
+
+  <h3>What the database deliberately doesn't check</h3>
+  <ul>
+    <li><b>That moves are legal</b>, and <b>that each move starts where the previous one ended.</b> Both need real chess knowledge. The import uses a chess library, which can't produce illegal moves or broken paths.</li>
+    <li><b>Indexes</b> beyond the automatic ones. PostgreSQL automatically indexes primary keys and UNIQUE columns, but not foreign keys. Queries like "all games of player 1" will scan the whole table. That's fine for now: in #24 (Sprint 3) we'll measure slow queries with <code>EXPLAIN ANALYZE</code>, add indexes, and measure again. The before-and-after is a better lesson than guessing.</li>
+    <li><b>Aborted games and variants</b> (Chess960, bughouse). The import skips them, so there are no columns for them (YAGNI).</li>
+  </ul>
+
+  <h3>Looking inside the database yourself</h3>
+  <div class="box try"><span class="tag">Try it: open psql</span>
+    <p>psql is PostgreSQL's command-line tool. In PowerShell:</p>
+    <pre><code class="lang-sh">& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U chess_insights -d chess_insights</code></pre>
+    <p>It asks for the password: the one in <code>C:\dev\chess-insights\local.properties</code>. (Typing a password shows nothing; that's normal.) The prompt becomes <code>chess_insights=&gt;</code>.</p>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Type</th><th>Shows</th></tr>
+    <tr><td><code>\dt</code></td><td>all tables</td></tr>
+    <tr><td><code>\dv</code></td><td>all views</td></tr>
+    <tr><td><code>\d games</code></td><td>one table's columns, types, constraints and indexes</td></tr>
+    <tr><td><code>\x</code></td><td>toggle "expanded" output: one column per line, for wide rows</td></tr>
+    <tr><td><code>SELECT version, description, installed_on FROM flyway_schema_history;</code></td><td>which migrations ran, and when</td></tr>
+    <tr><td><code>\c chess_insights_test</code></td><td>switch to the test database</td></tr>
+    <tr><td><code>\q</code></td><td>quit</td></tr>
+  </table></div>
+  <p>Every SQL statement must end with <code>;</code>. The backslash commands don't need one. If the prompt changes to <code>chess_insights-&gt;</code> (with a dash), psql is waiting for the rest of a statement: type <code>;</code> and Enter.</p>
+  <p>You may also have <b>pgAdmin</b>, the graphical tool that usually comes with the Windows installer: search the Start menu for "pgAdmin 4". It shows the same databases in a tree you can click through.</p>
+
+  <h3>How big will it get?</h3>
+  <p>Roughly: one game is about 80 half-moves. The game row plus its PGN is 1–2 KB; its 80 <code>game_moves</code> rows are small; and positions and moves are shared, so popular openings cost almost nothing extra. With indexes, expect about 10–20 KB per game. 5,000 games ≈ 50–100 MB. Your drive has tens of GB free, so storage won't be a concern.</p>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">You import the same month of games twice. What stops every game being stored twice?</p><button type="button">Show answer</button><div class="a"><p>The <code>UNIQUE</code> constraints on <code>games.chess_com_uuid</code> and <code>games.url</code>. The second insert of the same game is refused (the import will use <code>ON CONFLICT DO NOTHING</code> to skip it quietly).</p></div></div>
+  <div class="quiz"><p class="q">Why is <code>outcome</code> (win/loss/draw) not a column in <code>games</code>?</p><button type="button">Show answer</button><div class="a"><p>Because it can be worked out from <code>result</code> and the player's colour. Storing it would make two copies of one fact that could disagree, breaking third normal form. The <code>player_games</code> view computes it when you read it.</p></div></div>
+  <div class="quiz"><p class="q">You need to add a <code>country</code> column to <code>players</code>. What do you do?</p><button type="button">Show answer</button><div class="a"><p>Write a new migration, <code>V7__add_country_to_players.sql</code>, containing <code>ALTER TABLE players ADD COLUMN country text;</code>. Never edit V1: it has already run, and Flyway would refuse to start because its checksum changed.</p></div></div>
+  <div class="quiz"><p class="q">What would go wrong if <code>positions.fen</code> kept the move counters?</p><button type="button">Show answer</button><div class="a"><p>The same position reached at different move numbers would have different text, so it would be stored as several rows. Transpositions would be invisible, and statistics per position would be split across duplicates.</p></div></div>
+</section>

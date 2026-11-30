@@ -1,0 +1,220 @@
+<section class="chapter" id="github" data-num="8" data-title="GitHub" style="--c: var(--violet)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">🐙</span>
+    <div class="num">Chapter 8</div>
+    <h2>GitHub: what everything on the website is</h2>
+    <p>A tour of your repository's pages: pull requests, issues, labels, milestones, the project board, and GitHub Actions, including the page full of timings.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <h3>Your repository</h3>
+  <p>Address: <a href="https://github.com/KalpKJ/chess-insights">github.com/KalpKJ/chess-insights</a>. It's <b>private</b>: only you (and anyone you invite) can see it. In Sprint 6 it becomes public. Along the top of the page are tabs; these are the ones we use:</p>
+  <div class="tw"><table>
+    <tr><th>Tab</th><th>What's there</th><th>Used for</th></tr>
+    <tr><td><b>Code</b></td><td>The files on the chosen branch (default <code>main</code>), the latest commit, a <b>commits</b> link with the whole history, the <b>branches</b> list</td><td>Reading code and docs; GitHub draws <code>.md</code> files and their Mermaid diagrams</td></tr>
+    <tr><td><b>Issues</b></td><td>The work items: 29 of them, #6 to #34</td><td>The backlog: everything planned</td></tr>
+    <tr><td><b>Pull requests</b></td><td>Requests to merge a branch into <code>main</code>: #1–#5, #35–#38 so far</td><td>Reviewing and merging every change</td></tr>
+    <tr><td><b>Actions</b></td><td>Every run of the CI robot, with logs and timings</td><td>Seeing whether tests passed on GitHub</td></tr>
+    <tr><td><b>Projects</b></td><td>The project board, "Chess Insights"</td><td>Seeing what's to do, in progress, in review, done</td></tr>
+    <tr><td><b>Settings</b></td><td>Repo options, visibility, collaborators</td><td>Making it public later</td></tr>
+  </table></div>
+  <div class="box plain"><span class="tag">Times on GitHub</span>
+    <p>GitHub shows times as "3 days ago", "yesterday", "now". Hover your mouse over any of them to see the exact date and time.</p>
+  </div>
+
+  <h3>Pull requests</h3>
+  <p>A <b>pull request</b> (PR) is a request to merge one branch into another, usually a feature branch into <code>main</code>. It's where a change is described, discussed, tested by CI and reviewed before it's allowed in.</p>
+  <div class="box plain"><span class="tag">In plain words</span><p>Handing in a draft to an editor. The branch is the draft; the pull request is the cover note saying what's in it and why; CI is the spell-checker; you are the editor who reads it and says "approved, print it" (merge).</p></div>
+  <h4>Anatomy of a PR page</h4>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>What it shows</th></tr>
+    <tr><td><b>Title and number</b></td><td>E.g. <i>"feat: positions, moves and game moves #38"</i>. PRs and issues share one numbering, which is why PRs jumped from #5 to #35: #6–#34 were taken by issues.</td></tr>
+    <tr><td><b>"KalpKJ wants to merge 9 commits into main from feature/positions-and-moves"</b></td><td><b>base</b> (where it goes) ← <b>compare</b> (the branch)</td></tr>
+    <tr><td><b>Conversation tab</b></td><td>The description, filled from <code>.github/pull_request_template.md</code>; comments; and near the bottom the <b>checks box</b> and the <b>Merge</b> button</td></tr>
+    <tr><td><b>Commits tab</b></td><td>Each commit on the branch, in order. Red, green and refactor commits are visible here</td></tr>
+    <tr><td><b>Checks tab</b></td><td>The CI run for this PR, full screen</td></tr>
+    <tr><td><b>Files changed tab</b></td><td>Every line added (green, <code>+</code>) and removed (red, <code>-</code>). The real review happens here; click a line's <code>+</code> to comment on it</td></tr>
+  </table></div>
+  <h4>The description template, and "Closes #14"</h4>
+  <p>Every new PR starts with this text, which we fill in:</p>
+  <pre data-label=".github/pull_request_template.md" data-nocopy><code>Closes #
+
+## What changed
+## How it was tested
+
+## Definition of Done
+- [ ] Tests written first, seen failing, now passing
+- [ ] All tests pass on CI
+- [ ] Follows CONTRIBUTING.md: small commits, one job per class, SQL only in repositories
+- [ ] Lesson, README or architecture diagram updated if this changes them
+- [ ] No secrets committed
+- [ ] Reviewed</code></pre>
+  <p><code>Closes #14</code> is a <b>closing keyword</b>: when the PR is merged into <code>main</code>, GitHub automatically closes issue #14 and links the two. (<code>Fixes</code> and <code>Resolves</code> work too.) <code>- [ ]</code> makes a tick box.</p>
+  <h4>Reviewing and merging (your job)</h4>
+  <ol class="steps">
+    <li>Read the <b>Conversation</b>: what changed and why.</li>
+    <li>Check the <b>checks box</b> shows a green ✔ for "Build and test / test". If it's a red ✘, don't merge: click <b>Details</b> to see which test failed.</li>
+    <li>Open <b>Files changed</b> and read the code. Optional: run it yourself with <code>gh pr checkout 38</code> then <code>mvn test</code> (chapter 12).</li>
+    <li>Optionally click <b>Review changes</b>: <i>Comment</i>, <i>Approve</i> or <i>Request changes</i>. (GitHub won't let you approve a PR opened under your own account. Since my work is pushed under your account, you go straight to merging.)</li>
+    <li>Click <b>Merge pull request</b> → <b>Confirm merge</b>. We use the default, "Create a merge commit".</li>
+    <li>Click <b>Delete branch</b>. The branch's commits are safe inside <code>main</code> now.</li>
+    <li>Locally: <code>git switch main</code> and <code>git pull</code>.</li>
+  </ol>
+  <h4>Stacked PRs: the #1 → #2 → #3 story</h4>
+  <p>In Sprint 0, PR #2 (tests) was built on top of #1 (test setup), and #3 (CI) on top of #2. A PR built on another branch instead of <code>main</code> is "stacked". They had to be merged strictly in order. When #1 was merged and its branch deleted, GitHub automatically moved #2's base to <code>main</code>, and the same for #3. It worked, but it was fiddly, so the retro decided: branch from <code>main</code> by default.</p>
+  <h4>Every pull request so far</h4>
+  <div class="tw"><table>
+    <tr><th>PR</th><th>Branch</th><th>Merged</th><th>Lines</th><th>Closed</th></tr>
+    <tr><td>#1</td><td><code>chore/test-setup</code></td><td>27 Nov</td><td>+27</td><td>part of #6</td></tr>
+    <tr><td>#2</td><td><code>test/home-page</code></td><td>27 Nov</td><td>+392</td><td>#6</td></tr>
+    <tr><td>#3</td><td><code>chore/ci</code></td><td>27 Nov</td><td>+40</td><td>#7</td></tr>
+    <tr><td>#4</td><td><code>docs/architecture</code></td><td>27 Nov</td><td>+132</td><td>#8</td></tr>
+    <tr><td>#5</td><td><code>chore/github-templates</code></td><td>27 Nov</td><td>+127</td><td>#9</td></tr>
+    <tr><td>#35</td><td><code>docs/sprint-0-review</code></td><td>27 Nov</td><td>+54</td><td>(notes)</td></tr>
+    <tr><td>#36</td><td><code>chore/flyway</code></td><td>27 Nov</td><td>+228</td><td>#12</td></tr>
+    <tr><td>#37</td><td><code>feature/players-and-games</code></td><td>27 Nov</td><td>+651</td><td>#13</td></tr>
+    <tr><td>#38</td><td><code>feature/positions-and-moves</code></td><td>30 Nov</td><td>+703 / −78</td><td>#14</td></tr>
+  </table></div>
+  <p>"+703 / −78" means 703 lines added and 78 removed (the removals were the test helpers moving to <code>TestData</code>).</p>
+
+  <h3>Issues</h3>
+  <p>An <b>issue</b> is a written-down piece of work: a feature, a task, a bug, a question. Each has a number, a title, a description, a state (open or closed), comments, and optional labels and a milestone. Together, all the open issues are the <b>backlog</b>: everything still to do.</p>
+  <h4>Labels: what kind of work</h4>
+  <div class="tw"><table>
+    <tr><th>Label</th><th>Means</th><th>Example</th></tr>
+    <tr><td><span class="pill p-blue">story</span></td><td>Something a player can do or see (a user story, chapter 9)</td><td>#17 As a player, I want to import my Chess.com games by username</td></tr>
+    <tr><td><span class="pill p-violet">tech</span></td><td>Internal work a player doesn't see: setup, tooling, speed</td><td>#24 Make the insight queries fast with indexes</td></tr>
+    <tr><td><span class="pill p-amber">learning</span></td><td>An exercise from a lesson</td><td>#11 Lesson 1 exercise: show the database size on the home page</td></tr>
+    <tr><td><span class="pill p-red">bug</span></td><td>Something broken</td><td>(none yet)</td></tr>
+  </table></div>
+  <h4>Issue forms</h4>
+  <p>Clicking <b>New issue</b> offers two forms, from <code>.github/ISSUE_TEMPLATE/</code>: <b>User story</b> (story + acceptance criteria) and <b>Bug</b> (what happened, what should have, steps). A blank issue is also allowed.</p>
+  <h4>Comments</h4>
+  <p>Issues collect notes as work goes on. Two real ones: on #13, why the result is stored as <code>1-0</code> rather than win/loss/draw; on #17, the en passant rule the import must follow, written down so it isn't forgotten before Sprint 2.</p>
+
+  <h3>Milestones = sprints</h3>
+  <p>A <b>milestone</b> groups issues with an optional due date and shows a progress bar. We use one milestone per sprint. The <b>Milestones</b> page is under Issues (button at the top).</p>
+  <div class="tw"><table>
+    <tr><th>Milestone</th><th>Issues</th><th>State</th></tr>
+    <tr><td>Sprint 0: Foundations</td><td>#6 #7 #8 #9</td><td><span class="pill p-green">closed, 4/4</span></td></tr>
+    <tr><td>Sprint 1: Database design (due 4 Dec)</td><td>#10 #11 #12 #13 #14 #15</td><td><span class="pill p-amber">4/6 done</span></td></tr>
+    <tr><td>Sprint 2: Import</td><td>#16 #17 #18</td><td><span class="pill p-gray">open</span></td></tr>
+    <tr><td>Sprint 3: Insights</td><td>#19 #20 #21 #22 #23 #24</td><td><span class="pill p-gray">open</span></td></tr>
+    <tr><td>Sprint 4: Pages and look</td><td>#25 #26 #27 #28</td><td><span class="pill p-gray">open</span></td></tr>
+    <tr><td>Sprint 5: Drills</td><td>#29 #30 #31</td><td><span class="pill p-gray">open</span></td></tr>
+    <tr><td>Sprint 6: Ship</td><td>#32 #33 #34</td><td><span class="pill p-gray">open</span></td></tr>
+  </table></div>
+
+  <h3>The project board</h3>
+  <p>At <a href="https://github.com/users/KalpKJ/projects/1">github.com/users/KalpKJ/projects/1</a> (also under the repo's Projects tab). It shows every issue as a card in one of four columns:</p>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--muted)"><b>To do</b>planned, not started<br><small>#11 #15 #16 ... #34</small></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>In progress</b>someone's working on it<br><small>moved by hand when work starts</small></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--blue)"><b>Review</b>a PR is open<br><small>moved automatically</small></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>Done</b>merged and closed<br><small>#6–#10, #12–#14</small></div>
+    </div>
+    <figcaption>The board's columns, left to right. (You may see it as a table; use the view menu to switch to Board layout, grouped by Status.)</figcaption>
+  </figure>
+  <p>You switched on these <b>automations</b> (the board's ⋯ menu → Workflows), so the board mostly maintains itself:</p>
+  <div class="tw"><table>
+    <tr><th>When...</th><th>the card moves to...</th></tr>
+    <tr><td>an issue is added to the board</td><td>To do</td></tr>
+    <tr><td>a pull request mentioning it (<code>Closes #N</code>) is opened</td><td>Review</td></tr>
+    <tr><td>the issue is closed (e.g. its PR merged)</td><td>Done</td></tr>
+    <tr><td>a pull request is merged</td><td>Done</td></tr>
+    <tr><td>a new issue or PR is created in the repo</td><td>(added to the board automatically)</td></tr>
+  </table></div>
+  <p>The only manual move is <b>To do → In progress</b>, done when work on an issue starts.</p>
+
+  <h3>GitHub Actions: the robot (CI)</h3>
+  <p><b>CI</b> means <b>continuous integration</b>: every change is automatically built and tested on a clean machine before it's merged, so "it works on my computer" isn't enough. <b>GitHub Actions</b> is GitHub's service for running such jobs. Its instructions are in <code>.github/workflows/build.yml</code>:</p>
+  <pre data-label=".github/workflows/build.yml"><code class="lang-sh">name: Build and test                 # the name shown on GitHub
+
+on:                                  # WHEN to run:
+  push:
+    branches: [main]                 #   every push to main (including merges)
+  pull_request:                      #   every pull request, on every push to it
+
+jobs:
+  test:
+    runs-on: ubuntu-latest           # a fresh Linux machine, deleted afterwards
+
+    services:                        # extra programs started next to the job
+      postgres:
+        image: postgres:17           # a PostgreSQL 17 database...
+        env:
+          POSTGRES_USER: chess_insights        # ...with our account name
+          POSTGRES_PASSWORD: ci-only-password  # (only for this throwaway database)
+          POSTGRES_DB: chess_insights_test     # ...and our test database
+        ports:
+          - 5432:5432
+        options: >-                  # wait until PostgreSQL answers before starting
+          --health-cmd "pg_isready -U chess_insights"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:                           # WHAT to do, in order:
+      - uses: actions/checkout@v7    #   1. download the repo's code
+      - uses: actions/setup-java@v6  #   2. install Java 21 (and cache Maven's downloads)
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and run the tests
+        run: mvn --batch-mode verify #   3. compile, run all 55 tests, package
+        env:
+          SPRING_DATASOURCE_PASSWORD: ci-only-password</code></pre>
+  <p>The file is <b>YAML</b>: settings written as indented <code>key: value</code> lines (indentation matters). <code>uses:</code> runs a ready-made "action" someone published (<code>actions/checkout</code> is GitHub's own); <code>run:</code> runs a command. The last <code>env:</code> line gives the app its password as an <b>environment variable</b>: Spring reads <code>SPRING_DATASOURCE_PASSWORD</code> as the setting <code>spring.datasource.password</code>, which replaces the <code>local.properties</code> file that only exists on your PC.</p>
+  <div class="box plain"><span class="tag">Is that password a leak?</span><p>No. It only opens a database that exists for about a minute on a GitHub machine and is then destroyed. It can't open anything of yours.</p></div>
+
+  <h4>The Actions tab: a list of runs</h4>
+  <p>Each row is one <b>workflow run</b>: a ✔ or ✘, the commit message, the branch, the trigger ("pull_request" or "push"), how long ago, and how long it took. There are 13 runs so far, all green.</p>
+  <p><b>Why two runs per pull request?</b> One runs while the PR is open (trigger: <code>pull_request</code>), testing the branch. Merging creates a new commit on <code>main</code>, which is a <code>push</code> to main, so it runs again to prove <code>main</code> itself is green. #35 had three: two while open (two commits pushed one after the other), one after merging.</p>
+
+  <h4>The run page: what all the times mean</h4>
+  <p>Click any run to see its page. This is the one for PR #38 (run 46477303962): about <b>47 seconds</b> from start to finish. Click the <b>test</b> job to see each step with its duration:</p>
+  <figure class="fig">
+    <div class="bars">
+      <div class="row"><span>Set up job</span><div class="track"><i style="width:5%;--bc:var(--muted)"></i></div><span>1 s</span></div>
+      <div class="row"><span>Initialize containers</span><div class="track"><i style="width:79%;--bc:var(--cyan)"></i></div><span>15 s</span></div>
+      <div class="row"><span>Run actions/checkout@v7</span><div class="track"><i style="width:5%;--bc:var(--blue)"></i></div><span>1 s</span></div>
+      <div class="row"><span>Run actions/setup-java@v6</span><div class="track"><i style="width:11%;--bc:var(--orange)"></i></div><span>2 s</span></div>
+      <div class="row"><span><b>Build and run the tests</b></span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span>19 s</span></div>
+      <div class="row"><span>Post-steps and Stop containers</span><div class="track"><i style="width:3%;--bc:var(--muted)"></i></div><span>&lt;1 s</span></div>
+      <div class="row"><span>Complete job</span><div class="track"><i style="width:5%;--bc:var(--muted)"></i></div><span>1 s</span></div>
+    </div>
+    <figcaption>Real step timings from the CI run for PR #38. The biggest costs are starting PostgreSQL ("Initialize containers") and running the tests.</figcaption>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Step</th><th>What's happening</th></tr>
+    <tr><td>Set up job</td><td>GitHub hands the job a fresh Linux machine</td></tr>
+    <tr><td>Initialize containers</td><td>Downloads and starts PostgreSQL 17, then waits for <code>pg_isready</code> to say it's ready</td></tr>
+    <tr><td>checkout</td><td>Copies the repository's code onto the machine</td></tr>
+    <tr><td>setup-java</td><td>Installs Java 21 and restores Maven's cached downloads</td></tr>
+    <tr><td>Build and run the tests</td><td><code>mvn verify</code>: compile, all 55 tests, package. Click it to read the full output, the same text you'd see locally</td></tr>
+    <tr><td>Post and Stop steps</td><td>Saves the Maven cache for next time, stops PostgreSQL</td></tr>
+    <tr><td>Complete job</td><td>The machine is wiped and returned</td></tr>
+  </table></div>
+  <p>The run's result shows up in three places: the run page, the checks box on the PR ("Build and test / test — Successful in 42s"), and a ✔ or ✘ next to the commit on the Code tab.</p>
+  <p>If a run fails: open it, click the red step, read the output from the first <code>[ERROR]</code>, fix the cause on the branch and push again; a new run starts by itself. <b>Re-run jobs</b> (top right) repeats a run unchanged, which is only useful if the failure was GitHub's fault, not the code's.</p>
+
+  <h3>The gh command-line tool</h3>
+  <p>Everything on the website can also be done from the terminal with <code>gh</code>, GitHub's official command-line tool, which is how most of the PRs and issues were created.</p>
+  <div class="tw"><table>
+    <tr><th>Command</th><th>Does</th></tr>
+    <tr><td><code>gh pr list</code></td><td>open pull requests</td></tr>
+    <tr><td><code>gh pr view 38 --web</code></td><td>open PR #38 in the browser</td></tr>
+    <tr><td><code>gh pr checkout 38</code></td><td>switch your folder to PR #38's branch, to run it yourself</td></tr>
+    <tr><td><code>gh pr checks 38</code></td><td>CI status for PR #38</td></tr>
+    <tr><td><code>gh issue list</code></td><td>open issues</td></tr>
+    <tr><td><code>gh issue view 15</code></td><td>read issue #15</td></tr>
+    <tr><td><code>gh run list</code></td><td>recent CI runs</td></tr>
+    <tr><td><code>gh run view --web</code></td><td>open the latest run's page</td></tr>
+  </table></div>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">Why did pull request numbers jump from #5 to #35?</p><button type="button">Show answer</button><div class="a"><p>Issues and pull requests share one numbering. After PR #5, the 29 backlog issues were created as #6 to #34, so the next PR was #35.</p></div></div>
+  <div class="quiz"><p class="q">A PR's checks box shows a red ✘. What do you do?</p><button type="button">Show answer</button><div class="a"><p>Don't merge. Click Details, open the failed step, find the first [ERROR] and the failing test's Expected/but was. The fix goes on the same branch; pushing it starts a new CI run automatically.</p></div></div>
+  <div class="quiz"><p class="q">What does <code>Closes #14</code> in a PR description do?</p><button type="button">Show answer</button><div class="a"><p>When the PR is merged into main, GitHub closes issue #14 automatically and links the two. With the board automations on, the card then moves to Done by itself.</p></div></div>
+  <div class="quiz"><p class="q">In a CI run, what is "Initialize containers" doing for 15 seconds?</p><button type="button">Show answer</button><div class="a"><p>Starting a fresh PostgreSQL 17 database (the <code>services: postgres</code> part of build.yml) and waiting until it's ready, so the database tests have something to connect to.</p></div></div>
+</section>

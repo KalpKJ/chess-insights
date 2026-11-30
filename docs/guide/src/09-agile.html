@@ -1,0 +1,124 @@
+<section class="chapter" id="agile" data-num="9" data-title="Agile: stories and sprints" style="--c: var(--pink)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">🗓️</span>
+    <div class="num">Chapter 9</div>
+    <h2>Agile: user stories, sprints and the rhythm of the work</h2>
+    <p>How work is planned, done, checked and reflected on, and what happens before, during and after every sprint.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <h3>What "Agile" means here</h3>
+  <p><b>Agile</b> is a family of ways to run software projects. The core idea: instead of planning everything up front and building it all in one go, work in <b>short cycles</b>, finish something usable each cycle, look at how it went, and adjust. Ours is a light version of <b>Scrum</b>, the most common Agile method, scaled down for a team of one developer plus one reviewer.</p>
+  <div class="box plain"><span class="tag">In plain words</span><p>Cooking a big dinner one dish at a time, tasting as you go, rather than cooking every dish at once and discovering at the end that the salt was wrong in all of them.</p></div>
+
+  <h3>User stories</h3>
+  <p>A <b>user story</b> describes a feature from the point of view of the person who'll use it, in one sentence with three parts:</p>
+  <pre data-nocopy><code>As a   &lt;who&gt;,
+I want &lt;what&gt;,
+so that &lt;why&gt;.</code></pre>
+  <div class="box example"><span class="tag">Example: issue #17</span>
+    <p><b>As a</b> player, <b>I want</b> to type my Chess.com username and import all my games, <b>so that</b> I don't have to enter anything by hand.</p>
+  </div>
+  <p>The "so that" matters most: it says <i>why</i>, which tells you what a good solution looks like. A story is deliberately not a technical spec; it says what and why, and the team works out how.</p>
+  <h4>Acceptance criteria: how we know it's done</h4>
+  <p>Each story lists <b>acceptance criteria</b>: specific, checkable conditions, written as <b>Given / When / Then</b>:</p>
+  <ul>
+    <li><b>Given</b> a starting situation,</li>
+    <li><b>when</b> something happens,</li>
+    <li><b>then</b> this is the result.</li>
+  </ul>
+  <div class="box example"><span class="tag">Example: from #17</span>
+    <ul>
+      <li>Given I imported before, when I import again, then only new games are added.</li>
+      <li>Given one game that can't be read, when I import, then the rest are still stored and that game is reported.</li>
+      <li>Given a username that doesn't exist, when I import, then I see a clear message and nothing is stored.</li>
+    </ul>
+  </div>
+  <p>Here's the useful trick: <b>each acceptance criterion becomes at least one test</b>. Given = arrange, When = act, Then = assert (chapter 6). For #13 they became:</p>
+  <div class="tw"><table>
+    <tr><th>Acceptance criterion (#13)</th><th>Test that proves it</th></tr>
+    <tr><td>Given a game, when it is saved twice, then it is stored once</td><td><code>storesTheSameGameOnlyOnce</code></td></tr>
+    <tr><td>Given an invalid result, when it is saved, then the database refuses it</td><td><code>refusesAResultThatIsNotWhiteWinsBlackWinsOrDraw</code></td></tr>
+    <tr><td>Given a rating below zero, when it is saved, then the database refuses it</td><td><code>refusesARatingBelowZero</code></td></tr>
+    <tr><td>The tables are drawn as an ER diagram in docs/</td><td>(a document, checked in review: <code>docs/database.md</code>)</td></tr>
+  </table></div>
+  <h4>Stories, tech tasks and learning tasks</h4>
+  <p>Not all work is a user story. Our three kinds of issue (by label, chapter 8):</p>
+  <div class="grid2">
+    <div class="card" style="--cc: var(--blue)"><h5>story</h5><p>A player can see or do something new. Written "As a player, I want...". 16 of them.</p></div>
+    <div class="card" style="--cc: var(--violet)"><h5>tech</h5><p>Needed, but invisible to a player: tests, CI, Flyway, indexes, hosting. Written as "What" + "Done when". 12 of them.</p></div>
+    <div class="card" style="--cc: var(--amber)"><h5>learning</h5><p>An exercise for you, from a lesson. 1 so far (#11).</p></div>
+  </div>
+
+  <h3>The backlog</h3>
+  <p>The <b>backlog</b> is the list of all work not yet done: every open issue. Ours was written in one go at the start of Sprint 0 (29 issues), straight from the project plan, and grouped into sprints by milestone. It isn't fixed: stories can be added, split, reworded or dropped as we learn. Issue #13's wording about results was clarified, for example, once real data showed how Chess.com reports them.</p>
+
+  <h3>Sprints</h3>
+  <p>A <b>sprint</b> is a fixed block of time (ours: one week) in which a chosen set of issues is finished. Each sprint has a <b>goal</b> in one sentence, and a GitHub milestone holding its issues.</p>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--pink)"><b>1. Planning</b>pick the sprint's issues, set the goal and end date</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>2. The work</b>one issue at a time: branch, test-first, PR, review, merge</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>3. Review</b>what shipped, shown and written down</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--cyan)"><b>4. Retro</b>what went well, what to change</div><div class="arrow">→ next sprint</div>
+    </div>
+    <figcaption>The sprint cycle. Steps 3 and 4 happen together at the end of each sprint.</figcaption>
+  </figure>
+
+  <h4>1. Sprint planning (start of a sprint)</h4>
+  <ul>
+    <li>Read the sprint's milestone and its issues. Are they still right? Too big? Is anything missing?</li>
+    <li>Agree the <b>sprint goal</b>, e.g. Sprint 1: "tables, constraints and migrations for games and positions".</li>
+    <li>Set the milestone's due date (Sprint 1: Friday 4 December).</li>
+    <li>Carry over anything unfinished from the last sprint (Sprint 1 took over #10, the board automations).</li>
+  </ul>
+
+  <h4>2. During the sprint: the life of one issue</h4>
+  <p>Here's issue #13 from start to finish, with real times from 27 November:</p>
+  <div class="timeline">
+    <div class="ev" style="--ec: var(--muted)"><div class="when">Sprint 0, 27 Nov</div><div class="what">Issue #13 created: "As a player, I want my games stored with their key facts"</div><p>Label <i>story</i>, milestone <i>Sprint 1</i>. The board puts it in <b>To do</b>.</p></div>
+    <div class="ev" style="--ec: var(--amber)"><div class="when">27 Nov, start of work</div><div class="what">Moved to In progress; branch <code>feature/players-and-games</code> created from main</div></div>
+    <div class="ev" style="--ec: var(--cyan)"><div class="when">27 Nov</div><div class="what">Real Chess.com data examined; design choice A vs B put to you; you picked A</div></div>
+    <div class="ev" style="--ec: var(--red)"><div class="when">13:12</div><div class="what">Red: 14 failing tests committed</div></div>
+    <div class="ev" style="--ec: var(--green)"><div class="when">13:12–13:13</div><div class="what">Green: V1, V2, V3 migrations, one commit each, until all 14 passed</div></div>
+    <div class="ev" style="--ec: var(--violet)"><div class="when">13:14</div><div class="what">Docs: <code>docs/database.md</code> + ER diagram; lesson 4</div></div>
+    <div class="ev" style="--ec: var(--blue)"><div class="when">~13:17</div><div class="what">Pushed; PR #37 opened with "Closes #13"</div><p>The board moves #13 to <b>Review</b> by itself. CI runs: green in 54 s.</p></div>
+    <div class="ev" style="--ec: var(--green)"><div class="when">14:56</div><div class="what">You reviewed and merged #37</div><p>GitHub closes #13; the board moves it to <b>Done</b>. CI runs once more on main: green.</p></div>
+  </div>
+
+  <h4>The Definition of Done</h4>
+  <p>"Done" means more than "the code works on my machine". An issue is only <b>done</b> when every item in the <b>Definition of Done</b> (DoD) is true. Ours, from <code>CONTRIBUTING.md</code>:</p>
+  <ul>
+    <li>its acceptance criteria are covered by tests that were written first, seen failing, and now pass;</li>
+    <li>all tests pass on CI;</li>
+    <li>the code follows the rules (small commits, one job per class, SQL only in repositories);</li>
+    <li>the lesson, README or architecture diagram is updated if the change affects them;</li>
+    <li>no secrets were committed;</li>
+    <li>the pull request is reviewed and merged.</li>
+  </ul>
+  <p>The PR template repeats this as a tick list, so it's checked every time.</p>
+
+  <h4>3. Sprint review (end of a sprint)</h4>
+  <p>Look at what was actually finished against what was planned. Show the working result. Note anything not finished and why, and move it to the next sprint. It's written in <code>docs/sprints/sprint-N.md</code>.</p>
+  <h4>4. Retrospective ("retro")</h4>
+  <p>Look at <i>how</i> the sprint went, not what it built: what went well (keep doing it), what didn't (change it), and one or two concrete <b>actions</b> for next sprint. Short and honest. Sprint 0's retro, for example:</p>
+  <div class="grid2">
+    <div class="card" style="--cc: var(--green)"><h5>Went well</h5><p>Every change went through branch → PR → review. CI passed first time. Splitting the home page early made it testable straight away.</p></div>
+    <div class="card" style="--cc: var(--amber)"><h5>To improve</h5><p>Stacked PRs (#2 on #1, #3 on #2) forced a strict merge order. Only one test was seen failing before being trusted. Tests were written after the code.</p></div>
+    <div class="card" style="--cc: var(--pink)"><h5>Actions for Sprint 1</h5><p>Write each test before its code and commit it red. Branch from main by default. (Both happened in Sprint 1.)</p></div>
+  </div>
+
+  <h3>After each sprint: the checklist</h3>
+  <ol class="steps">
+    <li><b>Merge or move</b> every open PR of the sprint: merged if done, otherwise left open and its issue moved to the next milestone.</li>
+    <li><b>Write the review and retro</b> in <code>docs/sprints/sprint-N.md</code>, through a <code>docs/</code> PR like #35.</li>
+    <li><b>Close the milestone</b> on GitHub (Issues → Milestones → Close).</li>
+    <li><b>Plan the next sprint</b>: check its issues, set its goal and due date.</li>
+    <li><b>Update this booklet and the lessons</b> if anything they describe changed.</li>
+  </ol>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">Turn this acceptance criterion into a test name: "Given a game with no black player, when it is saved, then the database refuses it."</p><button type="button">Show answer</button><div class="a"><p><code>refusesAGameWithoutABlackPlayer</code>, which is a real test in <code>GamesSchemaTest</code>. It builds a valid game, sets <code>black_player_id</code> to null, and expects <code>DataIntegrityViolationException</code>.</p></div></div>
+  <div class="quiz"><p class="q">The code works and the tests pass locally, but CI hasn't run yet. Is the issue done?</p><button type="button">Show answer</button><div class="a"><p>No. The Definition of Done needs CI green, review and merge, plus updated docs where relevant.</p></div></div>
+  <div class="quiz"><p class="q">What's the difference between a sprint review and a retro?</p><button type="button">Show answer</button><div class="a"><p>The review looks at <i>what</i> was built against the plan. The retro looks at <i>how</i> the work went, and picks actions to improve the next sprint.</p></div></div>
+</section>
