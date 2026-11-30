@@ -52,6 +52,11 @@
       <groupId>org.flywaydb</groupId>
       <artifactId>flyway-database-postgresql</artifactId>
     </dependency>
+    <!-- Calls other websites' APIs (Chess.com) and reads their JSON. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-restclient</artifactId>
+    </dependency>
     <!-- The driver that lets Java talk to PostgreSQL. Only needed when running. -->
     <dependency>
       <groupId>org.postgresql</groupId>
@@ -70,6 +75,12 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-thymeleaf-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- A pretend web server for testing API clients, so tests never call the real site. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-restclient-test</artifactId>
       <scope>test</scope>
     </dependency>
     <!-- Lets repository tests start only the database part of the app. -->
