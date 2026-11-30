@@ -42,6 +42,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 
 /* ---------- layout ---------- */
 .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
+/* The chapter menu opens and closes with the button; closed by default. */
+html.nav-closed .layout { grid-template-columns: minmax(0, 1fr); }
+html.nav-closed nav.toc { display: none; }
+html.nav-closed main { margin-inline: auto; }
+button.nav-toggle {
+  position: fixed; top: .8rem; left: .8rem; z-index: 50; display: inline-flex; gap: .45rem; align-items: center;
+  font: 700 .85rem var(--font); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 10px; padding: .45rem .8rem; cursor: pointer; box-shadow: 0 6px 20px rgb(0 0 0 / .35);
+  transition: transform .15s ease-out, border-color .15s ease-out;
+}
+button.nav-toggle:hover { border-color: var(--muted); }
+button.nav-toggle:active { transform: scale(.97); }
+html:not(.nav-closed) nav.toc { padding-top: 3.8rem; }
 nav.toc {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel); border-right: 1px solid var(--line); padding: 1.4rem 1rem 3rem;
@@ -271,7 +284,7 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
   html, body { background: var(--bg); }
   body { font-size: 11.5pt; }
   .layout { display: block; }
-  nav.toc, button.copy, .quiz button, .ch-head label.mark, #gloss-search, .screen-only { display: none !important; }
+  nav.toc, button.nav-toggle, button.copy, .quiz button, .ch-head label.mark, #gloss-search, .screen-only { display: none !important; }
   main { max-width: none; padding: 0; }
   .cover { min-height: 0; height: 262mm; break-after: page; }
   section.chapter { break-before: page; padding-top: 0; }
@@ -290,8 +303,14 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
 </style>
 </head>
 <body>
+<script>
+  // Before anything is drawn: open or close the menu as last time (closed by default), so it doesn't flash.
+  try { if (localStorage.getItem('chess-insights-guide:nav') !== 'open') document.documentElement.classList.add('nav-closed'); }
+  catch { document.documentElement.classList.add('nav-closed'); }
+</script>
+<button type="button" class="nav-toggle" id="nav-toggle" aria-controls="toc" aria-expanded="false"><span aria-hidden="true">☰</span><span class="label">Chapters</span></button>
 <div class="layout">
-<nav class="toc" aria-label="Chapters">
+<nav class="toc" id="toc" aria-label="Chapters">
   <div class="brand"><span class="knight" aria-hidden="true">♞</span><div><b>Chess Insights</b><span>The complete guide</span></div></div>
   <label class="track-toggle"><input type="checkbox" id="track-toggle" role="switch"> Track my reading</label>
   <div class="progress"><span id="prog-text">0 of 13 chapters read</span><div class="bar"><i id="prog-bar"></i></div></div>

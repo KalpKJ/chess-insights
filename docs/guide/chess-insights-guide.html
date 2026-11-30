@@ -42,6 +42,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 
 /* ---------- layout ---------- */
 .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
+/* The chapter menu opens and closes with the button; closed by default. */
+html.nav-closed .layout { grid-template-columns: minmax(0, 1fr); }
+html.nav-closed nav.toc { display: none; }
+html.nav-closed main { margin-inline: auto; }
+button.nav-toggle {
+  position: fixed; top: .8rem; left: .8rem; z-index: 50; display: inline-flex; gap: .45rem; align-items: center;
+  font: 700 .85rem var(--font); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 10px; padding: .45rem .8rem; cursor: pointer; box-shadow: 0 6px 20px rgb(0 0 0 / .35);
+  transition: transform .15s ease-out, border-color .15s ease-out;
+}
+button.nav-toggle:hover { border-color: var(--muted); }
+button.nav-toggle:active { transform: scale(.97); }
+html:not(.nav-closed) nav.toc { padding-top: 3.8rem; }
 nav.toc {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel); border-right: 1px solid var(--line); padding: 1.4rem 1rem 3rem;
@@ -271,7 +284,7 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
   html, body { background: var(--bg); }
   body { font-size: 11.5pt; }
   .layout { display: block; }
-  nav.toc, button.copy, .quiz button, .ch-head label.mark, #gloss-search, .screen-only { display: none !important; }
+  nav.toc, button.nav-toggle, button.copy, .quiz button, .ch-head label.mark, #gloss-search, .screen-only { display: none !important; }
   main { max-width: none; padding: 0; }
   .cover { min-height: 0; height: 262mm; break-after: page; }
   section.chapter { break-before: page; padding-top: 0; }
@@ -290,8 +303,14 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
 </style>
 </head>
 <body>
+<script>
+  // Before anything is drawn: open or close the menu as last time (closed by default), so it doesn't flash.
+  try { if (localStorage.getItem('chess-insights-guide:nav') !== 'open') document.documentElement.classList.add('nav-closed'); }
+  catch { document.documentElement.classList.add('nav-closed'); }
+</script>
+<button type="button" class="nav-toggle" id="nav-toggle" aria-controls="toc" aria-expanded="false"><span aria-hidden="true">☰</span><span class="label">Chapters</span></button>
 <div class="layout">
-<nav class="toc" aria-label="Chapters">
+<nav class="toc" id="toc" aria-label="Chapters">
   <div class="brand"><span class="knight" aria-hidden="true">♞</span><div><b>Chess Insights</b><span>The complete guide</span></div></div>
   <label class="track-toggle"><input type="checkbox" id="track-toggle" role="switch"> Track my reading</label>
   <div class="progress"><span id="prog-text">0 of 13 chapters read</span><div class="bar"><i id="prog-bar"></i></div></div>
@@ -333,7 +352,7 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
     <div class="box remember"><span class="tag">Remember</span><p>The one thing to keep if you forget everything else in the section.</p></div>
     <details class="deep"><summary>Deep dive (click to open)</summary><div class="inner"><p>Extra detail for when you want to go further. Skipping these is fine on a first read.</p></div></details>
   </div>
-  <p>Each chapter ends with a few <b>check yourself</b> questions. Try to answer before revealing the answer. If you'd like to keep track of where you are, switch on <b>Track my reading</b> at the top of the menu: each chapter then gets an <i>"I've read this chapter"</i> tick box, and the menu shows your progress. It's off unless you switch it on, and the page remembers your choice.</p>
+  <p>Each chapter ends with a few <b>check yourself</b> questions. Try to answer before revealing the answer. If you'd like to keep track of where you are, open the chapter menu with the <b>☰ Chapters</b> button (top left) and switch on <b>Track my reading</b>: each chapter then gets an <i>"I've read this chapter"</i> tick box, and the menu shows your progress. It's off unless you switch it on, and the page remembers your choice.</p>
 
   <h3>What Chess Insights is</h3>
   <p>Chess Insights is a website that <b>learns from your own Chess.com games</b>. You type your Chess.com username; it downloads every game you've ever played on Chess.com, stores each one in a database, and then answers questions that Chess.com itself either hides behind a subscription or doesn't answer at all:</p>
@@ -2773,6 +2792,22 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
     tracking = toggle.checked;
     try { localStorage.setItem(TRACK_KEY, tracking ? 'on' : 'off'); } catch {}
     applyTracking();
+  });
+
+  // The chapter menu: open and close with the button, remember the choice.
+  const NAV_KEY = 'chess-insights-guide:nav';
+  const navButton = document.getElementById('nav-toggle');
+  const paintNav = () => {
+    const open = !document.documentElement.classList.contains('nav-closed');
+    navButton.setAttribute('aria-expanded', String(open));
+    navButton.querySelector('.label').textContent = open ? 'Hide' : 'Chapters';
+    navButton.querySelector('span[aria-hidden]').textContent = open ? '✕' : '☰';
+  };
+  paintNav();
+  navButton.addEventListener('click', () => {
+    const closed = document.documentElement.classList.toggle('nav-closed');
+    try { localStorage.setItem(NAV_KEY, closed ? 'closed' : 'open'); } catch {}
+    paintNav();
   });
 
   // Highlight the chapter currently on screen.

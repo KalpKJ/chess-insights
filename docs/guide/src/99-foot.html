@@ -54,6 +54,22 @@
     applyTracking();
   });
 
+  // The chapter menu: open and close with the button, remember the choice.
+  const NAV_KEY = 'chess-insights-guide:nav';
+  const navButton = document.getElementById('nav-toggle');
+  const paintNav = () => {
+    const open = !document.documentElement.classList.contains('nav-closed');
+    navButton.setAttribute('aria-expanded', String(open));
+    navButton.querySelector('.label').textContent = open ? 'Hide' : 'Chapters';
+    navButton.querySelector('span[aria-hidden]').textContent = open ? '✕' : '☰';
+  };
+  paintNav();
+  navButton.addEventListener('click', () => {
+    const closed = document.documentElement.classList.toggle('nav-closed');
+    try { localStorage.setItem(NAV_KEY, closed ? 'closed' : 'open'); } catch {}
+    paintNav();
+  });
+
   // Highlight the chapter currently on screen.
   const io = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) {
