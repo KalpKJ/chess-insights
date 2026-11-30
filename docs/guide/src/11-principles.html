@@ -61,6 +61,7 @@ service.getRepository().getJdbc().query(...);       // ✘ reaching through two 
   <h3>DRY: don't repeat yourself</h3>
   <p><b>Every piece of knowledge should have one home.</b></p>
   <ul>
+    <li>The FEN rule is written once, as the <code>chess_fen</code> domain, and used by both <code>positions</code> and <code>openings</code>.</li>
     <li>The <code>CASE</code> that turns <code>1-0</code> into win/loss is written once, in the <code>player_games</code> view, not in every insight query.</li>
     <li>Test data is built by <code>TestData</code>, shared by both schema test classes (that's why #38 started with a refactor).</li>
     <li>The Definition of Done lives in <code>CONTRIBUTING.md</code>; the PR template repeats it as a checklist on purpose, so it's in front of the reviewer.</li>

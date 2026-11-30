@@ -137,7 +137,7 @@ def glossary():
 # ---------- assemble ----------
 text = "".join((HERE / p).read_text(encoding="utf-8") for p in PARTS)
 graph, graph_commits = git_graph()
-text = text.replace("<!--GITGRAPH-->", graph)
+text = text.replace("<!--GITGRAPH-->", graph).replace("<!--COMMITS-->", str(graph_commits))
 gloss, gloss_count = glossary()
 text += gloss + (HERE / "99-foot.html").read_text(encoding="utf-8")
 

@@ -3,14 +3,14 @@
     <span class="icon" aria-hidden="true">🧪</span>
     <div class="num">Chapter 6</div>
     <h2>Tests: what they are, how they're written, how to run them</h2>
-    <p>All 55 tests explained: the kinds, the tools, test doubles, test-driven development as it happened in your commits, and exactly what to type and what you'll see.</p>
+    <p>All 69 tests explained: the kinds, the tools, test doubles, test-driven development as it happened in your commits, and exactly what to type and what you'll see.</p>
     <label class="mark"><input type="checkbox"> I've read this chapter</label>
   </div>
 
   <h3>What a test is</h3>
   <p>A <b>test</b> is a small program that uses your real code and checks that the result is what it should be. If it is, the test <b>passes</b> (green). If not, it <b>fails</b> (red) and says what it expected and what it got.</p>
   <div class="box plain"><span class="tag">In plain words</span>
-    <p>A smoke alarm. You install it once; after that it checks for smoke all day without you thinking about it, and shouts the moment something's wrong. 55 tests = 55 smoke alarms, each watching one specific thing, all checked in about a minute whenever you ask.</p>
+    <p>A smoke alarm. You install it once; after that it checks for smoke all day without you thinking about it, and shouts the moment something's wrong. 69 tests = 69 smoke alarms, each watching one specific thing, all checked in about a minute whenever you ask.</p>
   </div>
   <p>Why it's worth writing them:</p>
   <ol>
@@ -70,9 +70,9 @@ void givesTheTemplateTheDatabaseInfo() {
     <tr><th>Kind</th><th>Starts</th><th>Speed</th><th>Our tests</th><th>Count</th></tr>
     <tr><td><span class="pill p-green">Unit</span></td><td>Nothing: plain Java objects</td><td>~0.1 s</td><td><code>HomeControllerTest</code></td><td>2</td></tr>
     <tr><td><span class="pill p-blue">Web slice</span></td><td>Only the web layer and templates</td><td>~0.6 s</td><td><code>HomePageTest</code></td><td>1</td></tr>
-    <tr><td><span class="pill p-violet">Integration</span></td><td>The database layer + real PostgreSQL</td><td>~0.5 s each</td><td><code>JdbcDatabaseInfoRepositoryTest</code>, <code>GamesSchemaTest</code>, <code>PositionsSchemaTest</code></td><td>1 + 14 + 34</td></tr>
+    <tr><td><span class="pill p-violet">Integration</span></td><td>The database layer + real PostgreSQL</td><td>~0.5 s each</td><td><code>JdbcDatabaseInfoRepositoryTest</code>, <code>GamesSchemaTest</code>, <code>PositionsSchemaTest</code>, <code>OpeningsSchemaTest</code></td><td>1 + 14 + 34 + 14</td></tr>
     <tr><td><span class="pill p-amber">Smoke / whole app</span></td><td>Everything</td><td>~3 s</td><td><code>ChessInsightsApplicationTest</code>, <code>DatabaseMigrationsTest</code></td><td>1 + 2</td></tr>
-    <tr><th colspan="4">Total</th><th>55</th></tr>
+    <tr><th colspan="4">Total</th><th>69</th></tr>
   </table></div>
 
   <h4>Unit: HomeControllerTest</h4>
@@ -121,6 +121,7 @@ void refusesADrawEndedByCheckmate() {
   <details class="deep"><summary>Deep dive: every schema test, listed</summary><div class="inner">
     <p><b>GamesSchemaTest (14)</b>: storesAPlayer · storesTheSameChessComPlayerOnlyOnce · storesAGameBetweenTwoPlayers · storesTheSameGameOnlyOnce · refusesAResultThatIsNotWhiteWinsBlackWinsOrDraw · refusesARatingBelowZero · refusesAGameWithoutABlackPlayer · refusesAPlayerThatDoesNotExist · refusesAPlayerPlayingThemselves · refusesAnUnknownTimeClass · refusesADrawEndedByCheckmate · refusesAWinEndedByAgreement · showsEachGameOnceFromEachPlayersSide · showsADrawAsADrawForBothPlayers</p>
     <p><b>PositionsSchemaTest (34 cases from 14 methods)</b>: storesAPositionOnlyOnce · refusesAFenThatStillHasItsMoveCounters · refusesTextThatIsNotAPosition · storesTheSameMoveFromAPositionOnlyOnce · refusesAMoveThatLeadsBackToTheSamePosition · refusesAMoveFromAPositionThatDoesNotExist · refusesAMalformedUciMove (×5 inputs) · acceptsEveryKindOfSanMove (×12) · refusesAMalformedSanMove (×6) · readsAGamesMovesBackInOrder · refusesTwoMovesAtTheSamePointInAGame · refusesAMoveNumberBelowOne · deletesAGamesMovesWithTheGameButKeepsTheSharedMoves · findsBothGamesThatReachAPositionByDifferentMoveOrders</p>
+    <p><b>OpeningsSchemaTest (14 cases from 10 methods)</b>: loadsEveryOpeningInTheLichessList · keepsApostrophesAndAccentsInNames · namesThePositionWhicheverMoveOrderReachedIt · looksUpAWellKnownOpening · findsNoNameForAPositionThatIsNotAnOpening · storesEachOpeningPositionOnlyOnce · allowsOneNameForSeveralPositions · refusesAnEcoCodeThatIsNotALetterAToEAndTwoDigits (×5) · refusesTextThatIsNotAPosition · refusesAnEmptyName</p>
   </div></details>
 
   <h4>Parameterised tests: one test, many inputs</h4>
@@ -197,6 +198,9 @@ void acceptsEveryKindOfSanMove(String san) { ... }</code></pre>
     <div class="ev" style="--ec: var(--cyan)"><div class="when">#38 · c03a4e8 · refactor first</div><div class="what">refactor: share test data builders between schema tests</div><p>Helpers moved into <code>TestData</code>; the 14 tests stayed green.</p></div>
     <div class="ev" style="--ec: var(--red)"><div class="when">#38 · f2a6e8d · red</div><div class="what">test: expect positions, moves and game moves to be stored once each</div><p>34 test cases failing: <code>relation "positions" does not exist</code>.</p></div>
     <div class="ev" style="--ec: var(--green)"><div class="when">#38 · 6f9daba → 4e995b6 → 57c6db1 · green</div><div class="what">V4 positions: 3 pass · V5 moves: 29 pass · V6 game_moves: 34 pass</div></div>
+    <div class="ev" style="--ec: var(--red)"><div class="when">#40 · f42d261 · red</div><div class="what">test: expect positions to be named from the Lichess opening list</div><p>14 cases failing: <code>relation "openings" does not exist</code>.</p></div>
+    <div class="ev" style="--ec: var(--cyan)"><div class="when">#40 · 2b6cfe9 · refactor first</div><div class="what">refactor: move the FEN rule into a chess_fen domain</div><p>All 34 position tests stayed green: the proof the refactor changed nothing.</p></div>
+    <div class="ev" style="--ec: var(--green)"><div class="when">#40 · 8d95141 → 48e73c6 · green</div><div class="what">V8 table: 8 pass · V9 the loaded list: 14 pass</div></div>
   </div>
   <div class="box remember"><span class="tag">Remember: a test that passes for the wrong reason is worse than no test</span>
     <p>It makes you feel safe when you aren't. Always ask "what would make this fail?", and watch every new test fail at least once. The Flyway refactor above is the example to remember.</p>
@@ -229,7 +233,7 @@ mvn test</code></pre>
   ... one block per test class ...
 [INFO] Results:
 [INFO]
-[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0                  ← the summary line
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0                  ← the summary line
 [INFO]
 [INFO] BUILD SUCCESS                                                        ← all good
 [INFO] Total time:  41.2 s</code></pre>
@@ -249,7 +253,7 @@ Expected: a string containing "not_the_db"
      but: was "&lt;!doctype html&gt; ... test_db ..."
 	at ...HomePageTest.showsTheDatabaseFactsOnThePage(HomePageTest.java:36)
 ...
-[ERROR] Tests run: 55, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Tests run: 69, Failures: 1, Errors: 0, Skipped: 0
 [INFO] BUILD FAILURE</code></pre>
   <p>How to read it:</p>
   <ol>
