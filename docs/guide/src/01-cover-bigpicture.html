@@ -1,0 +1,152 @@
+<header class="cover">
+  <div class="kicker">♞ Chess Insights</div>
+  <h1>The complete guide to <span class="hl">your project</span></h1>
+  <p class="lead">What we're building, why, and how every piece works: the app, the database, the tests, Git, GitHub and the way we plan work. Written in plain words, with your own code and your own history as the examples.</p>
+  <div class="pieces" aria-hidden="true">♔ ♕ ♖ ♗ ♘ ♙</div>
+  <div class="meta">
+    <span class="chip">📅 Built 26–30 November 2026</span>
+    <span class="chip">✅ 55 tests passing</span>
+    <span class="chip">🗄️ 6 database migrations</span>
+    <span class="chip">🔀 9 pull requests merged</span>
+    <span class="chip">🏁 Sprint 1 of 7</span>
+  </div>
+  <p class="print-only" style="margin-top:2rem;color:var(--muted)">This is the printed edition. The web edition (<code>docs/guide/chess-insights-guide.html</code>) has the same text plus a chapter menu, copy buttons, quiz answers you reveal yourself, and a searchable glossary.</p>
+</header>
+
+<section class="chapter" id="big-picture" data-num="1" data-title="The big picture" style="--c: var(--blue)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">♟</span>
+    <div class="num">Chapter 1</div>
+    <h2>The big picture</h2>
+    <p>What Chess Insights is, what it will do when it's finished, why it's worth the effort, and where we are right now.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <h3>How to read this booklet</h3>
+  <p>You don't have to read it front to back, but the chapters are in an order where each one only uses ideas from the ones before it. If something feels like it came from nowhere, it's explained in an earlier chapter, and every term is also in the <a href="#glossary">glossary</a> at the end.</p>
+  <p>Throughout the booklet you'll see coloured boxes. Each colour always means the same thing:</p>
+  <div class="grid2">
+    <div class="box plain"><span class="tag">In plain words</span><p>The idea without jargon, usually with an everyday comparison.</p></div>
+    <div class="box example"><span class="tag">Example</span><p>A real example, almost always from your own project.</p></div>
+    <div class="box try"><span class="tag">Try it</span><p>Something to type or click yourself. The commands have a <b>Copy</b> button in the web edition.</p></div>
+    <div class="box warn"><span class="tag">Watch out</span><p>A mistake that's easy to make, or a surprise waiting for you.</p></div>
+    <div class="box remember"><span class="tag">Remember</span><p>The one thing to keep if you forget everything else in the section.</p></div>
+    <details class="deep"><summary>Deep dive (click to open)</summary><div class="inner"><p>Extra detail for when you want to go further. Skipping these is fine on a first read.</p></div></details>
+  </div>
+  <p>Each chapter ends with a few <b>check yourself</b> questions. Try to answer before revealing the answer. If you'd like to keep track of where you are, switch on <b>Track my reading</b> at the top of the menu: each chapter then gets an <i>"I've read this chapter"</i> tick box, and the menu shows your progress. It's off unless you switch it on, and the page remembers your choice.</p>
+
+  <h3>What Chess Insights is</h3>
+  <p>Chess Insights is a website that <b>learns from your own Chess.com games</b>. You type your Chess.com username; it downloads every game you've ever played on Chess.com, stores each one in a database, and then answers questions that Chess.com itself either hides behind a subscription or doesn't answer at all:</p>
+  <ul>
+    <li>Which openings do I win with, and which ones lose me games?</li>
+    <li>Am I better with White or Black? At blitz or at rapid?</li>
+    <li>How has my rating changed over the months?</li>
+    <li>Which positions do I keep reaching where my usual move is a bad one? (We call these <b>leaks</b>.)</li>
+  </ul>
+  <p>Then it helps you fix them: each leak becomes a <b>drill card</b> that shows you the position and asks for the better move, and the cards come back on a schedule until you stop getting them wrong.</p>
+
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--amber)"><span class="em">🙋</span><b>You</b>type your Chess.com username</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--orange)"><span class="em">🌐</span><b>Chess.com</b>sends your games, month by month</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--cyan)"><span class="em">🗄️</span><b>Our database</b>stores games, positions and moves</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--violet)"><span class="em">📊</span><b>Insights</b>SQL finds patterns and leaks</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><span class="em">🎯</span><b>Drills</b>practise your weak spots</div>
+    </div>
+    <figcaption>The whole app in one line. Each box is one or more sprints of work.</figcaption>
+  </figure>
+
+  <div class="box plain"><span class="tag">In plain words</span>
+    <p>Think of it as a personal chess coach that has watched every game you've played and keeps a notebook of every position you've ever been in. When you ask "where do I go wrong?", it flips through the notebook and points at the pages.</p>
+  </div>
+
+  <h3>Why build this, of all things?</h3>
+  <p>Three reasons, and they're all about you rather than about chess:</p>
+  <ol>
+    <li><b>It uses your database course for real.</b> The app is mostly SQL: designing tables, keys, constraints, joins, <code>GROUP BY</code>, CTEs, window functions and indexes. Every one of those topics has a natural place in it, so you get to practise them on data you care about (your own games).</li>
+    <li><b>It uses your Software Engineering course for real.</b> SOLID, the principle of least astonishment, least knowledge, DRY, KISS, test-driven development, test doubles, architecture diagrams, user stories and sprints are all part of how the project is built, not decorations added at the end.</li>
+    <li><b>It's a strong portfolio piece.</b> Everything else on your portfolio is front end. This one has a real server and a real database, and you'll be able to explain every line of it in an interview. "I found out why I lose in the Sicilian with a query I wrote" is a good interview story.</li>
+  </ol>
+
+  <h3>The technology, in one table</h3>
+  <p>Every name here gets its own explanation later. For now, just see what plays which role.</p>
+  <div class="tw"><table>
+    <tr><th>Piece</th><th>What it is</th><th>Its job in this project</th></tr>
+    <tr><td><b>Java 21</b></td><td>The programming language you know from your courses</td><td>All the app's logic is written in it</td></tr>
+    <tr><td><b>Spring Boot 4.2</b></td><td>A framework: a large set of ready-made Java code for building web apps</td><td>Runs the web server, connects to the database, fills in web pages</td></tr>
+    <tr><td><b>Maven</b></td><td>A build tool</td><td>Downloads libraries, compiles the code, runs the tests</td></tr>
+    <tr><td><b>PostgreSQL 17</b></td><td>A database server</td><td>Stores players, games, positions and moves</td></tr>
+    <tr><td><b>SQL</b></td><td>The language for talking to databases</td><td>Every question we ask the data; written by hand, by us</td></tr>
+    <tr><td><b>Flyway</b></td><td>A database migration tool</td><td>Builds the tables from numbered <code>.sql</code> files</td></tr>
+    <tr><td><b>Thymeleaf</b></td><td>An HTML template engine</td><td>Turns HTML files with gaps into finished pages</td></tr>
+    <tr><td><b>JUnit, AssertJ</b></td><td>Testing libraries</td><td>Run our tests and check results</td></tr>
+    <tr><td><b>Git</b></td><td>Version control</td><td>Records every change ever made, on your computer</td></tr>
+    <tr><td><b>GitHub</b></td><td>A website that hosts Git repositories</td><td>Stores the code online, pull requests, issues, the board, CI</td></tr>
+    <tr><td><b>GitHub Actions</b></td><td>GitHub's robot that runs commands</td><td>Runs all our tests on every pull request (that's "CI")</td></tr>
+  </table></div>
+
+  <h3>Where we are right now</h3>
+  <p>The work is split into seven <b>sprints</b> (one-week blocks of work; chapter 9 explains them properly). Here's the whole plan, with what's done:</p>
+  <figure class="fig">
+    <div class="bars">
+      <div class="row"><span><b>Before the sprints</b>: the skeleton</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
+      <div class="row"><span><b>Sprint 0</b>: foundations</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
+      <div class="row"><span><b>Sprint 1</b>: database design</span><div class="track"><i style="width:66%;--bc:var(--amber)"></i></div><span class="pill p-amber">4 of 6</span></div>
+      <div class="row"><span><b>Sprint 2</b>: import your games</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">next</span></div>
+      <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
+      <div class="row"><span><b>Sprint 4</b>: pages and look</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
+      <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
+      <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
+    </div>
+    <figcaption>Progress on 30 November 2026. Sprint 1 ends on Friday 4 December.</figcaption>
+  </figure>
+  <p>What exists today, concretely:</p>
+  <ul>
+    <li>A Java web app that starts, connects to PostgreSQL and shows one page with facts about the database.</li>
+    <li>A database with five tables and one view: <code>players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code> and <code>game_moves</code>. They're empty: nothing fills them until Sprint 2's import.</li>
+    <li>55 automated tests, all passing, that check the page and every rule of the database.</li>
+    <li>A GitHub repository with the full history, 29 planned work items (issues), a project board, and a robot that runs every test on every change.</li>
+    <li>Five lessons in <code>docs/learning/</code>, plus this booklet.</li>
+  </ul>
+  <div class="box warn"><span class="tag">Watch out</span>
+    <p>It's normal that the app looks like it does almost nothing yet. So far we've built the <b>foundations</b>: the structure, the database design and the safety nets (tests, CI, reviews). That's the slow, invisible part of every serious project. From Sprint 2 on, each sprint adds something you can see and use.</p>
+  </div>
+
+  <h3>How we work, in one picture</h3>
+  <p>Every change to the project, however small, goes through the same loop. You'll see it explained piece by piece in chapters 6 to 9; here's the shape of it:</p>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--pink)"><b>1. Issue</b>a piece of work, written down on GitHub</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--orange)"><b>2. Branch</b>a separate line of work in Git</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--red)"><b>3. Red</b>write a test; it fails</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>4. Green</b>write code until it passes</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--cyan)"><b>5. Refactor</b>tidy up, tests still pass</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--violet)"><b>6. Pull request</b>ask to add it to <code>main</code></div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--blue)"><b>7. CI + review</b>robot runs tests; you review</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>8. Merge</b>it's in; the issue closes itself</div>
+    </div>
+    <figcaption>The loop every change goes through. Steps 3 to 5 are test-driven development (chapter 6).</figcaption>
+  </figure>
+
+  <h3>Who does what</h3>
+  <div class="grid2">
+    <div class="card" style="--cc: var(--amber)"><h5>You (Kalp)</h5><p>The product owner and reviewer. You choose between designs when there's a real trade-off, review every pull request, merge it, run the commands only you can run (like anything that needs your PostgreSQL password), and do the exercises.</p></div>
+    <div class="card" style="--cc: var(--cyan)"><h5>Claude</h5><p>The developer and teacher, in the "you write, I study" mode you picked: writes each piece, explains it line by line in a lesson, opens the pull request, and keeps the board and docs up to date.</p></div>
+    <div class="card" style="--cc: var(--green)"><h5>GitHub Actions</h5><p>The robot. It never gets tired of running all 55 tests on a fresh computer every time something changes, and it puts a green tick or red cross on every pull request.</p></div>
+  </div>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">In one sentence, what does Chess Insights do?</p><button type="button">Show answer</button><div class="a"><p>It downloads all your Chess.com games, stores every game, position and move in a database, finds patterns (especially "leaks", positions where your usual move scores badly) with SQL, and turns them into drills.</p></div></div>
+  <div class="quiz"><p class="q">Why are the tables empty right now?</p><button type="button">Show answer</button><div class="a"><p>Because nothing has put games in them yet. The import from Chess.com is Sprint 2. Sprint 1 only designs the tables and proves (with tests) that they accept good data and refuse bad data.</p></div></div>
+</section>

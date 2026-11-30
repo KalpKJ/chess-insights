@@ -1,0 +1,146 @@
+<section class="chapter" id="git" data-num="7" data-title="Git" style="--c: var(--orange)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">🌿</span>
+    <div class="num">Chapter 7</div>
+    <h2>Git: the project's memory</h2>
+    <p>Commits, branches, merges and remotes from zero, our naming rules, the strange warnings you see, and your project's real history drawn as a map.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <h3>Git and GitHub are two different things</h3>
+  <div class="grid2">
+    <div class="card" style="--cc: var(--orange)"><h5>Git</h5><p>A program on your computer that records every change to a folder of files, forever. Works offline. Free, made in 2005 for the Linux project.</p></div>
+    <div class="card" style="--cc: var(--violet)"><h5>GitHub</h5><p>A website that stores copies of Git repositories online and adds team features on top: pull requests, issues, project boards, Actions. Chapter 8.</p></div>
+  </div>
+  <div class="box plain"><span class="tag">In plain words</span><p>Git is like the "version history" of a Google Doc, but for a whole folder, and you decide when each version is saved and what it's called. GitHub is like Google Drive: the place the folder (with its whole history) is kept online and shared.</p></div>
+
+  <h3>Repository, commit, hash</h3>
+  <ul>
+    <li>A <b>repository</b> ("repo") is a folder whose history Git tracks. <code>C:\dev\chess-insights</code> is one. Git keeps the history in a hidden <code>.git</code> folder inside it.</li>
+    <li>A <b>commit</b> is one saved version: a snapshot of every tracked file, plus a <b>message</b> saying what changed and why, the <b>author</b> (KalpKJ), the <b>time</b>, and a pointer to the commit before it.</li>
+    <li>Every commit has a <b>hash</b>: a 40-character ID like <code>5298e37f...</code>, usually shortened to the first 7 (<code>5298e37</code>). It's calculated from the commit's contents, so it's unique and can't be faked.</li>
+  </ul>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--orange)"><b>61da457</b>Start the app: Spring Boot, one page, one query<br><small>26 Nov 22:57</small></div><div class="arrow">←</div>
+      <div class="node" style="--nc: var(--orange)"><b>6741419</b>Add lesson 1: how the skeleton works<br><small>26 Nov 22:58</small></div><div class="arrow">←</div>
+      <div class="node" style="--nc: var(--orange)"><b>43020dc</b>refactor: move the home page into its own package<br><small>26 Nov 23:07</small></div><div class="arrow">← ...</div>
+      <div class="node" style="--nc: var(--green)"><b>5298e37</b>Merge pull request #38<br><small>30 Nov 12:51 (today's main)</small></div>
+    </div>
+    <figcaption>The history is a chain: each commit points back to its parent. Your repo has 51 commits so far.</figcaption>
+  </figure>
+
+  <h3>The three places a change lives</h3>
+  <p>A change moves through three areas before it's part of history:</p>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--amber)"><span class="em">✏️</span><b>Working folder</b>the files as you're editing them</div>
+      <div class="arrow">→ <code>git add</code> →</div>
+      <div class="node" style="--nc: var(--blue)"><span class="em">📦</span><b>Staging area</b>changes chosen for the next commit</div>
+      <div class="arrow">→ <code>git commit</code> →</div>
+      <div class="node" style="--nc: var(--green)"><span class="em">📚</span><b>History</b>a permanent new commit</div>
+    </div>
+    <figcaption>Staging lets you commit some changes and not others, which is how commits stay small and focused.</figcaption>
+  </figure>
+  <pre data-label="The basic cycle"><code class="lang-sh">git status                         # what's changed? what's staged?
+git diff                           # show the exact line changes not yet staged
+git add src/main/resources/db/migration/V7__create_openings.sql   # stage one file
+git commit -m "feat: add the openings table"                       # save it as a commit
+git log --oneline -5               # the last 5 commits, one line each</code></pre>
+
+  <h3>Branches</h3>
+  <p>A <b>branch</b> is a separate line of work: a name pointing at a commit, which moves forward each time you commit on it. <code>main</code> is the main branch: the official version, which must always build and pass its tests.</p>
+  <div class="box plain"><span class="tag">In plain words</span><p>A branch is a copy of the project you can scribble on freely. If the scribbles work out, you merge them back into <code>main</code>. If not, you throw the branch away and <code>main</code> never knew.</p></div>
+  <p>Every change in this project happens on its own branch, named <code>type/short-description</code>:</p>
+  <div class="tw"><table>
+    <tr><th>Prefix</th><th>For</th><th>Real examples from your repo</th></tr>
+    <tr><td><code>feature/</code></td><td>Something a user can see or do</td><td><code>feature/players-and-games</code>, <code>feature/positions-and-moves</code></td></tr>
+    <tr><td><code>fix/</code></td><td>Something broken</td><td><code>fix/home-local-time</code></td></tr>
+    <tr><td><code>refactor/</code></td><td>Same behaviour, better code</td><td><code>refactor/home-data-access</code></td></tr>
+    <tr><td><code>docs/</code></td><td>Documentation</td><td><code>docs/contributing</code>, <code>docs/architecture</code>, <code>docs/sprint-0-review</code></td></tr>
+    <tr><td><code>test/</code></td><td>Tests only</td><td><code>test/home-page</code></td></tr>
+    <tr><td><code>chore/</code></td><td>Build, tooling, setup</td><td><code>chore/test-setup</code>, <code>chore/ci</code>, <code>chore/flyway</code>, <code>chore/github-templates</code></td></tr>
+  </table></div>
+  <pre data-label="Branch commands"><code class="lang-sh">git branch                         # list local branches; * marks the current one
+git switch main                    # go to main
+git switch -c feature/home-database-size   # create a new branch here and switch to it
+git branch -d feature/home-database-size   # delete a branch (only if it's merged)</code></pre>
+
+  <h3>Merging</h3>
+  <p><b>Merging</b> brings one branch's commits into another. We always merge feature branches into <code>main</code> with a <b>merge commit</b>: a special commit with <i>two</i> parents (the end of <code>main</code> and the end of the branch). It records "this branch was merged here", which keeps each piece of work visible as a group in the history. GitHub writes their messages as <code>Merge pull request #37 from KalpKJ/feature/players-and-games</code>.</p>
+  <details class="deep"><summary>Deep dive: fast-forward merges, and why we don't use them</summary><div class="inner">
+    <p>If <code>main</code> hasn't moved since the branch was made, Git can simply move the <code>main</code> label forward to the branch's last commit. That's a <b>fast-forward</b>: no merge commit, and the branch disappears into a straight line of history. Before GitHub existed, the first three branches were merged locally with <code>git merge --no-ff</code> ("no fast-forward") to force a merge commit anyway, so they look the same as the later pull-request merges.</p>
+  </div></details>
+  <h4>Merge conflicts</h4>
+  <p>If two branches change the <b>same lines</b> of the same file, Git can't decide which to keep, and stops with a <b>conflict</b>. The file then contains both versions between markers:</p>
+  <pre data-label="What a conflict looks like inside a file" data-nocopy><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+spring.datasource.url=jdbc:postgresql://localhost:5432/chess_insights
+=======
+spring.datasource.url=jdbc:postgresql://localhost:5433/chess_insights
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/other-port</code></pre>
+  <p>You edit the file to the version you want (deleting the markers), then <code>git add</code> it and <code>git commit</code>. We haven't had a conflict yet, because every pull request was merged before the next one started from <code>main</code>. That's one reason the retro said "branch from main by default".</p>
+
+  <h3>Remotes: your copy and GitHub's copy</h3>
+  <p>There are two full copies of the repository: yours at <code>C:\dev\chess-insights</code>, and GitHub's. GitHub's copy is called a <b>remote</b>, and its nickname is <code>origin</code>. They don't sync by themselves; you move commits between them:</p>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--orange)"><span class="em">💻</span><b>Your copy</b>C:\dev\chess-insights</div>
+      <div class="arrow">⇄</div>
+      <div class="node" style="--nc: var(--violet)"><span class="em">☁️</span><b>origin (GitHub)</b>github.com/KalpKJ/chess-insights</div>
+    </div>
+    <div class="tw" style="margin-top:1rem"><table>
+      <tr><th>Command</th><th>Direction</th><th>What it does</th></tr>
+      <tr><td><code>git push</code></td><td>you → GitHub</td><td>Send your new commits on this branch. First time on a new branch: <code>git push -u origin feature/x</code> (<code>-u</code> links your branch to GitHub's).</td></tr>
+      <tr><td><code>git fetch</code></td><td>GitHub → you</td><td>Download what's new on GitHub, without changing your files.</td></tr>
+      <tr><td><code>git pull</code></td><td>GitHub → you</td><td>Fetch, then merge into your current branch. Do this on <code>main</code> after a pull request is merged.</td></tr>
+      <tr><td><code>git pull --prune</code></td><td>GitHub → you</td><td>Also forget GitHub branches that were deleted.</td></tr>
+    </table></div>
+  </figure>
+  <div class="box remember"><span class="tag">Remember</span><p>When you merge a pull request on GitHub, <b>your</b> <code>main</code> doesn't change until you run <code>git switch main</code> then <code>git pull</code>.</p></div>
+
+  <h3>Commit messages: Conventional Commits</h3>
+  <p>Every commit message follows a standard format called <b>Conventional Commits</b>:</p>
+  <pre data-nocopy><code>type: what the commit does, in the imperative, under 72 characters
+
+Optional body: why it was needed, when that isn't obvious from the code.</code></pre>
+  <div class="tw"><table>
+    <tr><th>Type</th><th>Real example</th></tr>
+    <tr><td><code>feat</code></td><td>feat: add the games table with its constraints</td></tr>
+    <tr><td><code>fix</code></td><td>fix: show the check time in local time</td></tr>
+    <tr><td><code>refactor</code></td><td>refactor: share test data builders between schema tests</td></tr>
+    <tr><td><code>test</code></td><td>test: expect the players and games tables to refuse bad data</td></tr>
+    <tr><td><code>docs</code></td><td>docs: add lesson 5 on positions, moves and the position graph</td></tr>
+    <tr><td><code>chore</code></td><td>chore: build and test every pull request on GitHub Actions</td></tr>
+  </table></div>
+  <p>"Imperative" means written as a command: "add the table", not "added the table". A good test: the message should finish the sentence <i>"If applied, this commit will ..."</i>.</p>
+  <p><b>Atomic commits</b>: one commit does one thing, and the app builds after every commit. If a message needs "and", it's probably two commits. That's why #37 has separate commits for <code>players</code>, <code>games</code> and the view.</p>
+  <p>The very first two commits (<i>"Start the app..."</i>, <i>"Add lesson 1..."</i>) came before these rules existed. Rewriting history to fix them would have been more trouble than it's worth, so they were left as they are.</p>
+
+  <h3>Your history, drawn</h3>
+  <p>Each coloured loop is a branch: it leaves <code>main</code>, collects its commits, and returns as a merge commit. Read from top (oldest) to bottom (newest).</p>
+  <figure class="fig">
+    <!--GITGRAPH-->
+    <figcaption>All 51 commits on <code>main</code>, grouped by the branch they were made on. Green dots are <code>test:</code> or <code>feat:</code> commits, blue are <code>docs:</code>, amber are <code>chore:</code>, violet are <code>refactor:</code> or <code>fix:</code>.</figcaption>
+  </figure>
+  <div class="box try"><span class="tag">Try it: see the graph yourself</span>
+    <pre><code class="lang-sh">cd C:\dev\chess-insights
+git log --graph --oneline --all --decorate</code></pre>
+    <p>Each <code>*</code> is a commit; the <code>|</code>, <code>/</code> and <code>\</code> lines show branches leaving and rejoining. Branch names appear in brackets. Press <span class="kbd">Space</span> for the next page and <span class="kbd">q</span> to quit. In IntelliJ, <span class="kbd">Alt</span>+<span class="kbd">9</span> → <b>Log</b> shows the same as a clickable, coloured graph.</p>
+  </div>
+
+  <h3>"Versions": going back in time</h3>
+  <p>Every commit is a complete version of the project. You can look at any of them:</p>
+  <ul>
+    <li><b>On GitHub:</b> the <b>commits</b> link on the repo page lists them all; click one to see what it changed, and <b>Browse files</b> to see the whole project as it was at that moment.</li>
+    <li><b>Locally:</b> <code>git show 3a79a33</code> prints one commit's changes. <code>git switch --detach 3a79a33</code> turns your folder into that version (a "detached HEAD": you're not on a branch). <code>git switch main</code> brings you back.</li>
+  </ul>
+  <p>Later we may add <b>tags</b>: permanent names for important commits, like <code>v0.1.0</code> at the end of a sprint. GitHub can turn a tag into a <b>release</b> page. We haven't made any yet.</p>
+
+  <h3>That warning: "LF will be replaced by CRLF"</h3>
+  <p>You'll see lines like <code>warning: in the working copy of 'pom.xml', LF will be replaced by CRLF the next time Git touches it</code>. They're harmless. Text files end each line with an invisible character: Windows uses two (<b>CRLF</b>, carriage return + line feed) and Linux and macOS use one (<b>LF</b>). Git on Windows converts between them so files look right in Windows editors and are stored the standard way. It's telling you it will do that conversion. Nothing is wrong.</p>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">You merged a pull request on GitHub, but your local <code>main</code> doesn't have the change. Why, and what do you run?</p><button type="button">Show answer</button><div class="a"><p>Your copy and GitHub's are separate; merging on GitHub only changes GitHub's. Run <code>git switch main</code> then <code>git pull</code>.</p></div></div>
+  <div class="quiz"><p class="q">Write a good commit message for adding the openings table.</p><button type="button">Show answer</button><div class="a"><p><code>feat: add the openings table</code>. Type, colon, imperative, short. A body could add why, e.g. which data source it loads from.</p></div></div>
+  <div class="quiz"><p class="q">What's special about a merge commit?</p><button type="button">Show answer</button><div class="a"><p>It has two parents: the previous end of <code>main</code> and the last commit of the branch being merged. It marks where a branch's work joined <code>main</code>.</p></div></div>
+</section>

@@ -1,0 +1,187 @@
+<section class="chapter" id="files" data-num="3" data-title="Every file, explained" style="--c: var(--amber)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">🗂️</span>
+    <div class="num">Chapter 3</div>
+    <h2>Every file, explained</h2>
+    <p>All 45 files in the repository, what each one is for, and a line-by-line tour of the ones you'll open most.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <h3>Where the project lives</h3>
+  <p>The project folder is <code>C:\dev\chess-insights</code>. Everything inside it that isn't ignored is tracked by Git and copied to GitHub. Two kinds of file are deliberately <b>not</b> tracked: build output (the <code>target</code> folder, which Maven recreates) and secrets (your database password). Chapter 7 explains how Git knows which is which.</p>
+
+  <h3>The whole tree</h3>
+  <p>Colour tags say what kind of file each one is:
+    <span class="tree"><span class="tag2 t-java">Java</span><span class="tag2 t-sql">SQL</span><span class="tag2 t-test">test</span><span class="tag2 t-web">web</span><span class="tag2 t-cfg">config</span><span class="tag2 t-doc">docs</span><span class="tag2 t-secret">secret, not in Git</span></span>
+  </p>
+  <div class="tree">
+<span class="d">chess-insights/</span>
+├── <span class="d">.github/</span>                         <span class="why">GitHub-only settings: how the website behaves for this repo</span>
+│   ├── <span class="d">ISSUE_TEMPLATE/</span>
+│   │   ├── <span class="f">user-story.yml</span><span class="tag2 t-cfg">config</span>   <span class="why">the "User story" form for new issues</span>
+│   │   ├── <span class="f">bug.yml</span><span class="tag2 t-cfg">config</span>          <span class="why">the "Bug" form</span>
+│   │   └── <span class="f">config.yml</span><span class="tag2 t-cfg">config</span>       <span class="why">allows blank issues too</span>
+│   ├── <span class="f">pull_request_template.md</span><span class="tag2 t-doc">docs</span> <span class="why">pre-fills every new PR with the Definition of Done checklist</span>
+│   └── <span class="d">workflows/</span>
+│       └── <span class="f">build.yml</span><span class="tag2 t-cfg">config</span>        <span class="why">CI: tells GitHub Actions to build and run all tests</span>
+├── <span class="f">.gitignore</span><span class="tag2 t-cfg">config</span>                   <span class="why">files Git must never track (build output, secrets)</span>
+├── <span class="f">CONTRIBUTING.md</span><span class="tag2 t-doc">docs</span>              <span class="why">the rules: workflow, Definition of Done, testing, branches, commits</span>
+├── <span class="f">pom.xml</span><span class="tag2 t-cfg">config</span>                      <span class="why">Maven's build file: Java version and every library</span>
+├── <span class="f">local.properties</span><span class="tag2 t-secret">secret</span>           <span class="why">your DB password. Git ignores it</span>
+├── <span class="f">local.properties.example</span><span class="tag2 t-cfg">config</span>     <span class="why">shows what local.properties must contain, without the password</span>
+├── <span class="d">db/</span>
+│   ├── <span class="f">local-setup.sql</span><span class="tag2 t-secret">secret</span>          <span class="why">created the app's DB account + database (you ran it once)</span>
+│   └── <span class="f">create-test-database.sql</span><span class="tag2 t-sql">SQL</span>   <span class="why">created chess_insights_test (you ran it once)</span>
+├── <span class="d">docs/</span>
+│   ├── <span class="f">architecture.md</span><span class="tag2 t-doc">docs</span>          <span class="why">the C4 diagrams + testing table</span>
+│   ├── <span class="f">database.md</span><span class="tag2 t-doc">docs</span>              <span class="why">every table and column, the ER diagram</span>
+│   ├── <span class="d">guide/</span>                       <span class="why">this booklet (HTML and PDF)</span>
+│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 5, one per step</span>
+│   └── <span class="d">sprints/</span>
+│       └── <span class="f">sprint-0.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 0 review and retro</span>
+└── <span class="d">src/</span>
+    ├── <span class="d">main/</span>                        <span class="why">the app itself</span>
+    │   ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
+    │   │   ├── <span class="f">ChessInsightsApplication.java</span><span class="tag2 t-java">Java</span>  <span class="why">main(): starts everything</span>
+    │   │   └── <span class="d">home/</span>                  <span class="why">the home page feature</span>
+    │   │       ├── <span class="f">HomeController.java</span><span class="tag2 t-java">Java</span>           <span class="why">answers GET /</span>
+    │   │       ├── <span class="f">DatabaseInfo.java</span><span class="tag2 t-java">Java</span>             <span class="why">record: the data the page shows</span>
+    │   │       ├── <span class="f">DatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span>   <span class="why">interface: "fetch DatabaseInfo"</span>
+    │   │       └── <span class="f">JdbcDatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">the SQL behind it</span>
+    │   └── <span class="d">resources/</span>               <span class="why">non-Java files the app needs while running</span>
+    │       ├── <span class="f">application.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">settings: which database</span>
+    │       ├── <span class="d">db/migration/</span>         <span class="why">Flyway builds the database from these</span>
+    │       │   ├── <span class="f">README.md</span><span class="tag2 t-doc">docs</span>                  <span class="why">naming rules for migrations</span>
+    │       │   ├── <span class="f">V1__create_players.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   ├── <span class="f">V2__create_games.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   ├── <span class="f">V3__create_player_games_view.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   ├── <span class="f">V4__create_positions.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   ├── <span class="f">V5__create_moves.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   └── <span class="f">V6__create_game_moves.sql</span><span class="tag2 t-sql">SQL</span>
+    │       ├── <span class="d">static/css/</span>
+    │       │   └── <span class="f">app.css</span><span class="tag2 t-web">web</span>       <span class="why">how pages look; served as-is at /css/app.css</span>
+    │       └── <span class="d">templates/</span>
+    │           └── <span class="f">home.html</span><span class="tag2 t-web">web</span>     <span class="why">the home page, with gaps Java fills</span>
+    └── <span class="d">test/</span>                        <span class="why">the tests: never part of the running app</span>
+        ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
+        │   ├── <span class="f">ChessInsightsApplicationTest.java</span><span class="tag2 t-test">test</span>  <span class="why">smoke test: the app starts</span>
+        │   ├── <span class="f">DatabaseMigrationsTest.java</span><span class="tag2 t-test">test</span>        <span class="why">Flyway ran every migration</span>
+        │   ├── <span class="d">home/</span>
+        │   │   ├── <span class="f">HomeControllerTest.java</span><span class="tag2 t-test">test</span>        <span class="why">unit test with a stub</span>
+        │   │   ├── <span class="f">HomePageTest.java</span><span class="tag2 t-test">test</span>              <span class="why">the real HTML, pretend browser</span>
+        │   │   ├── <span class="f">JdbcDatabaseInfoRepositoryTest.java</span><span class="tag2 t-test">test</span> <span class="why">the real SQL, test database</span>
+        │   │   └── <span class="f">StubDatabaseInfoRepository.java</span><span class="tag2 t-test">test</span> <span class="why">a test double (stub)</span>
+        │   ├── <span class="d">games/</span>
+        │   │   └── <span class="f">GamesSchemaTest.java</span><span class="tag2 t-test">test</span>           <span class="why">14 tests: players, games, the view</span>
+        │   ├── <span class="d">positions/</span>
+        │   │   └── <span class="f">PositionsSchemaTest.java</span><span class="tag2 t-test">test</span>       <span class="why">34 tests: positions, moves, game_moves</span>
+        │   └── <span class="d">testsupport/</span>
+        │       └── <span class="f">TestData.java</span><span class="tag2 t-test">test</span>                   <span class="why">shared helpers that insert test rows</span>
+        └── <span class="d">resources/</span>
+            └── <span class="f">application-test.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">"test" profile: use chess_insights_test</span>
+  </div>
+  <p>Plus a folder you'll see on your disk but not on GitHub: <code>target/</code>. Maven puts compiled classes, the packaged app and the test reports there. It's rebuilt from scratch whenever needed, so it's ignored by Git.</p>
+
+  <div class="box remember"><span class="tag">Remember</span>
+    <p><code>src/main</code> is the app. <code>src/test</code> is the tests. <code>java</code> folders hold Java; <code>resources</code> folders hold everything else (SQL, HTML, CSS, settings). Maven expects exactly this layout, which is why nothing has to be configured to find things.</p>
+  </div>
+
+  <h3>Why the folders are named io/github/kalpkj/chessinsights</h3>
+  <p>Java code lives in <b>packages</b>, and a package name is written into the folder structure. <code>io.github.kalpkj.chessinsights.home</code> is the folder <code>io/github/kalpkj/chessinsights/home</code>. The convention is to start package names with a web address you control, written backwards, so two people's code can never have clashing names. You own <code>kalpkj.github.io</code>, so the packages start <code>io.github.kalpkj</code>.</p>
+  <p>Below that, there's one package per <b>feature</b>: <code>home</code>, later <code>games</code>, <code>openings</code>, <code>drills</code>. Files that change together sit together. The tests mirror the same packages, so <code>HomeControllerTest</code> sits in <code>home</code> next to (well, opposite) <code>HomeController</code>, and can see its package-private parts.</p>
+
+  <h3>pom.xml, line by line</h3>
+  <p><code>pom.xml</code> ("Project Object Model") is Maven's instruction file. It's XML: a format of nested <code>&lt;tags&gt;</code>. Here's what each block says.</p>
+  <pre data-label="pom.xml: who we are" data-nocopy><code>&lt;parent&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+  &lt;version&gt;4.2.0&lt;/version&gt;
+&lt;/parent&gt;
+
+&lt;groupId&gt;io.github.kalpkj&lt;/groupId&gt;
+&lt;artifactId&gt;chess-insights&lt;/artifactId&gt;
+&lt;version&gt;0.1.0&lt;/version&gt;
+
+&lt;properties&gt;
+  &lt;java.version&gt;21&lt;/java.version&gt;
+&lt;/properties&gt;</code></pre>
+  <ul>
+    <li><b>parent</b>: our project inherits from Spring Boot's parent project. The parent decides the version of every library Spring Boot knows about, so they're always ones tested together. That's why our dependencies don't list versions. It's also why Flyway is 12.11 and not the newest 13.x: 12.11 is what Spring Boot 4.2 was tested with.</li>
+    <li><b>groupId / artifactId / version</b>: our project's own name. Every Maven library has these three "coordinates" (who made it, what it's called, which version).</li>
+    <li><b>java.version</b>: compile for Java 21.</li>
+  </ul>
+  <p>Then the <b>dependencies</b>: libraries Maven downloads for us (into <code>C:\Users\kalpj\.m2\repository</code>, a cache shared by all your Maven projects).</p>
+  <div class="tw"><table>
+    <tr><th>Dependency</th><th>Scope</th><th>What it gives us</th></tr>
+    <tr><td><code>spring-boot-starter-webmvc</code></td><td>normal</td><td>Tomcat (the web server) and Spring MVC (<code>@Controller</code>, <code>@GetMapping</code>)</td></tr>
+    <tr><td><code>spring-boot-starter-jdbc</code></td><td>normal</td><td><code>JdbcTemplate</code> and the HikariCP connection pool</td></tr>
+    <tr><td><code>spring-boot-starter-thymeleaf</code></td><td>normal</td><td>The HTML template engine</td></tr>
+    <tr><td><code>spring-boot-starter-flyway</code></td><td>normal</td><td>Flyway, run automatically at start-up</td></tr>
+    <tr><td><code>flyway-database-postgresql</code></td><td>normal</td><td>Flyway's PostgreSQL support (a separate module since Flyway 10)</td></tr>
+    <tr><td><code>postgresql</code></td><td>runtime</td><td>The driver. "runtime" = our code never mentions it; only needed when running</td></tr>
+    <tr><td><code>spring-boot-starter-webmvc-test</code></td><td>test</td><td>JUnit, AssertJ, Mockito, MockMvc, <code>@WebMvcTest</code></td></tr>
+    <tr><td><code>spring-boot-starter-thymeleaf-test</code></td><td>test</td><td>Lets <code>@WebMvcTest</code> render real templates</td></tr>
+    <tr><td><code>spring-boot-starter-jdbc-test</code></td><td>test</td><td><code>@JdbcTest</code>: start only the database part of the app</td></tr>
+  </table></div>
+  <p><b>Scope</b> says when a library is on the classpath (the list of places Java looks for classes). <i>test</i> libraries exist only while running tests and are never shipped with the app.</p>
+  <p>Finally, three <b>plugins</b> (tools Maven runs during a build):</p>
+  <ul>
+    <li><code>spring-boot-maven-plugin</code>: adds the <code>mvn spring-boot:run</code> command and packages the app into one runnable <code>.jar</code> file.</li>
+    <li><code>maven-dependency-plugin</code> and <code>maven-surefire-plugin</code>: together they load Mockito as a "Java agent" when tests run. Without this, newer Java versions print a warning on every test run. Surefire is the plugin that actually runs tests during <code>mvn test</code>.</li>
+  </ul>
+
+  <h3>The settings files</h3>
+  <pre data-label="src/main/resources/application.properties"><code>spring.application.name=chess-insights
+spring.datasource.url=jdbc:postgresql://localhost:5432/chess_insights
+spring.datasource.username=chess_insights
+spring.config.import=optional:file:./local.properties</code></pre>
+  <ul>
+    <li><code>spring.datasource.url</code>: a <b>JDBC URL</b>: "PostgreSQL, on this computer, port 5432, database chess_insights".</li>
+    <li><code>spring.datasource.username</code>: log in as the app's own account, <code>chess_insights</code>, not the all-powerful <code>postgres</code> account (least privilege, chapter 11).</li>
+    <li><code>spring.config.import</code>: also read <code>local.properties</code> from the project folder, if it exists. That's where the password is. "optional" means: don't crash if it's missing (on CI it is missing; CI gets the password another way).</li>
+  </ul>
+  <pre data-label="local.properties (NOT in Git; your copy has a real password)" data-nocopy><code># Local secrets. Git ignores this file; never commit it.
+spring.datasource.password=••••••••••••••••••••••••</code></pre>
+  <p>The password was generated randomly when the project was set up, and the same password was put in <code>db/local-setup.sql</code>, which you ran once with your <code>postgres</code> password to create the account. Both files are listed in <code>.gitignore</code>.</p>
+  <pre data-label="src/test/resources/application-test.properties"><code>spring.datasource.url=jdbc:postgresql://localhost:5432/chess_insights_test</code></pre>
+  <p>Files named <code>application-<i>something</i>.properties</code> belong to a <b>profile</b> called <i>something</i>. When a test says <code>@ActiveProfiles("test")</code>, Spring reads this file on top of the normal one, so the URL is replaced and tests use <code>chess_insights_test</code>. Same account, same password, different database. Your real data can never be touched by a test.</p>
+
+  <h3>.gitignore</h3>
+  <pre data-label=".gitignore"><code># Build output
+target/
+
+# Local secrets: the database password and the setup script that holds it
+local.properties
+db/local-setup.sql
+
+# Editor files
+.idea/
+*.iml
+.vscode/</code></pre>
+  <p>Each line is a pattern. Files matching any pattern are invisible to Git: <code>git status</code> doesn't list them and <code>git add</code> skips them. <code>.idea/</code> and <code>.vscode/</code> are settings folders that IntelliJ and VS Code create; they're personal, so they stay out.</p>
+  <div class="box warn"><span class="tag">Watch out</span>
+    <p><code>.gitignore</code> only stops files from being <i>added</i>. If a secret had been committed before it was ignored, it would still be in the history. That's why, before the repo was first pushed to GitHub, the whole history was searched for the password (it wasn't there).</p>
+  </div>
+
+  <h3>The docs, and which to read when</h3>
+  <div class="tw"><table>
+    <tr><th>File</th><th>Read it when you want to know...</th></tr>
+    <tr><td><code>docs/guide/</code> (this booklet)</td><td>...anything, from the start</td></tr>
+    <tr><td><code>CONTRIBUTING.md</code></td><td>...the rules: how work flows, Definition of Done, testing approach, branch and commit naming, code structure</td></tr>
+    <tr><td><code>docs/architecture.md</code></td><td>...how the app is put together (C4 diagrams)</td></tr>
+    <tr><td><code>docs/database.md</code></td><td>...exactly what's in each table and column, with the ER diagram</td></tr>
+    <tr><td><code>docs/learning/01-skeleton.md</code></td><td>...how the first page works, line by line</td></tr>
+    <tr><td><code>docs/learning/02-testing.md</code></td><td>...how the tests work and what test doubles are</td></tr>
+    <tr><td><code>docs/learning/03-migrations.md</code></td><td>...why Flyway, and how migrations work</td></tr>
+    <tr><td><code>docs/learning/04-designing-the-tables.md</code></td><td>...why players and games look the way they do</td></tr>
+    <tr><td><code>docs/learning/05-positions-and-moves.md</code></td><td>...FEN, transpositions and the position graph</td></tr>
+    <tr><td><code>docs/sprints/sprint-0.md</code></td><td>...what Sprint 0 delivered and what we learned</td></tr>
+    <tr><td><code>src/main/resources/db/migration/README.md</code></td><td>...how to name and write a new migration</td></tr>
+  </table></div>
+  <p>The <code>.md</code> files are <b>Markdown</b>: plain text with light formatting (<code>#</code> for headings, <code>**bold**</code>, <code>- lists</code>, tables with <code>|</code>). GitHub shows them nicely formatted, and draws the <code>```mermaid</code> blocks in them as diagrams.</p>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">You want to add a new table. Which folder does the file go in, and what kind of file is it?</p><button type="button">Show answer</button><div class="a"><p><code>src/main/resources/db/migration/</code>, as a new SQL file named with the next version number, like <code>V7__create_openings.sql</code>. Flyway runs it at the next start-up.</p></div></div>
+  <div class="quiz"><p class="q">Why is <code>local.properties.example</code> in Git when <code>local.properties</code> isn't?</p><button type="button">Show answer</button><div class="a"><p>The example shows anyone setting the project up what the file must contain, without giving away the real password. The real file holds a secret, so it's ignored.</p></div></div>
+  <div class="quiz"><p class="q">Where do test libraries like JUnit end up when you ship the app?</p><button type="button">Show answer</button><div class="a"><p>Nowhere. They have <code>&lt;scope&gt;test&lt;/scope&gt;</code>, so they're only available while tests run and are left out of the packaged app.</p></div></div>
+</section>

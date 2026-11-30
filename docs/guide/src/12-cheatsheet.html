@@ -1,0 +1,90 @@
+<section class="chapter" id="cheatsheet" data-num="12" data-title="Cheat sheet and troubleshooting" style="--c: var(--green)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">🧰</span>
+    <div class="num">Chapter 12</div>
+    <h2>Cheat sheet and troubleshooting</h2>
+    <p>Every command you'll need, grouped by job, and what to do when something goes wrong.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <div class="box remember"><span class="tag">Remember</span>
+    <p>Run every project command from the project folder. Start each PowerShell session with <code>cd C:\dev\chess-insights</code>.</p>
+  </div>
+
+  <h3>The app</h3>
+  <pre data-label="Start the app (then open http://localhost:8080)"><code class="lang-sh">mvn spring-boot:run</code></pre>
+  <pre data-label="Start it on another port, if 8080 is taken (then open http://localhost:8090)"><code class="lang-sh">mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8090"</code></pre>
+  <p>Stop it with <span class="kbd">Ctrl</span>+<span class="kbd">C</span> in the same terminal (answer <code>Y</code> if asked "Terminate batch job?").</p>
+
+  <h3>Tests</h3>
+  <div class="tw"><table>
+    <tr><th>To...</th><th>Run</th></tr>
+    <tr><td>run every test</td><td><code>mvn test</code></td></tr>
+    <tr><td>run one class</td><td><code>mvn test "-Dtest=GamesSchemaTest"</code></td></tr>
+    <tr><td>run one method</td><td><code>mvn test "-Dtest=GamesSchemaTest#storesAPlayer"</code></td></tr>
+    <tr><td>build exactly like CI</td><td><code>mvn verify</code></td></tr>
+    <tr><td>start from a clean slate</td><td><code>mvn clean test</code></td></tr>
+  </table></div>
+
+  <h3>Git: a whole piece of work, start to finish</h3>
+  <pre data-label="1. Start from an up-to-date main"><code class="lang-sh">git switch main
+git pull</code></pre>
+  <pre data-label="2. Make a branch for the issue"><code class="lang-sh">git switch -c feature/home-database-size</code></pre>
+  <pre data-label="3. After each small step: check, stage, commit"><code class="lang-sh">git status
+git add src/test/java/io/github/kalpkj/chessinsights/home/HomePageTest.java
+git commit -m "test: expect the home page to show the database size"</code></pre>
+  <pre data-label="4. Send the branch to GitHub (first push)"><code class="lang-sh">git push -u origin feature/home-database-size</code></pre>
+  <pre data-label="5. Open the pull request (or use the button GitHub shows after pushing)"><code class="lang-sh">gh pr create --fill --base main</code></pre>
+  <pre data-label="6. After merging on GitHub: back to main, tidy up"><code class="lang-sh">git switch main
+git pull --prune
+git branch -d feature/home-database-size</code></pre>
+  <div class="tw"><table>
+    <tr><th>Also useful</th><th></th></tr>
+    <tr><td><code>git log --graph --oneline --all --decorate</code></td><td>the history as a graph</td></tr>
+    <tr><td><code>git diff</code></td><td>unstaged changes, line by line</td></tr>
+    <tr><td><code>git diff --staged</code></td><td>what the next commit will contain</td></tr>
+    <tr><td><code>git restore some/file</code></td><td>throw away unstaged changes to a file (careful: gone for good)</td></tr>
+    <tr><td><code>git restore --staged some/file</code></td><td>unstage a file (keeps your edits)</td></tr>
+    <tr><td><code>git show 3a79a33</code></td><td>what one commit changed</td></tr>
+  </table></div>
+
+  <h3>GitHub from the terminal</h3>
+  <div class="tw"><table>
+    <tr><td><code>gh pr list</code></td><td>open pull requests</td></tr>
+    <tr><td><code>gh pr checkout 38</code></td><td>try a PR's code locally (then <code>mvn test</code>)</td></tr>
+    <tr><td><code>gh pr checks 38</code></td><td>its CI status</td></tr>
+    <tr><td><code>gh pr view 38 --web</code></td><td>open it in the browser</td></tr>
+    <tr><td><code>gh issue list --milestone "Sprint 1: Database design"</code></td><td>this sprint's issues</td></tr>
+    <tr><td><code>gh run list</code></td><td>recent CI runs</td></tr>
+  </table></div>
+
+  <h3>The database</h3>
+  <pre data-label="Open psql on the real database (password: in local.properties)"><code class="lang-sh">& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U chess_insights -d chess_insights</code></pre>
+  <pre data-label="Inside psql"><code class="lang-sql">\dt                                   -- list tables
+\d games                              -- one table in detail
+SELECT version, description, installed_on FROM flyway_schema_history;
+SELECT * FROM player_games LIMIT 10;  -- once games exist
+\q                                    -- quit</code></pre>
+
+  <h3>Troubleshooting</h3>
+  <div class="tw"><table>
+    <tr><th>You see...</th><th>It means...</th><th>Do this</th></tr>
+    <tr><td><code>Web server failed to start. Port 8080 was already in use.</code></td><td>Another program holds port 8080. On your PC it's often a brief, random borrowing by Windows (your "dynamic port range" covers almost every port), or an old copy of the app still running.</td><td>Start on 8090 (above). For a permanent fix, run once in an <b>admin</b> PowerShell and restart: <code>netsh int ipv4 set dynamicport tcp start=49152 num=16384</code></td></tr>
+    <tr><td><code>FATAL: password authentication failed for user "chess_insights"</code></td><td>The password in <code>local.properties</code> doesn't match the database account.</td><td>Check the file exists in the project folder and has the <code>spring.datasource.password=</code> line from setup.</td></tr>
+    <tr><td><code>FATAL: database "chess_insights_test" does not exist</code></td><td>The test database wasn't created (e.g. on a new PC).</td><td><code>& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -f db\create-test-database.sql</code> (asks for your postgres password)</td></tr>
+    <tr><td><code>Connection to localhost:5432 refused</code></td><td>PostgreSQL isn't running.</td><td>Start menu → Services → <i>postgresql-x64-17</i> → Start. Or restart the PC.</td></tr>
+    <tr><td><code>Migration checksum mismatch for migration version 2</code></td><td>A migration that already ran was edited.</td><td>Undo the edit (<code>git restore</code> the file) and put the change in a new migration.</td></tr>
+    <tr><td><code>relation "players" does not exist</code></td><td>Tables aren't built yet in this database, or a test ran before Flyway.</td><td>Usually red-step TDD (expected). Otherwise start the app once so Flyway runs.</td></tr>
+    <tr><td><code>BUILD FAILURE</code> with <code>Tests run: ..., Failures: 1</code></td><td>A test failed.</td><td>Scroll up to <code>&lt;&lt;&lt; FAILURE!</code>, read Expected / but was (chapter 6).</td></tr>
+    <tr><td>Red ✘ on a pull request</td><td>CI failed on GitHub.</td><td>Click Details → the red step → first <code>[ERROR]</code>. Fix on the same branch and push again.</td></tr>
+    <tr><td><code>! [rejected] main -&gt; main (fetch first)</code></td><td>GitHub has commits you don't. (Shouldn't happen: we never push to main directly.)</td><td><code>git pull</code>, then push again.</td></tr>
+    <tr><td><code>CONFLICT (content): Merge conflict in ...</code></td><td>Two branches changed the same lines.</td><td>Open the file, keep the right version, delete the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> <code>=======</code> <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> lines, then <code>git add</code> and <code>git commit</code>.</td></tr>
+    <tr><td><code>LF will be replaced by CRLF</code></td><td>Git converting line endings for Windows.</td><td>Nothing. Harmless (chapter 7).</td></tr>
+    <tr><td><code>You are in 'detached HEAD' state</code></td><td>You switched to an old commit, not a branch.</td><td><code>git switch main</code></td></tr>
+    <tr><td><code>'mvn' is not recognized</code></td><td>The terminal can't find Maven.</td><td>Open a new terminal; if it persists, Maven's <code>bin</code> folder isn't on your PATH.</td></tr>
+    <tr><td><code>Parameter 0 of constructor in ... required a bean of type ... that could not be found</code></td><td>A class asks for something Spring doesn't have (e.g. a missing <code>@Repository</code>).</td><td>Check the annotation on the class that should provide it.</td></tr>
+  </table></div>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">You've finished an issue's code and tests. List the Git and GitHub steps until it's in main.</p><button type="button">Show answer</button><div class="a"><p>Commits along the way → <code>git push -u origin your-branch</code> → open a PR with <code>Closes #N</code> → wait for CI's green ✔ → review the Files changed → Merge pull request → Delete branch → locally <code>git switch main</code>, <code>git pull --prune</code>, <code>git branch -d your-branch</code>.</p></div></div>
+</section>

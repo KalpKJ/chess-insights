@@ -1,0 +1,136 @@
+Acceptance criteria|Specific, checkable conditions that say when a user story is done, usually written as Given / When / Then. Each one becomes at least one test.
+Action (GitHub)|A ready-made step for a GitHub Actions workflow, used with <code>uses:</code>, such as <code>actions/checkout</code> (download the code) or <code>actions/setup-java</code> (install Java).
+Agile|A way of running projects in short cycles that each finish something usable, with regular reflection and adjustment. Ours is a light form of Scrum.
+Annotation|A label starting with <code>@</code> on a class, method or field, which other code reads and acts on. Examples: <code>@Controller</code>, <code>@Test</code>.
+Arrange, act, assert|The three parts of every test: set up, do the one thing, check the result.
+AssertJ|The library our tests use to check results in readable sentences: <code>assertThat(x).isEqualTo(y)</code>.
+Atomic commit|A commit that does exactly one thing, after which the app still builds.
+Backlog|The list of all work not done yet: every open issue.
+BCNF (Boyce–Codd normal form)|A stricter third normal form: every column set that determines other columns must be a key. The shared <code>moves</code> table is the BCNF design.
+Bean|An object that Spring creates and manages, such as our controller and repository, or Spring's <code>JdbcTemplate</code>.
+Branch|A named, separate line of work in Git. <code>main</code> is the official one; every change is made on its own branch first.
+Build|Turning source code into a runnable program: compile, test, package. Maven does ours.
+CASE|SQL's if/else: <code>CASE WHEN condition THEN a ELSE b END</code>. Used in the <code>player_games</code> view.
+CHECK constraint|A true/false rule every row must satisfy, e.g. <code>CHECK (white_rating &gt;= 0)</code>. Can look at several columns at once.
+Checksum|A fingerprint of a file's contents. Flyway uses one to notice if a migration was edited after it ran.
+CI (continuous integration)|Automatically building and testing every change on a clean machine before it's merged. Ours runs on GitHub Actions.
+Client|The program that asks: here, your web browser.
+Closing keyword|Words like <code>Closes #14</code> in a pull request description; merging the PR into main closes the issue automatically.
+Commit|One saved version of the project in Git, with a message, author, time and hash.
+Composite key|A primary key made of more than one column, like <code>(game_id, ply)</code> in <code>game_moves</code>.
+Connection pool|A set of database connections opened once and reused. Ours is HikariCP.
+Constraint|A rule built into a table (primary key, foreign key, UNIQUE, NOT NULL, CHECK) that the database enforces on every change.
+Container (C4)|In the C4 diagrams, a separately running program, like the web app or the database. Not the same as a Docker container.
+Controller|A class that answers web requests and picks a template, such as <code>HomeController</code>.
+Conventional Commits|The commit message format we use: <code>type: summary</code>, where type is feat, fix, refactor, test, docs or chore.
+CRLF / LF|The invisible line-ending characters. Windows uses CRLF, Linux and macOS use LF. Git converts between them; its warnings about it are harmless.
+CTE (common table expression)|A named temporary result inside one query, written <code>WITH name AS (SELECT ...)</code>. Coming in Sprint 3.
+Definition of Done|The list of conditions an issue must meet before it counts as done (tests first, CI green, docs updated, no secrets, reviewed and merged).
+Dependency|A library our project uses, listed in <code>pom.xml</code> and downloaded by Maven.
+Dependency injection|A class lists what it needs in its constructor and something else (Spring) supplies it.
+Dummy|A test double passed only because a method needs an argument; never actually used.
+ER diagram|Entity-relationship diagram: the tables and the links between them. Ours is in <code>docs/database.md</code>.
+Environment variable|A named setting given to a program from outside, like <code>SPRING_DATASOURCE_PASSWORD</code> on CI.
+Fake|A test double that really works, in a simpler way (e.g. storing data in a list instead of a table).
+FEN|Forsyth–Edwards Notation, the one-line text for a chess position. We store its first four fields.
+Flyway|The tool that builds the database from numbered migration files and records what it applied.
+Foreign key|A column whose value must exist as a primary key in another table (<code>REFERENCES</code>).
+Functional dependency|X → Y: knowing X decides Y. Example: (from_position, uci) → to_position, san.
+Git|The program that records every change to the project, on your computer.
+GitHub|The website that hosts our Git repository and adds pull requests, issues, the board and Actions.
+GitHub Actions|GitHub's service for running automated jobs; ours runs every test on every pull request.
+GROUP BY|SQL that groups rows sharing a value so aggregates (count, avg, max) can be computed per group.
+Hash (commit)|A commit's unique ID, like <code>5298e37</code>, calculated from its contents.
+HAVING|Like WHERE, but filters groups after GROUP BY, e.g. "only openings with at least 10 games".
+HTMX|A small library that lets HTML request a piece of a page from the server without a full reload. Coming in Sprint 4.
+HTTP|The protocol browsers and web servers use: requests (GET, POST) and responses with status codes.
+Identity column|A column whose value PostgreSQL generates automatically (1, 2, 3...). Ours use <code>GENERATED ALWAYS AS IDENTITY</code>.
+Index|A data structure that makes finding rows fast, like a book's index. Primary keys and UNIQUE columns get one automatically. More come in #24.
+Integration test|A test that uses real parts together, like our SQL tests against real PostgreSQL.
+Interface|A Java type that lists methods without implementing them; classes implement it. Lets code depend on "what", not "how".
+Issue|A written-down piece of work on GitHub: a story, a task, a bug.
+JDBC|Java's standard way of talking to databases.
+JdbcTemplate|Spring's helper on top of JDBC: you give it SQL and a row mapper, it handles connections and errors.
+JSON|A text format for data, used by Chess.com's API: <code>{"username": "Hikaru", "rating": 3451}</code>.
+JUnit|The test runner: finds methods marked <code>@Test</code>, runs them, reports results.
+KISS|Keep it simple: choose the simplest design that works.
+Label|A coloured tag on a GitHub issue. Ours: story, tech, learning, bug.
+Lambda|A small function written inline: <code>(row, rowNumber) -&gt; new DatabaseInfo(...)</code>.
+Law of Demeter|See principle of least knowledge.
+Least privilege|Give each part only the access it needs; the app uses its own limited database account.
+localhost|"This computer" as a network address.
+Markdown|Plain text with light formatting (<code>#</code> headings, <code>**bold**</code>); our <code>.md</code> files. GitHub displays it formatted.
+Maven|The build tool: downloads libraries, compiles, tests, packages. Configured by <code>pom.xml</code>.
+Merge|Bringing one branch's commits into another. We always create a merge commit.
+Merge commit|A commit with two parents, recording where a branch joined main.
+Merge conflict|When two branches change the same lines, so Git can't merge them automatically.
+Mermaid|A text language for diagrams; GitHub draws <code>```mermaid</code> blocks in Markdown files.
+Migration|A numbered SQL file that changes the database schema one step. Never edited after it has run.
+Milestone|A group of GitHub issues with a progress bar and optional due date. We use one per sprint.
+Mock|A test double that checks specific calls happened. Used sparingly.
+MockMvc|A pretend browser for tests: sends requests to the app without starting a real server.
+Normalisation|Designing tables so each fact is stored once (1NF, 2NF, 3NF, BCNF).
+NOT NULL|A constraint: the column must have a value.
+ON DELETE CASCADE|A foreign key option: deleting the referenced row also deletes the rows that point to it.
+Package (Java)|A named group of classes, matching a folder: <code>io.github.kalpkj.chessinsights.home</code>.
+Package-private|A class or method with no access modifier, visible only inside its own package.
+Parameterised test|One test method run once per input value (<code>@ParameterizedTest</code>).
+PGN|Portable Game Notation, the standard text format for a whole chess game.
+Ply|A half-move: one move by one side. Ply 1 is White's first move.
+PoLA|The principle of least astonishment: things should behave as people expect.
+PoLK|The principle of least knowledge: talk only to your direct collaborators.
+Port|A number identifying a program on a computer: our app uses 8080 (or 8090), PostgreSQL uses 5432.
+PostgreSQL|The database server that stores our data.
+Primary key|The column (or columns) that uniquely identifies each row; never null.
+Profile (Spring)|A named set of settings, like "test", loaded from <code>application-test.properties</code>.
+Project board|The GitHub page showing every issue as a card in To do, In progress, Review and Done.
+psql|PostgreSQL's command-line tool for running SQL by hand.
+Pull (git pull)|Download new commits from GitHub and merge them into your current branch.
+Pull request (PR)|A GitHub request to merge a branch into main, where it's described, tested by CI and reviewed.
+Push (git push)|Send your new commits to GitHub.
+Record|A short Java class that only carries data: <code>record DatabaseInfo(String name, ...)</code>.
+Red, green, refactor|The TDD cycle: failing test, least code to pass, then tidy up.
+Refactor|Improve code's structure without changing what it does. Tests prove nothing broke.
+Regular expression|A pattern for matching text. PostgreSQL's <code>~</code> operator uses them in our CHECK constraints.
+Remote|Another copy of the repository; ours on GitHub is called <code>origin</code>.
+Repository (code)|A class whose job is reading and writing stored data, like <code>JdbcDatabaseInfoRepository</code>.
+Repository (Git)|A folder whose whole history Git tracks.
+Request / response|What a browser sends to a server, and what comes back.
+Retro (retrospective)|The end-of-sprint look at how the work went, with actions to improve.
+Role (PostgreSQL)|A database account: <code>postgres</code> (superuser) and <code>chess_insights</code> (the app).
+Row mapper|A function turning one row of a query result into a Java object.
+SAN|Standard Algebraic Notation for moves, as people write them: <code>Nf3</code>, <code>exd5</code>, <code>O-O</code>.
+Schema|The structure of a database: its tables, columns and constraints. (Also PostgreSQL's name for a folder of tables, like <code>public</code>.)
+Scope (Maven)|When a dependency is available: always, only at runtime, or only in tests.
+Server|The program that answers requests: our Java app (and PostgreSQL, for the app).
+Service|A class holding a feature's rules, between controller and repository. Added only when there are rules.
+Smoke test|A test that starts the whole app and checks nothing breaks on start-up.
+SOLID|Single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion.
+Sprint|A fixed block of time (ours: a week) in which chosen issues are finished.
+Spring Boot|The framework our app is built on: web server, database access, templates, wiring.
+SQL injection|An attack where someone types SQL into an input to run their own commands. Prevented by <code>?</code> parameters.
+Staging area|Where <code>git add</code> puts changes chosen for the next commit.
+Status code|The three-digit number in an HTTP response: 200 OK, 404 not found, 500 server error.
+Stub|A test double that returns canned answers and has no logic. Our <code>StubDatabaseInfoRepository</code>.
+Surefire|The Maven plugin that runs tests during <code>mvn test</code> and writes reports to <code>target/surefire-reports</code>.
+Surrogate key|A made-up key with no meaning, like our <code>id</code> columns. (The opposite of a natural key.)
+Natural key|A key that identifies something in the real world, like Chess.com's uuid for a game.
+TDD (test-driven development)|Writing the test before the code: red, green, refactor.
+Template (Thymeleaf)|An HTML file with <code>th:</code> attributes that Java fills in.
+Test double|A stand-in for a real part in a test: dummy, stub, fake, spy or mock.
+Text block|A Java string between triple quotes that can span lines; we use them for SQL.
+Thymeleaf|The template engine that turns our HTML templates into finished pages.
+Tomcat|The web server inside Spring Boot that receives requests.
+Transaction|A group of database changes that all happen or none do. Tests use rolled-back transactions to leave no trace.
+Transposition|Reaching the same chess position by different move orders.
+UCI notation|Moves as from-square + to-square (+ promotion): <code>g1f3</code>, <code>e7e8q</code>.
+UNION ALL|SQL that stacks two query results on top of each other, keeping all rows.
+UNIQUE|A constraint: no two rows may share the value (or combination of values).
+Unit test|A test of one piece in isolation, with stand-ins for its collaborators. Fast.
+User story|"As a &lt;who&gt;, I want &lt;what&gt;, so that &lt;why&gt;": a feature from the user's point of view.
+uuid|A 128-bit identifier that's unique without a central counter; Chess.com uses them for players and games.
+View|A saved query you can select from like a table. Ours: <code>player_games</code>.
+Window function|SQL that computes across related rows without grouping them away, e.g. <code>ROW_NUMBER() OVER (...)</code>. Coming in Sprint 3.
+Workflow (GitHub Actions)|A YAML file in <code>.github/workflows</code> that says when to run jobs and what steps they take.
+YAGNI|You aren't gonna need it: don't build things before they're needed.
+YAML|A settings format of indented <code>key: value</code> lines; used by GitHub Actions and issue forms.

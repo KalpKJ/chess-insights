@@ -1,0 +1,134 @@
+<p class="foot">Chess Insights guide · written for Kalp, to keep beside the code · ♔ ♕ ♖ ♗ ♘ ♙</p>
+</main>
+</div>
+<script>
+(() => {
+  const chapters = [...document.querySelectorAll('section.chapter')];
+  const list = document.getElementById('toc-list');
+  const KEY = 'chess-insights-guide:read';
+  let read;
+  try { read = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { read = new Set(); }
+
+  // Table of contents, built from the chapters so it never goes out of date.
+  for (const ch of chapters) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + ch.id;
+    a.style.setProperty('--c', getComputedStyle(ch).getPropertyValue('--c'));
+    a.innerHTML = `<span class="n">${ch.dataset.num}</span><span>${ch.dataset.title}</span><span class="done" aria-label="read">✔</span>`;
+    li.appendChild(a);
+    list.appendChild(li);
+    ch._link = a;
+    const box = ch.querySelector('label.mark input');
+    if (box) {
+      box.checked = read.has(ch.id);
+      box.addEventListener('change', () => {
+        box.checked ? read.add(ch.id) : read.delete(ch.id);
+        try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch {}
+        paint();
+      });
+    }
+  }
+  function paint() {
+    for (const ch of chapters) ch._link.classList.toggle('read', read.has(ch.id));
+    const n = chapters.filter(c => read.has(c.id)).length;
+    document.getElementById('prog-text').textContent = `${n} of ${chapters.length} chapters read`;
+    document.getElementById('prog-bar').style.width = (100 * n / chapters.length) + '%';
+  }
+  paint();
+
+  // Reading tracking is off by default; the switch in the menu turns it on,
+  // and the choice is remembered.
+  const TRACK_KEY = 'chess-insights-guide:tracking';
+  const toggle = document.getElementById('track-toggle');
+  let tracking = false;
+  try { tracking = localStorage.getItem(TRACK_KEY) === 'on'; } catch {}
+  const applyTracking = () => {
+    document.documentElement.classList.toggle('tracking', tracking);
+    toggle.checked = tracking;
+  };
+  applyTracking();
+  toggle.addEventListener('change', () => {
+    tracking = toggle.checked;
+    try { localStorage.setItem(TRACK_KEY, tracking ? 'on' : 'off'); } catch {}
+    applyTracking();
+  });
+
+  // Highlight the chapter currently on screen.
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) {
+      chapters.forEach(c => c._link.classList.toggle('active', c === e.target));
+    }
+  }, { rootMargin: '-30% 0px -65% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  // A little syntax colouring, so code is easier to read.
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const KW = {
+    java: 'package import public private protected class interface record static final void return new if else for while try catch throws extends implements this null true false var long int boolean String',
+    sql: 'SELECT FROM WHERE JOIN ON GROUP BY ORDER HAVING INSERT INTO VALUES UPDATE DELETE CREATE TABLE VIEW PRIMARY KEY REFERENCES NOT NULL UNIQUE CHECK CONSTRAINT AS AND OR IN UNION ALL CASE WHEN THEN ELSE END DISTINCT count RETURNING GENERATED ALWAYS IDENTITY ON DELETE CASCADE bigint integer smallint text boolean uuid timestamptz IS DATABASE ROLE WITH LOGIN PASSWORD OWNER LIMIT',
+    sh: 'git mvn gh cd psql',
+  };
+  function highlight(code, lang) {
+    const src = code.textContent;
+    const words = new Set((KW[lang] || '').split(' '));
+    let out = '';
+    const re = lang === 'sql'
+      ? /(--[^\n]*)|('(?:[^']|'')*')|(\b\d+\b)|([A-Za-z_][A-Za-z_0-9]*)|([\s\S])/g
+      : lang === 'java'
+      ? /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("""[\s\S]*?"""|"(?:[^"\\]|\\.)*")|(\b\d+\b)|(@?[A-Za-z_][A-Za-z_0-9]*)|([\s\S])/g
+      : /(#[^\n]*)|("(?:[^"\\]|\\.)*"|'[^']*')|(\b\d+\b)|([A-Za-z_][A-Za-z_0-9.\-]*)|([\s\S])/g;
+    let m;
+    while ((m = re.exec(src))) {
+      if (m[1]) out += `<span class="tok-c">${esc(m[1])}</span>`;
+      else if (m[2]) out += `<span class="tok-s">${esc(m[2])}</span>`;
+      else if (m[3]) out += `<span class="tok-n">${esc(m[3])}</span>`;
+      else if (m[4]) {
+        const w = m[4];
+        if (w.startsWith('@')) out += `<span class="tok-a">${esc(w)}</span>`;
+        else if (words.has(w) || (lang === 'sql' && words.has(w.toUpperCase()) && w === w.toUpperCase())) out += `<span class="tok-k">${esc(w)}</span>`;
+        else if (lang === 'java' && /^[A-Z]/.test(w)) out += `<span class="tok-t">${esc(w)}</span>`;
+        else out += esc(w);
+      } else out += esc(m[5]);
+    }
+    code.innerHTML = out;
+  }
+  document.querySelectorAll('pre code[class^="lang-"]').forEach(c => highlight(c, c.className.slice(5)));
+
+  // Copy buttons on commands and code.
+  document.querySelectorAll('pre').forEach(pre => {
+    if (pre.dataset.nocopy !== undefined) return;
+    const b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.querySelector('code').textContent); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => (b.textContent = 'Copy'), 1400);
+    });
+    pre.appendChild(b);
+  });
+
+  // Quiz answers.
+  document.querySelectorAll('.quiz button').forEach(b =>
+    b.addEventListener('click', () => b.closest('.quiz').classList.add('open')));
+
+  // Glossary search.
+  const search = document.getElementById('gloss-search');
+  if (search) search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    document.querySelectorAll('dl.gloss > div').forEach(d => {
+      d.hidden = q && !d.textContent.toLowerCase().includes(q);
+    });
+  });
+
+  // For the PDF: open every deep dive and show every answer.
+  function openAll() {
+    document.querySelectorAll('details').forEach(d => (d.open = true));
+    document.querySelectorAll('.quiz').forEach(q => q.classList.add('open'));
+  }
+  if (location.search.includes('print')) openAll();
+  window.addEventListener('beforeprint', openAll);
+})();
+</script>
+</body>
+</html>

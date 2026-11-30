@@ -1,0 +1,161 @@
+<section class="chapter" id="how-it-works" data-num="2" data-title="How the app works" style="--c: var(--cyan)">
+  <div class="ch-head">
+    <span class="icon" aria-hidden="true">⚙️</span>
+    <div class="num">Chapter 2</div>
+    <h2>How the app works</h2>
+    <p>What happens between typing <code>localhost:8080</code> and seeing a page: browsers, servers, requests, and the four classes your request passes through.</p>
+    <label class="mark"><input type="checkbox"> I've read this chapter</label>
+  </div>
+
+  <h3>Clients and servers</h3>
+  <p>Every website works the same way. There are two programs talking to each other:</p>
+  <ul>
+    <li>The <b>client</b> is the program that <i>asks</i>. Here, that's your web browser (Edge, Chrome).</li>
+    <li>The <b>server</b> is the program that <i>answers</i>. Here, that's our Java app.</li>
+  </ul>
+  <div class="box plain"><span class="tag">In plain words</span>
+    <p>A restaurant. You (the browser) sit at a table and order. The kitchen (the server) cooks and sends the dish back. You never go into the kitchen, and the kitchen never comes to your table; they only talk through orders and plates. On the web, an order is a <b>request</b> and a plate is a <b>response</b>.</p>
+  </div>
+  <p>When the client and server are on the same computer (your laptop runs both while you develop), the server's address is <code>localhost</code>, which always means "this computer".</p>
+
+  <h3>Requests, responses, URLs and ports</h3>
+  <p>When you type <code>http://localhost:8080/</code> into the browser, here's what each part means:</p>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Meaning</th></tr>
+    <tr><td><code>http://</code></td><td>The <b>protocol</b>: HTTP, the language browsers and web servers speak. (<code>https</code> is the same with encryption, used on the real internet.)</td></tr>
+    <tr><td><code>localhost</code></td><td>The <b>host</b>: which computer. <code>localhost</code> = this one.</td></tr>
+    <tr><td><code>:8080</code></td><td>The <b>port</b>: which program on that computer. A computer runs many programs that talk over the network; each listens on its own numbered port, like apartment numbers in one building. Our app listens on 8080 (or 8090; see the box below). PostgreSQL listens on 5432.</td></tr>
+    <tr><td><code>/</code></td><td>The <b>path</b>: which page. <code>/</code> is the home page. Later we'll have paths like <code>/games</code> or <code>/openings</code>.</td></tr>
+  </table></div>
+  <p>The browser sends a short text message, the <b>request</b>. Simplified, it looks like this:</p>
+  <pre data-label="An HTTP request (what your browser sends)" data-nocopy><code>GET / HTTP/1.1
+Host: localhost:8080
+Accept: text/html</code></pre>
+  <p><code>GET</code> is the <b>method</b>: "give me this page". The other method you'll meet is <code>POST</code>: "here's some data, do something with it" (used by forms, like the future Import button). The server replies with a <b>response</b>:</p>
+  <pre data-label="An HTTP response (what our app sends back)" data-nocopy><code>HTTP/1.1 200 OK
+Content-Type: text/html;charset=UTF-8
+
+&lt;!doctype html&gt;
+&lt;html lang="en"&gt; ... the whole page ... &lt;/html&gt;</code></pre>
+  <p><code>200 OK</code> is the <b>status code</b>: a three-digit number that says how it went. The ones worth knowing:</p>
+  <div class="tw"><table>
+    <tr><th>Code</th><th>Means</th><th>When you'd see it here</th></tr>
+    <tr><td><span class="pill p-green">200</span></td><td>OK, here's what you asked for</td><td>The home page loads</td></tr>
+    <tr><td><span class="pill p-blue">302</span></td><td>Go to this other address instead</td><td>After a form is submitted (later)</td></tr>
+    <tr><td><span class="pill p-amber">404</span></td><td>No such page</td><td>You type <code>localhost:8080/nothing</code></td></tr>
+    <tr><td><span class="pill p-red">500</span></td><td>The server crashed while answering</td><td>A bug, or the database is unreachable</td></tr>
+  </table></div>
+  <div class="box warn"><span class="tag">Watch out: port 8080 on your PC</span>
+    <p>On your computer, Windows sometimes lends port 8080 to another program for a moment (it did once, to Claude Code itself), and then our app can't start: <i>"Port 8080 was already in use"</i>. That's why the preview runs on <b>8090</b> instead. Chapter 12 shows how to start the app on any port, and the one-line Windows setting that stops it happening.</p>
+  </div>
+
+  <h3>The journey of one request through our code</h3>
+  <p>This is the most important diagram in the booklet. Every page the app will ever show follows this same path. Read it top to bottom, then back up.</p>
+  <figure class="fig">
+    <div class="vflow">
+      <div class="node" style="--nc: var(--amber)"><b>① Browser</b>You open <code>http://localhost:8080/</code>. The browser sends <code>GET /</code>.</div>
+      <div class="arrow">↓</div>
+      <div class="node" style="--nc: var(--orange)"><b>② Tomcat (the web server inside Spring Boot)</b>Receives the request and asks Spring: "which Java method handles <code>GET /</code>?"</div>
+      <div class="arrow">↓</div>
+      <div class="node" style="--nc: var(--pink)"><b>③ HomeController.home(model)</b>The method marked <code>@GetMapping("/")</code>. It doesn't know any SQL. It just asks its repository for the data.</div>
+      <div class="arrow">↓</div>
+      <div class="node" style="--nc: var(--violet)"><b>④ DatabaseInfoRepository (an interface)</b>The controller only knows this interface: "something that can <code>fetch()</code> a <code>DatabaseInfo</code>".</div>
+      <div class="arrow">↓</div>
+      <div class="node" style="--nc: var(--blue)"><b>⑤ JdbcDatabaseInfoRepository (the class behind the interface)</b>Holds the SQL. Uses <code>JdbcTemplate</code> to send it to PostgreSQL.</div>
+      <div class="arrow">↓</div>
+      <div class="node" style="--nc: var(--cyan)"><b>⑥ PostgreSQL</b>Runs <code>SELECT current_database(), version(), localtimestamp</code> and sends back one row.</div>
+      <div class="arrow">↑ back up</div>
+      <div class="node" style="--nc: var(--green)"><b>⑦ The way back</b>The row becomes a <code>DatabaseInfo</code> record ⑤ → returned to the controller ③ → put in the <code>Model</code> as <code>db</code> → Thymeleaf fills <code>home.html</code> → Tomcat sends the HTML ② → the browser draws the page ①.</div>
+    </div>
+    <figcaption>The home page request, step by step. The numbers match the explanation below.</figcaption>
+  </figure>
+  <p>In code, the steps are these few lines (all from your repo):</p>
+  <pre data-label="src/main/java/.../home/HomeController.java (step ③)"><code class="lang-java">@GetMapping("/")
+String home(Model model) {
+    model.addAttribute("db", databaseInfo.fetch());   // ask step ④/⑤ for the data
+    return "home";                                     // fill templates/home.html
+}</code></pre>
+  <pre data-label="src/main/java/.../home/JdbcDatabaseInfoRepository.java (step ⑤)"><code class="lang-java">public DatabaseInfo fetch() {
+    return jdbc.queryForObject(SQL, (row, rowNumber) -> new DatabaseInfo(
+            row.getString("name"),
+            row.getString("version"),
+            row.getObject("checked_at", LocalDateTime.class)));
+}</code></pre>
+  <pre data-label="src/main/resources/templates/home.html (step ⑦)"><code>&lt;dd th:text="${db.name()}"&gt;chess_insights&lt;/dd&gt;</code></pre>
+
+  <h3>Layers: why the work is split</h3>
+  <p>You might wonder why one simple page needs four classes. It's because every feature will be built in the same <b>layers</b>, each with one job. Calls only ever go <b>down</b>: a layer may call the one below it, never the one above.</p>
+  <figure class="fig">
+    <div class="layers">
+      <div class="layer" style="--lc: var(--pink)"><b>Web layer: controllers + templates</b><small>Knows about URLs, forms and HTML. Knows nothing about SQL. Example: <code>HomeController</code>, <code>home.html</code>.</small></div>
+      <div class="layer" style="--lc: var(--amber)"><b>Service layer: the rules</b><small>Only added when a feature has real rules. Example (Sprint 2): <code>GameImportService</code> decides "skip duplicates, keep going after a broken game". The home page has no rules, so it has no service.</small></div>
+      <div class="layer" style="--lc: var(--violet)"><b>Repository layer: interfaces</b><small>"Something that can fetch / save X." Example: <code>DatabaseInfoRepository</code>.</small></div>
+      <div class="layer" style="--lc: var(--blue)"><b>JDBC implementations: the SQL</b><small>The only place SQL is written. Example: <code>JdbcDatabaseInfoRepository</code>.</small></div>
+      <div class="layer" style="--lc: var(--cyan)"><b>PostgreSQL</b><small>Stores the data and enforces the rules written into the tables.</small></div>
+    </div>
+    <figcaption>Each layer only talks to the one directly below it.</figcaption>
+  </figure>
+  <p>The payoffs:</p>
+  <ul>
+    <li><b>Easy to find things.</b> A wrong number on a page? Look at the SQL in the repository. A wrong page layout? Look at the template. Each kind of problem has one home.</li>
+    <li><b>Easy to test.</b> Because the controller only knows an <i>interface</i>, a test can hand it a fake implementation that returns made-up data, and test the controller with no database at all (chapter 6).</li>
+    <li><b>Easy to change.</b> If we switched from PostgreSQL to something else, only the bottom layers would change.</li>
+  </ul>
+  <p>Chapter 11 connects this to the SOLID principles from your Software Engineering course (single responsibility, dependency inversion).</p>
+
+  <h3>The architecture diagrams</h3>
+  <p>Professional teams describe a system with a few diagrams at different zoom levels, a style called the <b>C4 model</b> (Context, Containers, Components, Code). Ours live in <code>docs/architecture.md</code>, where GitHub draws them. Here they are, explained.</p>
+  <h4>Zoom level 1: context (who and what the system talks to)</h4>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--amber)"><span class="em">🙋</span><b>Chess player</b>wants to know where they go wrong</div>
+      <div class="arrow">→ uses →</div>
+      <div class="node" style="--nc: var(--cyan)"><span class="em">♞</span><b>Chess Insights</b>imports games, finds patterns, drills mistakes</div>
+      <div class="arrow">→ downloads from →</div>
+      <div class="node" style="--nc: var(--orange)"><span class="em">🌐</span><b>Chess.com</b>public game archives (external)</div>
+    </div>
+    <figcaption>Context: the whole app is one box. "External" means we don't control it.</figcaption>
+  </figure>
+  <h4>Zoom level 2: containers (what runs where)</h4>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--amber)"><b>Browser</b>shows HTML and CSS</div>
+      <div class="arrow">⇄ HTTP</div>
+      <div class="node" style="--nc: var(--pink)"><b>Web app</b>Java 21 + Spring Boot 4</div>
+      <div class="arrow">⇄ SQL over JDBC</div>
+      <div class="node" style="--nc: var(--cyan)"><b>PostgreSQL 17</b>all the data</div>
+    </div>
+    <figcaption>Containers: separately running programs. We own two: the app and its database. ("Container" here just means "a running program", not Docker.)</figcaption>
+  </figure>
+  <p>There's deliberately no separate JavaScript front-end program: the server sends finished HTML pages. That's the KISS principle (keep it simple): one language, one program, no API layer to keep in sync.</p>
+  <h4>Zoom level 3: components (inside the web app)</h4>
+  <p>This is the layers picture again, with the classes that exist today and the ones planned for later sprints. In <code>docs/architecture.md</code> the planned ones are drawn with dashed borders: <code>GamesController</code>, <code>GameImportService</code>, <code>ChessComClient</code>, <code>GameRepository</code>, <code>OpeningStatsRepository</code>, <code>DrillScheduler</code> and more. Each will appear in the sprint that needs it.</p>
+  <h4>Zoom level 4: a sequence (one request in time order)</h4>
+  <p>The request journey above <i>is</i> the sequence diagram, drawn as a list. In <code>docs/architecture.md</code> it's drawn with lifelines (one vertical line per participant, arrows between them in time order).</p>
+
+  <details class="deep"><summary>Deep dive: what is JDBC, and what does JdbcTemplate add?</summary><div class="inner">
+    <p><b>JDBC</b> (Java Database Connectivity) is the standard part of Java for talking to databases. On its own it's wordy: open a connection, create a statement, run it, loop over a <code>ResultSet</code>, close everything in the right order, handle <code>SQLException</code> everywhere. Forgetting to close a connection is a classic bug that makes an app slowly run out of connections.</p>
+    <p><b>JdbcTemplate</b> is Spring's helper on top of JDBC. You give it the SQL and a small function for turning one row into a Java object (the "row mapper"), and it does all the opening, closing and error handling. You still write every line of SQL yourself, which is the point of this project: no tool generates SQL for us.</p>
+    <p>The <b>PostgreSQL driver</b> (the <code>postgresql</code> dependency in <code>pom.xml</code>) is the piece of code that actually speaks PostgreSQL's network protocol. JDBC is the plug shape; the driver is what's on the other end of the plug.</p>
+    <p>There's also a <b>connection pool</b> called HikariCP running inside the app (you see <code>HikariPool-1 - Starting...</code> in the log). Opening a database connection is slow, so the pool opens a few at start-up and lends them out to whoever needs one, taking them back afterwards.</p>
+  </div></details>
+
+  <h3>What happens when the app starts</h3>
+  <p>When you run <code>mvn spring-boot:run</code> (chapter 12), you see a wall of log lines. Here's what they mean, in order, using a real start-up from your machine:</p>
+  <pre data-label="Start-up log, shortened" data-nocopy><code>:: Spring Boot ::                (v4.2.0)
+Starting ChessInsightsApplication using Java 21.0.10           ← main() started
+No active profile set, falling back to 1 default profile       ← normal mode, not "test"
+Tomcat initialized with port 8080 (http)                        ← the web server is ready
+HikariPool-1 - Start completed.                                 ← database connections opened
+Database: jdbc:postgresql://localhost:5432/chess_insights       ← Flyway connects...
+Successfully validated 6 migrations                             ← ...checks the .sql files...
+Schema "public" is up to date. No migration necessary.          ← ...nothing new to apply
+Tomcat started on port 8080 (http) with context path '/'        ← now answering requests
+Started ChessInsightsApplication in 2.044 seconds               ← ready</code></pre>
+  <p>If the database is down, the password is wrong, or a migration fails, the app stops at that point and prints <b>APPLICATION FAILED TO START</b> with a <i>Description</i> and an <i>Action</i>. Always read those two lines first.</p>
+
+  <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">In <code>http://localhost:8090/</code>, what is 8090, and why isn't it 8080?</p><button type="button">Show answer</button><div class="a"><p>It's the port: which program on the computer to talk to. The app normally uses 8080, but on your PC Windows sometimes lends 8080 to another program for a moment, so the preview uses 8090 to avoid the clash.</p></div></div>
+  <div class="quiz"><p class="q">The home page shows the wrong database name. Which file would you look at first, and why?</p><button type="button">Show answer</button><div class="a"><p><code>JdbcDatabaseInfoRepository.java</code>, because data comes from the SQL, and SQL only lives in the repository layer. If the data were right but shown in the wrong place, you'd look at <code>home.html</code> instead.</p></div></div>
+  <div class="quiz"><p class="q">Why doesn't the home page have a service class?</p><button type="button">Show answer</button><div class="a"><p>Services exist only when a feature has rules (decisions to make). The home page just fetches and shows data, so a service would be an empty pass-through: extra code for nothing (KISS, YAGNI).</p></div></div>
+</section>
