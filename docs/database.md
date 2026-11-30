@@ -11,6 +11,10 @@ request as they do.
 erDiagram
     players ||--o{ games : "plays White in"
     players ||--o{ games : "plays Black in"
+    games ||--o{ game_moves : "is a list of"
+    moves ||--o{ game_moves : "is played in"
+    positions ||--o{ moves : "is left by"
+    positions ||--o{ moves : "is reached by"
 
     players {
         bigint id PK
@@ -34,10 +38,34 @@ erDiagram
         timestamptz ended_at
         text pgn "the whole game"
     }
+
+    game_moves {
+        bigint game_id PK, FK "deleted with its game"
+        smallint ply PK "1 = White's first move"
+        bigint move_id FK
+    }
+
+    moves {
+        bigint id PK
+        bigint from_position_id FK "UNIQUE with uci"
+        bigint to_position_id FK "not the same as from"
+        text uci "e.g. g1f3"
+        text san "e.g. Nf3"
+    }
+
+    positions {
+        bigint id PK
+        text fen UK "FEN without move counters"
+    }
 ```
 
 Each player plays any number of games; each game has exactly one White and
 one Black player.
+
+Positions and moves form a graph: positions are the points, moves are the
+arrows between them. Each position and each move is stored once, however
+many games pass through it. A game is a numbered path through that graph
+(`game_moves`).
 
 ## Tables
 
@@ -74,6 +102,44 @@ checkmate, resignation, timeout or abandonment; a draw by agreement,
 repetition, stalemate, insufficient material, the fifty-move rule, or
 timeout against insufficient material.
 
+### positions (V4)
+
+Every distinct position reached in any imported game, once.
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | bigint | Primary key, generated |
+| `fen` | text | Required, unique; four FEN fields (placement, side to move, castling, en passant), no move counters |
+
+The import writes an en passant square only when a capture there is
+possible, so the same position always has the same text.
+
+### moves (V5)
+
+Every distinct move played from a position, once: an arrow from one
+position to the next.
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | bigint | Primary key, generated |
+| `from_position_id`, `to_position_id` | bigint | Required, must exist in `positions`, must differ |
+| `uci` | text | `g1f3`, `e7e8q`; unique together with `from_position_id` |
+| `san` | text | `Nf3`, `exd5`, `O-O`, `e8=Q+` |
+
+### game_moves (V6)
+
+Which move each game played at each turn.
+
+| Column | Type | Rule |
+|---|---|---|
+| `game_id` | bigint | Part of the primary key; deleting the game deletes these rows |
+| `ply` | smallint | Part of the primary key; 1 or more (1 = White's first move) |
+| `move_id` | bigint | Required, must exist in `moves` |
+
+Not enforced by the database: that each move starts where the previous one
+ended, and that moves are legal. Checking legality takes a chess engine;
+the import (which uses a chess library) is responsible for both.
+
 ## Views
 
 ### player_games (V3)
@@ -95,5 +161,4 @@ handling White and Black separately.
 
 - **Indexes**, other than the ones primary keys and `UNIQUE` create. They'll
   be added in #24, measured before and after with `EXPLAIN ANALYZE`.
-- **Positions and moves:** #14.
 - **Opening names:** #15.
