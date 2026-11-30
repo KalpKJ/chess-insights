@@ -37,6 +37,23 @@
   }
   paint();
 
+  // Reading tracking is off by default; the switch in the menu turns it on,
+  // and the choice is remembered.
+  const TRACK_KEY = 'chess-insights-guide:tracking';
+  const toggle = document.getElementById('track-toggle');
+  let tracking = false;
+  try { tracking = localStorage.getItem(TRACK_KEY) === 'on'; } catch {}
+  const applyTracking = () => {
+    document.documentElement.classList.toggle('tracking', tracking);
+    toggle.checked = tracking;
+  };
+  applyTracking();
+  toggle.addEventListener('change', () => {
+    tracking = toggle.checked;
+    try { localStorage.setItem(TRACK_KEY, tracking ? 'on' : 'off'); } catch {}
+    applyTracking();
+  });
+
   // Highlight the chapter currently on screen.
   const io = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) {

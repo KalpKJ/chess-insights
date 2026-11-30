@@ -53,6 +53,22 @@ nav.toc .brand span { font-size: .8rem; color: var(--muted); }
 nav.toc .progress { margin: .4rem 0 1.2rem; font-size: .82rem; color: var(--muted); }
 nav.toc .bar { height: 6px; background: var(--panel-3); border-radius: 99px; overflow: hidden; margin-top: .35rem; }
 nav.toc .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--cyan)); transition: width .3s; }
+/* Reading tracking is off unless switched on; then the progress bar, the
+   menu ticks and the "I've read this chapter" boxes appear. */
+html:not(.tracking) nav.toc .progress,
+html:not(.tracking) nav.toc li a .done,
+html:not(.tracking) .ch-head label.mark { display: none; }
+.track-toggle { display: flex; align-items: center; gap: .55rem; font-size: .82rem; color: var(--muted); margin: .2rem 0 1rem; cursor: pointer; }
+.track-toggle input {
+  appearance: none; margin: 0; flex: none; width: 2.1rem; height: 1.2rem; border-radius: 99px; position: relative; cursor: pointer;
+  background: var(--panel-3); border: 1px solid var(--line); transition: background-color .2s ease-out;
+}
+.track-toggle input::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: .85rem; height: .85rem; border-radius: 50%;
+  background: var(--muted); transition: transform .2s ease-out, background-color .2s ease-out;
+}
+.track-toggle input:checked { background: color-mix(in srgb, var(--green) 35%, var(--panel-3)); }
+.track-toggle input:checked::after { transform: translateX(.9rem); background: var(--green); }
 nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: ch; }
 nav.toc li a {
   display: flex; gap: .6rem; align-items: center; padding: .42rem .6rem; border-radius: 9px;
@@ -277,7 +293,8 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
 <div class="layout">
 <nav class="toc" aria-label="Chapters">
   <div class="brand"><span class="knight" aria-hidden="true">♞</span><div><b>Chess Insights</b><span>The complete guide</span></div></div>
-  <div class="progress"><span id="prog-text">0 of 12 chapters read</span><div class="bar"><i id="prog-bar"></i></div></div>
+  <label class="track-toggle"><input type="checkbox" id="track-toggle" role="switch"> Track my reading</label>
+  <div class="progress"><span id="prog-text">0 of 13 chapters read</span><div class="bar"><i id="prog-bar"></i></div></div>
   <ol id="toc-list"></ol>
 </nav>
 <main>
