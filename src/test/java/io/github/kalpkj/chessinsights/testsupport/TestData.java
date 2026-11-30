@@ -92,4 +92,14 @@ public final class TestData {
     public void insertGameMove(long gameId, int ply, long moveId) {
         jdbc.update("INSERT INTO game_moves (game_id, ply, move_id) VALUES (?, ?, ?)", gameId, ply, moveId);
     }
+
+    // --- openings ---
+
+    public long insertOpening(String eco, String name, String pgn, String fen) {
+        return jdbc.queryForObject("""
+                INSERT INTO openings (eco, name, pgn, fen)
+                VALUES (?, ?, ?, ?)
+                RETURNING id
+                """, Long.class, eco, name, pgn, fen);
+    }
 }
