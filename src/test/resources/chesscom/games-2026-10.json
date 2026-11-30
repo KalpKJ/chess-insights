@@ -1,0 +1,57 @@
+{
+  "games": [
+    {
+      "url": "https://www.chess.com/game/live/100000000001",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[White \"alice_test\"]\n[Black \"bob_test\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0\n",
+      "time_control": "180+2",
+      "end_time": 1791000000,
+      "rated": true,
+      "accuracies": { "white": 91.2, "black": 80.4 },
+      "tcn": "mC0Kgv5Q",
+      "uuid": "0b1c2d3e-0000-4000-8000-000000000001",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq -",
+      "time_class": "blitz",
+      "rules": "chess",
+      "white": {
+        "rating": 1510,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/alice_test",
+        "username": "alice_test",
+        "uuid": "aaaaaaaa-0000-4000-8000-000000000001"
+      },
+      "black": {
+        "rating": 1490,
+        "result": "resigned",
+        "@id": "https://api.chess.com/pub/player/bob_test",
+        "username": "bob_test",
+        "uuid": "bbbbbbbb-0000-4000-8000-000000000002"
+      },
+      "eco": "https://www.chess.com/openings/Ruy-Lopez-Opening-Morphy-Defense"
+    },
+    {
+      "url": "https://www.chess.com/game/daily/100000000002",
+      "pgn": "[Event \"Let's Play!\"]\n[Site \"Chess.com\"]\n[White \"bob_test\"]\n[Black \"alice_test\"]\n[Result \"1/2-1/2\"]\n\n1. d4 d5 1/2-1/2\n",
+      "time_control": "1/86400",
+      "end_time": 1791086400,
+      "rated": false,
+      "uuid": "0b1c2d3e-0000-4000-8000-000000000002",
+      "time_class": "daily",
+      "rules": "chess",
+      "white": {
+        "rating": 1500,
+        "result": "agreed",
+        "@id": "https://api.chess.com/pub/player/bob_test",
+        "username": "bob_test",
+        "uuid": "bbbbbbbb-0000-4000-8000-000000000002"
+      },
+      "black": {
+        "rating": 1520,
+        "result": "agreed",
+        "@id": "https://api.chess.com/pub/player/alice_test",
+        "username": "alice_test",
+        "uuid": "aaaaaaaa-0000-4000-8000-000000000001"
+      }
+    }
+  ]
+}

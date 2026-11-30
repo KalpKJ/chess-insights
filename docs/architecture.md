@@ -16,7 +16,7 @@ flowchart LR
     chesscom["<b>Chess.com</b><br/>public game archives<br/><i>external</i>"]
 
     player -- "uses, in a browser" --> app
-    app -. "downloads games<br/>(HTTPS, JSON)" .-> chesscom
+    app -- "downloads games<br/>(HTTPS, JSON)" --> chesscom
 ```
 
 ## 2. Containers: what runs where
@@ -32,7 +32,7 @@ flowchart LR
 
     browser -- "HTTP: pages and forms" --> app
     app -- "SQL over JDBC" --> db
-    app -. "HTTPS: monthly archives" .-> chesscom
+    app -- "HTTPS: monthly archives" --> chesscom
 ```
 
 Two containers we own: the app and its database. The browser gets finished
@@ -64,7 +64,7 @@ flowchart TB
         drillR["DrillRepository"]:::planned
     end
 
-    client["ChessComClient<br/>(interface)"]:::planned
+    client["ChessComClient<br/>(interface)<br/>HttpChessComClient"]
     db[("PostgreSQL")]
     chesscom["Chess.com API"]
 
@@ -80,7 +80,7 @@ flowchart TB
     gamesR -.-> db
     statsR -.-> db
     drillR -.-> db
-    client -.-> chesscom
+    client --> chesscom
 
     classDef planned stroke-dasharray: 5 5
 ```
@@ -125,6 +125,7 @@ Every page in the app will follow this same path.
 |---|---|---|---|
 | Controllers | Unit test, plus a web slice test for the HTML | Stub or fake repositories and services | None |
 | Services | Unit tests | Fakes for repositories, a stub for the Chess.com client | None |
+| The Chess.com client | Slice test (`@RestClientTest`) | A pretend Chess.com (`MockRestServiceServer`) answering with sample JSON; a spy instead of real waiting | None |
 | Repositories (the SQL) | Integration tests | None: the SQL is what's being tested | `chess_insights_test` |
 | The whole app | One smoke test: it starts | None | `chess_insights_test` |
 
