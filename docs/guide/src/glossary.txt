@@ -134,3 +134,11 @@ Window function|SQL that computes across related rows without grouping them away
 Workflow (GitHub Actions)|A YAML file in <code>.github/workflows</code> that says when to run jobs and what steps they take.
 YAGNI|You aren't gonna need it: don't build things before they're needed.
 YAML|A settings format of indented <code>key: value</code> lines; used by GitHub Actions and issue forms.
+CC0|A licence that gives a work to the public domain: anyone may copy and use it for any purpose without asking. The Lichess opening list uses it.
+Domain (PostgreSQL)|A named type made of an existing type plus rules, e.g. <code>chess_fen</code>: text that must be a FEN without move counters. Write the rule once, use it on many columns.
+ECO code|Encyclopaedia of Chess Openings code: a letter A–E and two digits, like <code>B90</code> for the Najdorf.
+.gitattributes|A file telling Git how to treat certain files, e.g. not to change line endings in downloaded data.
+Generated file|A file written by a script rather than by hand, like <code>V9__load_openings.sql</code>. Edit the script or its input, not the file.
+Public domain|Not owned by anyone: free for anyone to use. Collections of facts, like opening names, often are.
+Reference data|A fixed list the app looks things up in, the same for everyone, like a dictionary. Our <code>openings</code> table.
+Sub-issue|A smaller GitHub issue listed under a bigger one, each closed by its own pull request. #17 has four.

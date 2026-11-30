@@ -4,11 +4,11 @@
   <p class="lead">What we're building, why, and how every piece works: the app, the database, the tests, Git, GitHub and the way we plan work. Written in plain words, with your own code and your own history as the examples.</p>
   <div class="pieces" aria-hidden="true">♔ ♕ ♖ ♗ ♘ ♙</div>
   <div class="meta">
-    <span class="chip">📅 Built 26–30 November 2026</span>
-    <span class="chip">✅ 55 tests passing</span>
-    <span class="chip">🗄️ 6 database migrations</span>
-    <span class="chip">🔀 9 pull requests merged</span>
-    <span class="chip">🏁 Sprint 1 of 7</span>
+    <span class="chip">📅 Updated 30 November 2026, end of Sprint 1</span>
+    <span class="chip">✅ 69 tests passing</span>
+    <span class="chip">🗄️ 9 database migrations</span>
+    <span class="chip">🔀 11 pull requests merged</span>
+    <span class="chip">🏁 Sprint 2 of 7 next</span>
   </div>
   <p class="print-only" style="margin-top:2rem;color:var(--muted)">This is the printed edition. The web edition (<code>docs/guide/chess-insights-guide.html</code>) has the same text plus a chapter menu, copy buttons, quiz answers you reveal yourself, and a searchable glossary.</p>
 </header>
@@ -95,22 +95,22 @@
     <div class="bars">
       <div class="row"><span><b>Before the sprints</b>: the skeleton</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 0</b>: foundations</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
-      <div class="row"><span><b>Sprint 1</b>: database design</span><div class="track"><i style="width:66%;--bc:var(--amber)"></i></div><span class="pill p-amber">4 of 6</span></div>
-      <div class="row"><span><b>Sprint 2</b>: import your games</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">next</span></div>
+      <div class="row"><span><b>Sprint 1</b>: database design</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
+      <div class="row"><span><b>Sprint 2</b>: import your games</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
       <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
       <div class="row"><span><b>Sprint 4</b>: pages and look</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
       <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
       <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
     </div>
-    <figcaption>Progress on 30 November 2026. Sprint 1 ends on Friday 4 December.</figcaption>
+    <figcaption>Progress on 30 November 2026. Sprint 1 closed early; Sprint 2 runs 1–7 December.</figcaption>
   </figure>
   <p>What exists today, concretely:</p>
   <ul>
     <li>A Java web app that starts, connects to PostgreSQL and shows one page with facts about the database.</li>
-    <li>A database with five tables and one view: <code>players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code> and <code>game_moves</code>. They're empty: nothing fills them until Sprint 2's import.</li>
-    <li>55 automated tests, all passing, that check the page and every rule of the database.</li>
+    <li>A database with six tables, one view and one domain: <code>players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code> and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest are empty until Sprint 2's import.</li>
+    <li>69 automated tests, all passing, that check the page and every rule of the database.</li>
     <li>A GitHub repository with the full history, 29 planned work items (issues), a project board, and a robot that runs every test on every change.</li>
-    <li>Five lessons in <code>docs/learning/</code>, plus this booklet.</li>
+    <li>Six lessons in <code>docs/learning/</code>, plus this booklet.</li>
   </ul>
   <div class="box warn"><span class="tag">Watch out</span>
     <p>It's normal that the app looks like it does almost nothing yet. So far we've built the <b>foundations</b>: the structure, the database design and the safety nets (tests, CI, reviews). That's the slow, invisible part of every serious project. From Sprint 2 on, each sprint adds something you can see and use.</p>
@@ -143,7 +143,7 @@
   <div class="grid2">
     <div class="card" style="--cc: var(--amber)"><h5>You (Kalp)</h5><p>The product owner and reviewer. You choose between designs when there's a real trade-off, review every pull request, merge it, run the commands only you can run (like anything that needs your PostgreSQL password), and do the exercises.</p></div>
     <div class="card" style="--cc: var(--cyan)"><h5>Claude</h5><p>The developer and teacher, in the "you write, I study" mode you picked: writes each piece, explains it line by line in a lesson, opens the pull request, and keeps the board and docs up to date.</p></div>
-    <div class="card" style="--cc: var(--green)"><h5>GitHub Actions</h5><p>The robot. It never gets tired of running all 55 tests on a fresh computer every time something changes, and it puts a green tick or red cross on every pull request.</p></div>
+    <div class="card" style="--cc: var(--green)"><h5>GitHub Actions</h5><p>The robot. It never gets tired of running all 69 tests on a fresh computer every time something changes, and it puts a green tick or red cross on every pull request.</p></div>
   </div>
 
   <h3>Check yourself</h3>

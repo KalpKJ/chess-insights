@@ -24,11 +24,15 @@
 │   ├── <span class="f">pull_request_template.md</span><span class="tag2 t-doc">docs</span> <span class="why">pre-fills every new PR with the Definition of Done checklist</span>
 │   └── <span class="d">workflows/</span>
 │       └── <span class="f">build.yml</span><span class="tag2 t-cfg">config</span>        <span class="why">CI: tells GitHub Actions to build and run all tests</span>
+├── <span class="f">.gitattributes</span><span class="tag2 t-cfg">config</span>               <span class="why">keeps downloaded data files byte-for-byte</span>
 ├── <span class="f">.gitignore</span><span class="tag2 t-cfg">config</span>                   <span class="why">files Git must never track (build output, secrets)</span>
 ├── <span class="f">CONTRIBUTING.md</span><span class="tag2 t-doc">docs</span>              <span class="why">the rules: workflow, Definition of Done, testing, branches, commits</span>
 ├── <span class="f">pom.xml</span><span class="tag2 t-cfg">config</span>                      <span class="why">Maven's build file: Java version and every library</span>
 ├── <span class="f">local.properties</span><span class="tag2 t-secret">secret</span>           <span class="why">your DB password. Git ignores it</span>
 ├── <span class="f">local.properties.example</span><span class="tag2 t-cfg">config</span>     <span class="why">shows what local.properties must contain, without the password</span>
+├── <span class="d">data/openings/</span>
+│   ├── <span class="f">README.md</span><span class="tag2 t-doc">docs</span>                <span class="why">source, licence (public domain) and checksum of the list</span>
+│   └── <span class="f">lichess-openings.tsv</span>         <span class="why">3,865 named openings, from Lichess</span>
 ├── <span class="d">db/</span>
 │   ├── <span class="f">local-setup.sql</span><span class="tag2 t-secret">secret</span>          <span class="why">created the app's DB account + database (you ran it once)</span>
 │   └── <span class="f">create-test-database.sql</span><span class="tag2 t-sql">SQL</span>   <span class="why">created chess_insights_test (you ran it once)</span>
@@ -36,9 +40,12 @@
 │   ├── <span class="f">architecture.md</span><span class="tag2 t-doc">docs</span>          <span class="why">the C4 diagrams + testing table</span>
 │   ├── <span class="f">database.md</span><span class="tag2 t-doc">docs</span>              <span class="why">every table and column, the ER diagram</span>
 │   ├── <span class="d">guide/</span>                       <span class="why">this booklet (HTML and PDF)</span>
-│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 5, one per step</span>
+│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 6, one per step</span>
 │   └── <span class="d">sprints/</span>
-│       └── <span class="f">sprint-0.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 0 review and retro</span>
+│       ├── <span class="f">sprint-0.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 0 review and retro</span>
+│       └── <span class="f">sprint-1.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 1 review and retro</span>
+├── <span class="d">scripts/</span>
+│   └── <span class="f">generate_openings_migration.py</span>  <span class="why">writes V9 from the opening list</span>
 └── <span class="d">src/</span>
     ├── <span class="d">main/</span>                        <span class="why">the app itself</span>
     │   ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
@@ -57,7 +64,10 @@
     │       │   ├── <span class="f">V3__create_player_games_view.sql</span><span class="tag2 t-sql">SQL</span>
     │       │   ├── <span class="f">V4__create_positions.sql</span><span class="tag2 t-sql">SQL</span>
     │       │   ├── <span class="f">V5__create_moves.sql</span><span class="tag2 t-sql">SQL</span>
-    │       │   └── <span class="f">V6__create_game_moves.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   ├── <span class="f">V6__create_game_moves.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   ├── <span class="f">V7__create_chess_fen_domain.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   ├── <span class="f">V8__create_openings.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   └── <span class="f">V9__load_openings.sql</span><span class="tag2 t-sql">SQL</span>  <span class="why">generated: don't edit</span>
     │       ├── <span class="d">static/css/</span>
     │       │   └── <span class="f">app.css</span><span class="tag2 t-web">web</span>       <span class="why">how pages look; served as-is at /css/app.css</span>
     │       └── <span class="d">templates/</span>
@@ -73,6 +83,8 @@
         │   │   └── <span class="f">StubDatabaseInfoRepository.java</span><span class="tag2 t-test">test</span> <span class="why">a test double (stub)</span>
         │   ├── <span class="d">games/</span>
         │   │   └── <span class="f">GamesSchemaTest.java</span><span class="tag2 t-test">test</span>           <span class="why">14 tests: players, games, the view</span>
+        │   ├── <span class="d">openings/</span>
+        │   │   └── <span class="f">OpeningsSchemaTest.java</span><span class="tag2 t-test">test</span>        <span class="why">14 tests: the opening list and its table</span>
         │   ├── <span class="d">positions/</span>
         │   │   └── <span class="f">PositionsSchemaTest.java</span><span class="tag2 t-test">test</span>       <span class="why">34 tests: positions, moves, game_moves</span>
         │   └── <span class="d">testsupport/</span>
@@ -175,7 +187,9 @@ db/local-setup.sql
     <tr><td><code>docs/learning/03-migrations.md</code></td><td>...why Flyway, and how migrations work</td></tr>
     <tr><td><code>docs/learning/04-designing-the-tables.md</code></td><td>...why players and games look the way they do</td></tr>
     <tr><td><code>docs/learning/05-positions-and-moves.md</code></td><td>...FEN, transpositions and the position graph</td></tr>
-    <tr><td><code>docs/sprints/sprint-0.md</code></td><td>...what Sprint 0 delivered and what we learned</td></tr>
+    <tr><td><code>docs/learning/06-opening-names.md</code></td><td>...using outside data, reference data and domains</td></tr>
+    <tr><td><code>docs/sprints/sprint-0.md</code>, <code>sprint-1.md</code></td><td>...what each sprint delivered and what we learned</td></tr>
+    <tr><td><code>data/openings/README.md</code></td><td>...where the opening list came from and its licence</td></tr>
     <tr><td><code>src/main/resources/db/migration/README.md</code></td><td>...how to name and write a new migration</td></tr>
   </table></div>
   <p>The <code>.md</code> files are <b>Markdown</b>: plain text with light formatting (<code>#</code> for headings, <code>**bold**</code>, <code>- lists</code>, tables with <code>|</code>). GitHub shows them nicely formatted, and draws the <code>```mermaid</code> blocks in them as diagrams.</p>

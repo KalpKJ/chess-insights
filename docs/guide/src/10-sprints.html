@@ -12,8 +12,8 @@
     <div class="flow">
       <div class="node" style="--nc: var(--green)"><b>Before</b>skeleton<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 0</b>foundations<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--amber)"><b>Sprint 1</b>database design<br><span class="pill p-amber">now</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--blue)"><b>Sprint 2</b>import</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 1</b>database design<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>Sprint 2</b>import<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 3</b>insights</div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 4</b>pages</div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 5</b>drills</div><div class="arrow">→</div>
@@ -50,7 +50,7 @@
   <p>Also: the backlog (29 issues), seven sprint milestones, the project board (you granted the GitHub permission and switched on its automations), lesson 2, and the review and retro (#35).</p>
   <p><b>You learned:</b> tests and test doubles, CI, pull requests, issues, milestones, the board, Agile. <b>Lesson 2.</b></p>
 
-  <h3>Sprint 1: Database design (27 November – 4 December) <span class="pill p-amber">in progress</span></h3>
+  <h3>Sprint 1: Database design (27–30 November) <span class="pill p-green">closed</span></h3>
   <p><b>Goal:</b> tables, constraints and migrations for games and positions.</p>
   <div class="tw"><table>
     <tr><th>Issue</th><th>What</th><th>State</th></tr>
@@ -58,19 +58,15 @@
     <tr><td>#12</td><td>Flyway: the database built from numbered migrations (PR #36)</td><td><span class="pill p-green">done</span></td></tr>
     <tr><td>#13</td><td>players and games tables + the player_games view (PR #37). Your choice: white/black columns</td><td><span class="pill p-green">done</span></td></tr>
     <tr><td>#14</td><td>positions, moves and game_moves (PR #38). Your choice: a shared moves table</td><td><span class="pill p-green">done</span></td></tr>
-    <tr><td>#15</td><td>Opening names: label positions like "Sicilian Defence: Najdorf Variation"</td><td><span class="pill p-gray">to do</span></td></tr>
-    <tr><td>#11</td><td>Your exercise: the database size on the home page, test-first</td><td><span class="pill p-gray">to do</span></td></tr>
+    <tr><td>#15</td><td>openings: 3,865 named openings from the Lichess list (public domain), and the chess_fen domain (PR #40). Your choice: match by FEN text</td><td><span class="pill p-green">done</span></td></tr>
+    <tr><td>#11</td><td>Your exercise: the database size on the home page, test-first</td><td><span class="pill p-amber">moved to Sprint 2</span></td></tr>
   </table></div>
-  <p><b>What's left, in detail:</b></p>
-  <ul>
-    <li><b>#15 Opening names.</b> A table of named openings (name, ECO code like <code>B90</code>, the position it starts from), loaded by a migration. The likely source is Lichess's public list of openings. Its licence must be checked before using it: we only use data we're allowed to. Then any position can be looked up: "this is the Najdorf".</li>
-    <li><b>#11 Your exercise.</b> On a branch <code>feature/home-database-size</code>: extend the tests first (red), then add a <code>size</code> to the SQL, the record and the template (green). Then open the PR yourself, with <code>Closes #11</code>. Instructions are in lesson 2's "Your turn".</li>
-    <li><b>Sprint 1 review and retro</b>, then plan Sprint 2.</li>
-  </ul>
-  <p><b>You learned:</b> migrations, keys (surrogate and natural), constraints, CHECK across columns, regular expressions in SQL, views, <code>UNION ALL</code>, <code>CASE</code>, normalisation up to BCNF, functional dependencies, composite keys, <code>ON DELETE CASCADE</code>, FEN, graphs in tables. <b>Lessons 3, 4 and 5.</b></p>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-1.md</code>): 5 issues done, tests up from 5 to 69, 9 migrations, every CI run green. Went well: test-first every time; refactoring before building (#38, #40); designs drawn from real data. To improve: the port clash; docs drifting (this guide was updated at the review); #11 not started; very large pull requests. Actions: #11 first in Sprint 2, split the import into small pull requests, update the guide every sprint.</p>
+  <p><b>You learned:</b> migrations, keys (surrogate and natural), constraints, CHECK across columns, regular expressions in SQL, views, <code>UNION ALL</code>, <code>CASE</code>, normalisation up to BCNF, functional dependencies, composite keys, <code>ON DELETE CASCADE</code>, FEN, graphs in tables, checking a data licence, reference data, generated migrations, domains. <b>Lessons 3 to 6.</b></p>
 
-  <h3>Sprint 2: Import <span class="pill p-gray">next</span></h3>
+  <h3>Sprint 2: Import (1–7 December) <span class="pill p-amber">next</span></h3>
   <p><b>Goal:</b> download and store all of a player's Chess.com games. At the end, you'll type your username and see your own games in the database.</p>
+  <p><b>First:</b> your exercise #11, on your own branch and pull request. Then #17 is done as four small pull requests, one per sub-issue: <b>#41</b> turn a PGN game into positions and moves (choosing a Java chess library, licence checked) · <b>#42</b> save games, positions and moves in one transaction, skipping duplicates · <b>#43</b> the import service and its rules, tested with a stub client and a fake repository · <b>#44</b> the import page.</p>
   <div class="tw"><table>
     <tr><th>Issue</th><th>What it involves</th></tr>
     <tr><td>#16 Talk to Chess.com through a client interface</td><td>A <code>ChessComClient</code> interface; an HTTP implementation that calls Chess.com's public API politely (identifying itself, slowing down when asked); and a <b>stub</b> that serves saved JSON files, so no test ever calls the real website.</td></tr>
