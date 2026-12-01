@@ -11,6 +11,8 @@ import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 import com.github.bhlangonijr.chesslib.move.MoveList;
 
+import io.github.kalpkj.chessinsights.games.PlayedMove;
+
 /**
  * Reads PGN with chesslib, which knows the rules of chess.
  *
