@@ -7,6 +7,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.kalpkj.chessinsights.games.PlayedMove;
+
 /**
  * Unit tests for reading a game's PGN into its moves and positions.
  * Plain Java: no Spring, no database.

@@ -59,7 +59,7 @@ flowchart TB
 
     subgraph data ["Repository layer: interfaces, with JDBC implementations holding the SQL"]
         homeR["DatabaseInfoRepository"]
-        gamesR["GameRepository"]:::planned
+        gamesR["GameRepository<br/>JdbcGameRepository"]
         statsR["OpeningStatsRepository"]:::planned
         drillR["DrillRepository"]:::planned
     end
@@ -80,7 +80,7 @@ flowchart TB
     drillS -.-> drillR
 
     homeR --> db
-    gamesR -.-> db
+    gamesR --> db
     statsR -.-> db
     drillR -.-> db
     client --> chesscom

@@ -2,6 +2,8 @@ package io.github.kalpkj.chessinsights.importing;
 
 import java.util.List;
 
+import io.github.kalpkj.chessinsights.games.PlayedMove;
+
 /**
  * Reads a game written as PGN into its moves, each with the positions before
  * and after it, in the formats the database stores.

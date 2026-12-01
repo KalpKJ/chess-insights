@@ -1,4 +1,4 @@
-package io.github.kalpkj.chessinsights.importing;
+package io.github.kalpkj.chessinsights.games;
 
 /**
  * One half-move of a game, with the positions around it.
