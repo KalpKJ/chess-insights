@@ -65,12 +65,15 @@ flowchart TB
     end
 
     client["ChessComClient<br/>(interface)<br/>HttpChessComClient"]
+    pgn["PgnReader<br/>(interface)<br/>ChesslibPgnReader"]
+    chesslib["chesslib<br/>(library: the rules of chess)"]
     db[("PostgreSQL")]
     chesscom["Chess.com API"]
 
     homeC --> homeR
     gamesC -.-> importS
     importS -.-> client
+    importS -.-> pgn
     importS -.-> gamesR
     insightsC -.-> statsR
     drillsC -.-> drillS
@@ -81,6 +84,7 @@ flowchart TB
     statsR -.-> db
     drillR -.-> db
     client --> chesscom
+    pgn --> chesslib
 
     classDef planned stroke-dasharray: 5 5
 ```
