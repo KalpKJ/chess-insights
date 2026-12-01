@@ -53,7 +53,7 @@ flowchart TB
     end
 
     subgraph logic ["Service layer: rules, only where there are rules"]
-        importS["GameImportService"]:::planned
+        importS["GameImportService"]
         drillS["DrillScheduler"]:::planned
     end
 
@@ -72,9 +72,9 @@ flowchart TB
 
     homeC --> homeR
     gamesC -.-> importS
-    importS -.-> client
-    importS -.-> pgn
-    importS -.-> gamesR
+    importS --> client
+    importS --> pgn
+    importS --> gamesR
     insightsC -.-> statsR
     drillsC -.-> drillS
     drillS -.-> drillR
