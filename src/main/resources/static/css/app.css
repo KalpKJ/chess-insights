@@ -244,3 +244,17 @@ details summary {
 .tree-opening {
   color: var(--muted);
 }
+
+/* Leaks: the opening's name under the moves, and two links side by side. */
+.leak-opening {
+  display: block;
+  color: var(--muted);
+}
+
+.leak-links {
+  white-space: nowrap;
+}
+
+.leak-links a + a {
+  margin-left: 0.75rem;
+}
