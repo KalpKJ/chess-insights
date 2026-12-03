@@ -47,7 +47,7 @@
               <td class="num" th:text="|${#numbers.formatDecimal(leak.overallScore(), 1, 1)}%|">50.0%</td>
               <td class="num" th:text="${#numbers.formatDecimal(leak.cost(), 1, 1)}">4.0</td>
               <td th:if="${leak.usualMove() != null}"
-                  th:text="|${leak.usualMove().san()}, ${leak.usualMove().games()} of ${leak.games()}|">Nf3, 12 of 20</td>
+                  th:text="|${leak.usualMove().san()}, ${#numbers.formatInteger(leak.usualMove().games(), 1, 'COMMA')} of ${#numbers.formatInteger(leak.games(), 1, 'COMMA')}|">Nf3, 12 of 20</td>
               <td th:unless="${leak.usualMove() != null}">Every game ended here</td>
               <td class="leak-links">
                 <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${moves})}">Tree</a>
