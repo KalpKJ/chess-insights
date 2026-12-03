@@ -5,6 +5,7 @@
   --ink: #1d1b18;
   --muted: #6b665d;
   --rule: #ddd6c8;
+  --error: #9b2c1f;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -37,4 +38,64 @@ body {
 .facts dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible,
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The import form: a label, then the box and the button on one row. */
+.import-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.import-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.import-row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.import-row button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.message {
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}
+
+.message.error {
+  color: var(--error);
 }
