@@ -14,7 +14,7 @@
     <!-- th:block groups elements without adding one of its own to the page. -->
     <th:block th:if="${totals.games() > 0}">
       <p class="total"
-         th:text="${totals.games() == 1 ? '1 game' : totals.games() + ' games'}">583 games</p>
+         th:text="${totals.games() == 1 ? '1 game' : #numbers.formatInteger(totals.games(), 1, 'COMMA') + ' games'}">3,130 games</p>
       <p>Latest game:
         <span th:text="${#temporals.format(totals.latestEndedAt(), 'd MMMM yyyy')}">15 November 2026</span>.
         <a href="/import">Import more</a> from Chess.com.</p>
