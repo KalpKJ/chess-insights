@@ -106,6 +106,18 @@ class ImportPageTest {
     }
 
     @Test
+    void linksOnlyToChessComAddresses() throws Exception {
+        // The address comes from Chess.com's data. If it were ever something
+        // else, a link could run script when clicked, so it's shown as text.
+        importer.willReturn(new ImportSummary(0, 0, 0, List.of(
+                new FailedGame("javascript:alert(1)", "Unknown result"))));
+
+        submitAndFollow("alice_test")
+                .andExpect(content().string(containsString("javascript:alert(1)")))
+                .andExpect(content().string(not(containsString("href=\"javascript"))));
+    }
+
+    @Test
     void ignoresSpacesAroundTheUsername() throws Exception {
         mvc.perform(post("/import").param("username", "  alice_test  "));
 
