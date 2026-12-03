@@ -37,6 +37,12 @@ class HomePageTest {
                 .andExpect(content().string(containsString("2026-11-27 09:30:00")));
     }
 
+    @Test
+    void linksToTheImportPage() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("href=\"/import\"")));
+    }
+
     /** Hands Spring the stub, in place of the real repository. */
     @TestConfiguration
     static class StubRepository {
