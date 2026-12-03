@@ -111,6 +111,9 @@ Controller  ->  Service (only when there are rules)  ->  Repository interface
 - Tables and indexes are created only by migration files in
   `src/main/resources/db/migration`. A migration that has run is never
   edited; a change is a new migration.
+- A migration that adds a column, table or view that queries will filter on
+  ends with `ANALYZE` on it. The query planner has no statistics for new
+  data until then, and guesses badly (see V14 and `docs/performance.md`).
 
 ### SOLID, in this project
 
