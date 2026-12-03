@@ -19,6 +19,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import io.github.kalpkj.chessinsights.games.GameTotals;
+import io.github.kalpkj.chessinsights.players.ImportedPlayer;
+import io.github.kalpkj.chessinsights.players.StubImportedPlayerRepository;
 
 /**
  * A slice test: starts only the web part of the app (this controller, the
@@ -36,8 +38,12 @@ class HomePageTest {
     @Autowired
     private StubGameTotalsRepository totals;
 
+    @Autowired
+    private StubImportedPlayerRepository players;
+
     @BeforeEach
     void someGames() {
+        players.willReturn();
         // Noon UTC is the same date in every time zone from -11 to +11, so this
         // test passes wherever it runs.
         totals.willReturn(new GameTotals(583, Instant.parse("2026-11-15T12:00:00Z")));
@@ -76,6 +82,16 @@ class HomePageTest {
     }
 
     @Test
+    void listsEachImportedPlayerWithALinkToTheirPage() throws Exception {
+        players.willReturn(new ImportedPlayer("Alice_Test", 583, Instant.parse("2026-11-15T12:00:00Z"),
+                Instant.parse("2026-11-30T12:00:00Z"), Instant.parse("2026-12-02T12:00:00Z")));
+
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test\"")))
+                .andExpect(content().string(containsString("583 games")));
+    }
+
+    @Test
     void groupsTheThousandsInALargeCount() throws Exception {
         totals.willReturn(new GameTotals(3130, Instant.parse("2026-11-15T12:00:00Z")));
 
@@ -100,6 +116,11 @@ class HomePageTest {
         DatabaseInfoRepository databaseInfoRepository() {
             return new StubDatabaseInfoRepository(
                     new DatabaseInfo("test_db", "PostgreSQL 17.0", LocalDateTime.of(2026, 11, 27, 9, 30)));
+        }
+
+        @Bean
+        StubImportedPlayerRepository importedPlayerRepository() {
+            return new StubImportedPlayerRepository();
         }
 
         @Bean
