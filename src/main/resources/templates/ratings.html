@@ -18,8 +18,8 @@
 
     <section class="rating-panel" th:each="panel : ${panels}" th:with="chart=${panel.chart()}">
       <h2 th:text="${#strings.capitalize(panel.timeClass())}">Blitz</h2>
-      <p class="best" th:text="|Best ${#numbers.formatInteger(panel.best().rating(), 1, 'COMMA')}, on ${#temporals.format(panel.best().day(), 'd MMMM yyyy')}|">
-        Best 1,523, on 12 November 2026</p>
+      <p class="best" th:text="|Best ${#numbers.formatInteger(panel.best().rating(), 1, 'COMMA')}, after a game on ${#temporals.format(panel.best().day(), 'd MMMM yyyy')}|">
+        Best 1,523, after a game on 12 November 2026</p>
 
       <!-- An SVG picture, drawn from the positions RatingChart worked out.
            viewBox is its own coordinate space; CSS scales it to the page's width. -->
