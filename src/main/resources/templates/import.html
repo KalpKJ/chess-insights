@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import games · Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="page">
+    <p><a href="/">Chess Insights</a></p>
+    <h1>Import games</h1>
+    <p>Type a Chess.com username to copy that player’s games into the database.
+       Games stored before are recognised, so importing again only adds new ones.</p>
+
+    <!-- th:action builds the address; th:value refills the box after a mistake.
+         Flash values from the POST (username, summary, error) arrive in the model. -->
+    <form class="import-form" th:action="@{/import}" method="post">
+      <label for="username">Chess.com username</label>
+      <div class="import-row">
+        <input id="username" name="username" type="text" required maxlength="25"
+               autocomplete="off" spellcheck="false" th:value="${username}">
+        <button type="submit">Import</button>
+      </div>
+      <p class="hint">A long history can take a few minutes. Keep this page open.</p>
+    </form>
+
+    <!-- th:if shows an element only when its condition is true. -->
+    <p class="message error" role="alert" th:if="${error}" th:text="${error}">
+      Chess.com has no player called nobody.
+    </p>
+
+    <p class="message" role="status" th:if="${summary}"
+       th:text="|Imported ${username}: ${summary.added() == 1 ? '1 new game' : summary.added() + ' new games'} added.|">
+      Imported alice: 583 new games added.
+    </p>
+  </main>
+</body>
+</html>
