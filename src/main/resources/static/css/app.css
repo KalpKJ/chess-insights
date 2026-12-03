@@ -228,3 +228,19 @@ details summary {
   cursor: pointer;
   color: var(--muted);
 }
+
+/* Opening tree: the moves so far, as a row of steps that wraps. */
+.tree-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tree-path [aria-current] {
+  font-weight: 600;
+}
+
+.tree-opening {
+  color: var(--muted);
+}
