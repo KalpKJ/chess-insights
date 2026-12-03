@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|Openings · ${player.username()} · Chess Insights|">Openings · Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="page" th:with="byScore=${table.sort().name() == 'SCORE'},
+                              noGames=${#lists.isEmpty(table.shown()) and table.hiddenOpenings() == 0}">
+    <p><a href="/">Chess Insights</a> ›
+       <a th:href="@{/players/{username}(username=${player.username()})}" th:text="${player.username()}">Alice_Test</a></p>
+    <h1>Results by opening</h1>
+    <p>A game counts under the last named opening it reached, so 1.e4 e5 2.Nf3 Nc6 3.Bb5 is the Ruy Lopez,
+       not the King’s Pawn Game. Score counts a win as 1 and a draw as ½.</p>
+
+    <p th:if="${noGames}">No games yet.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(table.shown())}">
+      <table class="results">
+        <thead>
+          <tr>
+            <th scope="col">Opening</th>
+            <th scope="col">Colour</th>
+            <!-- The column the rows are sorted by says so (aria-sort); the other is a link to sort by it. -->
+            <th scope="col" class="num" th:unless="${byScore}" aria-sort="descending">Games</th>
+            <th scope="col" class="num" th:if="${byScore}"><a th:href="@{/players/{username}/openings(username=${player.username()},sort='games')}">Games</a></th>
+            <th scope="col" class="num">Won</th>
+            <th scope="col" class="num">Drawn</th>
+            <th scope="col" class="num">Lost</th>
+            <th scope="col" class="num" th:if="${byScore}" aria-sort="descending">Score</th>
+            <th scope="col" class="num" th:unless="${byScore}"><a th:href="@{/players/{username}/openings(username=${player.username()},sort='score')}">Score</a></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${table.shown()}" th:with="shares=${row.percentages()}">
+            <td th:text="${row.opening()}">Ruy Lopez</td>
+            <td th:text="${#strings.capitalize(row.color())}">White</td>
+            <td class="num" th:text="${#numbers.formatInteger(row.games(), 1, 'COMMA')}">10</td>
+            <td class="num" th:text="|${shares[0]}%|">30%</td>
+            <td class="num" th:text="|${shares[1]}%|">20%</td>
+            <td class="num" th:text="|${shares[2]}%|">50%</td>
+            <td class="num" th:text="|${#numbers.formatDecimal(row.score(), 1, 1)}%|">40.0%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p th:if="${table.hiddenOpenings() > 0}"
+       th:text="${table.hiddenOpenings() == 1}
+                ? |1 opening with fewer than ${table.minGames()} games is hidden.|
+                : |${#numbers.formatInteger(table.hiddenOpenings(), 1, 'COMMA')} openings with fewer than ${table.minGames()} games are hidden (${#numbers.formatInteger(table.hiddenGames(), 1, 'COMMA')} games).|">
+      2 openings with fewer than 5 games are hidden (3 games).
+    </p>
+  </main>
+</body>
+</html>

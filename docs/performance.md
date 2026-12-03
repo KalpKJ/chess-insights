@@ -38,6 +38,7 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Results by colour and time control](../scripts/queries/results-by-colour-and-time-control.sql) | #19 | 15.3 ms | whole `games` table, read for both colours (the view is a `UNION ALL`) |
 | [Daily closing ratings](../scripts/queries/daily-ratings.sql) | #21 | 15.2 ms | whole `games` table; `ROW_NUMBER()` over the player's rows |
 | [Best ratings](../scripts/queries/best-ratings.sql) | #21 | 14.5 ms | whole `games` table; `DISTINCT ON` |
+| [Results by opening](../scripts/queries/results-by-opening.sql) | #20 | 33 ms | indexes from the 372 named positions back to their games (V13); whole `games` table for the player's side |
 
 ## Indexes, and the timings that justified them
 
@@ -52,6 +53,7 @@ by itself, but **never for a foreign key**. Every foreign key was checked:
 | `game_moves.move_id` | **added**, V11 | Every move's games, for counts and "show me the games" |
 | `games.white_player_id`, `games.black_player_id` | not added | A player's games are 3,130 rows read in under 10 ms; no query needs more yet. Revisit if many players are imported |
 | `positions` and `players` columns | n/a | Referenced, not referencing |
+| `positions.opening_id` | **added**, V13, partial | Only the named positions: see below |
 
 ### V10 and V11: before and after
 
@@ -84,6 +86,40 @@ These numbers come from a scratch harness that runs the real
 `GameImportService` with the real PGN reader and repository over the saved
 sample month; it isn't part of the repository because the sample month is
 personal game data.
+
+### V13 and V14: naming positions (#20)
+
+Results by opening needs each game's deepest named position. Measured on
+3 December 2026 (3,130 games, 159,800 positions):
+
+| Version of the query | Median | Why |
+|---|---|---|
+| Join every move of my games to `openings` by FEN | 281 ms | Reads all 185,702 `game_moves` rows, then looks up each move and position |
+| Start from `openings`, walk the graph backwards | 78 ms, but 65 to 490 ms run to run | Matching `openings.fen` to `positions.fen` reads all 159,800 positions. PostgreSQL splits that read across parallel workers, and starting them on Windows is slow and erratic |
+| Same, parallel workers off (a test only) | 50 to 55 ms | Steady, but still reads every position, which grows with each import |
+| **V13: `positions.opening_id`, partial index `named_positions`** | **33 ms** | The index holds only the 372 named positions; from there the V10 and V11 indexes reach the 12,646 plies that played into them |
+
+All four return the same 313 rows (same checksum).
+
+**Statistics matter as much as the index.** Straight after V13 the query
+took 270 ms and read every table in full: `opening_id` was a new column, so
+the planner had no statistics on it and guessed that 159,001 positions were
+named. `ANALYZE positions` corrected the guess to 437 (really 372), and the
+plan switched to the index. Autovacuum would only have refreshed them after
+about 10% of the table changed (V13 changed 372 rows), so V14 runs `ANALYZE`
+once.
+
+**The cost**: a trigger looks up each new position's name as it's saved.
+Importing the 583-game sample month into an empty test database, alternating
+runs with the trigger on and off:
+
+| | Runs (ms per game) | Median |
+|---|---|---|
+| Trigger off | 40, 54, 54, 42, 59 | 54 ms |
+| Trigger on | 65, 62, 53, 68, 54 | 62 ms |
+
+At most about 8 ms a game (the runs overlap a lot): roughly 25 seconds more
+for a 3,130-game history.
 
 ## Correction
 

@@ -16,7 +16,7 @@ erDiagram
     moves ||--o{ game_moves : "is played in"
     positions ||--o{ moves : "is left by"
     positions ||--o{ moves : "is reached by"
-    positions |o--o| openings : "same fen text"
+    openings |o--o{ positions : "names"
 
     players {
         bigint id PK
@@ -64,6 +64,7 @@ erDiagram
     positions {
         bigint id PK
         chess_fen fen UK "FEN without move counters"
+        bigint opening_id FK "set by the database (V13)"
     }
 
     openings {
@@ -83,10 +84,11 @@ arrows between them. Each position and each move is stored once, however
 many games pass through it. A game is a numbered path through that graph
 (`game_moves`).
 
-`openings` isn't linked by a foreign key: it's reference data, and a
-position's opening is found by matching `fen` text, which is unique in both
-tables. Most positions have no opening name; a few hundred named ones will
-appear in a typical player's games.
+A position and its opening share the same `fen` text, unique in both
+tables. Since V13, `positions.opening_id` also records the match as a
+number, so a query can find the named positions through an index instead of
+comparing text with every position (see `positions` below). Most positions
+have no opening name: 372 of 159,800 in the real database.
 
 ## Types
 
@@ -162,9 +164,18 @@ Every distinct position reached in any imported game, once.
 |---|---|---|
 | `id` | bigint | Primary key, generated |
 | `fen` | chess_fen | Required, unique |
+| `opening_id` | bigint | The opening with the same `fen`, or empty; must exist in `openings`. Set by the database, never by the app (V13) |
 
 The import writes an en passant square only when a capture there is
 possible, so the same position always has the same text.
+
+`opening_id` repeats a fact the `fen` already says, so two triggers keep it
+right whichever table is written first: `name_new_position` looks the name
+up as a position is stored, and `name_stored_position` names an
+already-stored position when an opening is added. The partial index
+`named_positions` holds only the named rows. If an opening's `fen` were ever
+changed, a migration would have to set `opening_id` again; openings are
+reference data, changed only by migrations.
 
 ### moves (V5)
 
@@ -209,7 +220,7 @@ Named chess openings: 3,865 of them, from the Lichess opening list
 -- The opening name of a position, if it has one
 SELECT o.eco, o.name
 FROM positions p
-JOIN openings o ON o.fen = p.fen
+JOIN openings o ON o.id = p.opening_id
 WHERE p.id = ?;
 ```
 

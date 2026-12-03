@@ -1,0 +1,14 @@
+-- Refresh the planner's statistics on positions, so it knows how few
+-- positions V13 named.
+--
+-- PostgreSQL chooses how to run a query from statistics about each column
+-- (how many rows, how many nulls, common values). A new column has none
+-- until ANALYZE reads the table. Without them the planner guessed that
+-- 159,001 of 159,800 positions were named, not 372, and read whole tables
+-- instead of using V13's index: 270 ms instead of 25 ms for results by
+-- opening (see docs/performance.md).
+--
+-- Autovacuum refreshes statistics by itself, but only once about 10% of a
+-- table's rows have changed; V13 changed 372. So ask once, here. V13 has
+-- already run (and must never be edited), hence a migration of its own.
+ANALYZE positions;

@@ -40,6 +40,7 @@ class PositionGraphIndexesTest {
             "moves,      to_position_id",    // backwards: the moves that lead to a position
             "game_moves, move_id",           // backwards: the games that played a move
             "game_moves, game_id",           // a game's moves, in order
+            "positions,  opening_id",        // the named positions (#20)
     })
     void canFindRowsByEachColumnTheGraphIsWalkedBy(String table, String column) {
         Integer indexes = jdbc.queryForObject(INDEXES_LED_BY, Integer.class, table, column);

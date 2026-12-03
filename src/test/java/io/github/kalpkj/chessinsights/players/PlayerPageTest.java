@@ -54,6 +54,12 @@ class PlayerPageTest {
     }
 
     @Test
+    void linksToThePlayersResultsByOpening() throws Exception {
+        mvc.perform(get("/players/Alice_Test"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/openings\"")));
+    }
+
+    @Test
     void linksToThePlayersRatings() throws Exception {
         mvc.perform(get("/players/Alice_Test"))
                 .andExpect(content().string(containsString("href=\"/players/Alice_Test/ratings\"")));
