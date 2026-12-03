@@ -2,10 +2,13 @@ package io.github.kalpkj.chessinsights.testsupport;
 
 import java.time.OffsetDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+
+import io.github.kalpkj.chessinsights.games.PlayedMove;
 
 /**
  * Puts rows into the test database for schema tests, written once so every
@@ -91,6 +94,26 @@ public final class TestData {
 
     public void insertGameMove(long gameId, int ply, long moveId) {
         jdbc.update("INSERT INTO game_moves (game_id, ply, move_id) VALUES (?, ?, ?)", gameId, ply, moveId);
+    }
+
+    /**
+     * Stores a game's moves the way an import does: each position and move
+     * once (reusing any already stored), then the game's numbered list.
+     */
+    public void insertMoves(long gameId, List<PlayedMove> moves) {
+        for (PlayedMove move : moves) {
+            long from = positionId(move.fenBefore());
+            long to = positionId(move.fenAfter());
+            List<Long> existing = jdbc.queryForList(
+                    "SELECT id FROM moves WHERE from_position_id = ? AND uci = ?", Long.class, from, move.uci());
+            long moveId = existing.isEmpty() ? insertMove(from, to, move.uci(), move.san()) : existing.get(0);
+            insertGameMove(gameId, move.ply(), moveId);
+        }
+    }
+
+    private long positionId(String fen) {
+        List<Long> existing = jdbc.queryForList("SELECT id FROM positions WHERE fen = ?", Long.class, fen);
+        return existing.isEmpty() ? insertPosition(fen) : existing.get(0);
     }
 
     // --- openings ---
