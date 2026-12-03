@@ -101,14 +101,14 @@ class ImportPageTest {
         importer.willThrow(new ChessComUnavailableException("503", null));
 
         submitAndFollow("alice_test")
-                .andExpect(content().string(containsString("Chess.com can't be reached")));
+                .andExpect(content().string(containsString("Chess.com can’t be reached")));
     }
 
     @ParameterizedTest(name = "\"{0}\"")
     @ValueSource(strings = {"", "   ", "ab", "has space", "../admin", "a_name_far_too_long_for_chess_com"})
     void refusesSomethingThatCannotBeAUsername(String username) throws Exception {
         submitAndFollow(username)
-                .andExpect(content().string(containsString("isn't a Chess.com username")));
+                .andExpect(content().string(containsString("isn’t a Chess.com username")));
 
         assertThat(importer.usernames()).isEmpty();
     }
