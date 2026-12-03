@@ -25,6 +25,7 @@
     <h2>Insights</h2>
     <ul>
       <li><a th:href="@{/players/{username}/results(username=${player.username()})}">Results by colour and time control</a></li>
+      <li><a th:href="@{/players/{username}/ratings(username=${player.username()})}">Rating over time</a></li>
     </ul>
 
     <p><a href="/import">Import again</a> to add newer games.</p>
