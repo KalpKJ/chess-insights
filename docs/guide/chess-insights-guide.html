@@ -304,11 +304,12 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
   <p class="lead">What we're building, why, and how every piece works: the app, the database, the tests, Git, GitHub and the way we plan work. Written in plain words, with your own code and your own history as the examples.</p>
   <div class="pieces" aria-hidden="true">♔ ♕ ♖ ♗ ♘ ♙</div>
   <div class="meta">
-    <span class="chip">📅 Updated 30 November 2026, end of Sprint 1</span>
-    <span class="chip">✅ 69 tests passing</span>
+    <span class="chip">📅 Updated 2 December 2026, end of Sprint 2</span>
+    <span class="chip">✅ 146 tests passing</span>
     <span class="chip">🗄️ 9 database migrations</span>
-    <span class="chip">🔀 11 pull requests merged</span>
-    <span class="chip">🏁 Sprint 2 of 7 next</span>
+    <span class="chip">🔀 18 pull requests merged</span>
+    <span class="chip">♟️ 3,130 of your games imported</span>
+    <span class="chip">🏁 Sprint 3 of 7 next</span>
   </div>
   <p class="print-only" style="margin-top:2rem;color:var(--muted)">This is the printed edition. The web edition (<code>docs/guide/chess-insights-guide.html</code>) has the same text plus a chapter menu, copy buttons, quiz answers you reveal yourself, and a searchable glossary.</p>
 </header>
@@ -396,24 +397,24 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
       <div class="row"><span><b>Before the sprints</b>: the skeleton</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 0</b>: foundations</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 1</b>: database design</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
-      <div class="row"><span><b>Sprint 2</b>: import your games</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
-      <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
+      <div class="row"><span><b>Sprint 2</b>: import your games</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
+      <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
       <div class="row"><span><b>Sprint 4</b>: pages and look</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
       <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
       <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
     </div>
-    <figcaption>Progress on 30 November 2026. Sprint 1 closed early; Sprint 2 runs 1–7 December.</figcaption>
+    <figcaption>Progress on 2 December 2026. Sprints 1 and 2 both closed early; Sprint 3 is next.</figcaption>
   </figure>
   <p>What exists today, concretely:</p>
   <ul>
-    <li>A Java web app that starts, connects to PostgreSQL and shows one page with facts about the database.</li>
-    <li>A database with six tables, one view and one domain: <code>players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code> and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest are empty until Sprint 2's import.</li>
-    <li>69 automated tests, all passing, that check the page and every rule of the database.</li>
-    <li>A GitHub repository with the full history, 29 planned work items (issues), a project board, and a robot that runs every test on every change.</li>
-    <li>Six lessons in <code>docs/learning/</code>, plus this booklet.</li>
+    <li>A Java web app with two pages: a home page showing how many games are stored and when the latest one ended, and an <b>import page</b> where you type a Chess.com username and get every game of that player stored.</li>
+    <li>A database with six tables, one view and one domain: <code>players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code> and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest hold your own games: 3,130 of them, with every position and move.</li>
+    <li>146 automated tests, all passing, that check the pages, the import's rules, the Chess.com client and every rule of the database.</li>
+    <li>A GitHub repository with the full history, 34 work items (issues), a project board, and a robot that runs every test on every change.</li>
+    <li>Twelve lessons in <code>docs/learning/</code>, plus this booklet.</li>
   </ul>
   <div class="box warn"><span class="tag">Watch out</span>
-    <p>It's normal that the app looks like it does almost nothing yet. So far we've built the <b>foundations</b>: the structure, the database design and the safety nets (tests, CI, reviews). That's the slow, invisible part of every serious project. From Sprint 2 on, each sprint adds something you can see and use.</p>
+    <p>The app doesn't <i>tell</i> you anything about your chess yet: it collects. Sprints 0 and 1 built the <b>foundations</b> (structure, database design, safety nets), and Sprint 2 filled the database with your games. That's the slow, invisible part of every serious project. Sprint 3 is the first to answer questions: the SQL insights.</p>
   </div>
 
   <h3>How we work, in one picture</h3>
@@ -443,12 +444,12 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
   <div class="grid2">
     <div class="card" style="--cc: var(--amber)"><h5>You (Kalp)</h5><p>The product owner and reviewer. You choose between designs when there's a real trade-off, review every pull request, merge it, run the commands only you can run (like anything that needs your PostgreSQL password), and do the exercises.</p></div>
     <div class="card" style="--cc: var(--cyan)"><h5>Claude</h5><p>The developer and teacher, in the "you write, I study" mode you picked: writes each piece, explains it line by line in a lesson, opens the pull request, and keeps the board and docs up to date.</p></div>
-    <div class="card" style="--cc: var(--green)"><h5>GitHub Actions</h5><p>The robot. It never gets tired of running all 69 tests on a fresh computer every time something changes, and it puts a green tick or red cross on every pull request.</p></div>
+    <div class="card" style="--cc: var(--green)"><h5>GitHub Actions</h5><p>The robot. It never gets tired of running all 146 tests on a fresh computer every time something changes, and it puts a green tick or red cross on every pull request.</p></div>
   </div>
 
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">In one sentence, what does Chess Insights do?</p><button type="button">Show answer</button><div class="a"><p>It downloads all your Chess.com games, stores every game, position and move in a database, finds patterns (especially "leaks", positions where your usual move scores badly) with SQL, and turns them into drills.</p></div></div>
-  <div class="quiz"><p class="q">Why are the tables empty right now?</p><button type="button">Show answer</button><div class="a"><p>Because nothing has put games in them yet. The import from Chess.com is Sprint 2. Sprint 1 only designs the tables and proves (with tests) that they accept good data and refuse bad data.</p></div></div>
+  <div class="quiz"><p class="q">Where did the 3,130 games in your database come from, and what stops a second import from storing them twice?</p><button type="button">Show answer</button><div class="a"><p>From the import page (Sprint 2), which downloads every monthly archive from Chess.com. Each game's Chess.com id is <code>UNIQUE</code> in the <code>games</code> table, and the insert says <code>ON CONFLICT DO NOTHING</code>, so a game that's already there is recognised and counted as "already stored".</p></div></div>
 </section>
 <section class="chapter" id="how-it-works" data-num="2" data-title="How the app works" style="--c: var(--cyan)">
   <div class="ch-head">
@@ -483,7 +484,7 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
   <pre data-label="An HTTP request (what your browser sends)" data-nocopy><code>GET / HTTP/1.1
 Host: localhost:8080
 Accept: text/html</code></pre>
-  <p><code>GET</code> is the <b>method</b>: "give me this page". The other method you'll meet is <code>POST</code>: "here's some data, do something with it" (used by forms, like the future Import button). The server replies with a <b>response</b>:</p>
+  <p><code>GET</code> is the <b>method</b>: "give me this page". The other method you'll meet is <code>POST</code>: "here's some data, do something with it" (used by forms, like the Import button). The server replies with a <b>response</b>:</p>
   <pre data-label="An HTTP response (what our app sends back)" data-nocopy><code>HTTP/1.1 200 OK
 Content-Type: text/html;charset=UTF-8
 
@@ -493,7 +494,7 @@ Content-Type: text/html;charset=UTF-8
   <div class="tw"><table>
     <tr><th>Code</th><th>Means</th><th>When you'd see it here</th></tr>
     <tr><td><span class="pill p-green">200</span></td><td>OK, here's what you asked for</td><td>The home page loads</td></tr>
-    <tr><td><span class="pill p-blue">302</span></td><td>Go to this other address instead</td><td>After a form is submitted (later)</td></tr>
+    <tr><td><span class="pill p-blue">302</span></td><td>Go to this other address instead</td><td>After the import form is submitted</td></tr>
     <tr><td><span class="pill p-amber">404</span></td><td>No such page</td><td>You type <code>localhost:8080/nothing</code></td></tr>
     <tr><td><span class="pill p-red">500</span></td><td>The server crashed while answering</td><td>A bug, or the database is unreachable</td></tr>
   </table></div>
@@ -540,7 +541,7 @@ String home(Model model) {
   <figure class="fig">
     <div class="layers">
       <div class="layer" style="--lc: var(--pink)"><b>Web layer: controllers + templates</b><small>Knows about URLs, forms and HTML. Knows nothing about SQL. Example: <code>HomeController</code>, <code>home.html</code>.</small></div>
-      <div class="layer" style="--lc: var(--amber)"><b>Service layer: the rules</b><small>Only added when a feature has real rules. Example (Sprint 2): <code>GameImportService</code> decides "skip duplicates, keep going after a broken game". The home page has no rules, so it has no service.</small></div>
+      <div class="layer" style="--lc: var(--amber)"><b>Service layer: the rules</b><small>Only added when a feature has real rules. Example: <code>GameImportService</code> decides "skip aborted games, translate the results, keep going after a broken game". The home page has no rules, so it has no service.</small></div>
       <div class="layer" style="--lc: var(--violet)"><b>Repository layer: interfaces</b><small>"Something that can fetch / save X." Example: <code>DatabaseInfoRepository</code>.</small></div>
       <div class="layer" style="--lc: var(--blue)"><b>JDBC implementations: the SQL</b><small>The only place SQL is written. Example: <code>JdbcDatabaseInfoRepository</code>.</small></div>
       <div class="layer" style="--lc: var(--cyan)"><b>PostgreSQL</b><small>Stores the data and enforces the rules written into the tables.</small></div>
@@ -581,7 +582,26 @@ String home(Model model) {
   </figure>
   <p>There's deliberately no separate JavaScript front-end program: the server sends finished HTML pages. That's the KISS principle (keep it simple): one language, one program, no API layer to keep in sync.</p>
   <h4>Zoom level 3: components (inside the web app)</h4>
-  <p>This is the layers picture again, with the classes that exist today and the ones planned for later sprints. In <code>docs/architecture.md</code> the planned ones are drawn with dashed borders: <code>GamesController</code>, <code>GameImportService</code>, <code>ChessComClient</code>, <code>GameRepository</code>, <code>OpeningStatsRepository</code>, <code>DrillScheduler</code> and more. Each will appear in the sprint that needs it.</p>
+  <p>This is the layers picture again, with real classes. Built so far: <code>HomeController</code> and <code>ImportController</code> (web); <code>GameImportService</code> (the rules); <code>DatabaseInfoRepository</code>, <code>GameTotalsRepository</code> and <code>GameRepository</code> (data); and two helpers beside the layers, <code>ChessComClient</code> (talks to Chess.com) and <code>PgnReader</code> (reads a game's moves, using the chesslib library). In <code>docs/architecture.md</code> the ones still planned are drawn with dashed borders: <code>InsightsController</code>, <code>OpeningStatsRepository</code>, <code>DrillScheduler</code> and more. Each appears in the sprint that needs it.</p>
+  <h4>The import, from button to database</h4>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--amber)"><b>Browser</b><code>POST /import</code><br>username=…</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--pink)"><b>ImportController</b>checks the name looks like a username</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>GameImportService</b>for each month, for each game…</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--orange)"><b>ChessComClient</b>downloads the month (JSON)</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--violet)"><b>PgnReader</b>moves and positions</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--blue)"><b>GameRepository</b>saves the game, all or nothing</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>302 redirect</b>back to <code>/import</code>, with the summary</div>
+    </div>
+    <figcaption>One import. The service only knows the three helpers by their interfaces, which is why its tests can swap in a stub Chess.com and a fake repository (chapter 6). The redirect at the end is Post/Redirect/Get: reloading the page shows the result again instead of importing again (lesson 11).</figcaption>
+  </figure>
   <h4>Zoom level 4: a sequence (one request in time order)</h4>
   <p>The request journey above <i>is</i> the sequence diagram, drawn as a list. In <code>docs/architecture.md</code> it's drawn with lifelines (one vertical line per participant, arrows between them in time order).</p>
 
@@ -640,6 +660,7 @@ Started ChessInsightsApplication in 2.044 seconds               ← ready</code>
 ├── <span class="f">.gitattributes</span><span class="tag2 t-cfg">config</span>               <span class="why">keeps downloaded data files byte-for-byte</span>
 ├── <span class="f">.gitignore</span><span class="tag2 t-cfg">config</span>                   <span class="why">files Git must never track (build output, secrets)</span>
 ├── <span class="f">CONTRIBUTING.md</span><span class="tag2 t-doc">docs</span>              <span class="why">the rules: workflow, Definition of Done, testing, branches, commits</span>
+├── <span class="f">THIRD_PARTY_NOTICES.md</span><span class="tag2 t-doc">docs</span>       <span class="why">the libraries and data we use, and their licences</span>
 ├── <span class="f">pom.xml</span><span class="tag2 t-cfg">config</span>                      <span class="why">Maven's build file: Java version and every library</span>
 ├── <span class="f">local.properties</span><span class="tag2 t-secret">secret</span>           <span class="why">your DB password. Git ignores it</span>
 ├── <span class="f">local.properties.example</span><span class="tag2 t-cfg">config</span>     <span class="why">shows what local.properties must contain, without the password</span>
@@ -653,23 +674,45 @@ Started ChessInsightsApplication in 2.044 seconds               ← ready</code>
 │   ├── <span class="f">architecture.md</span><span class="tag2 t-doc">docs</span>          <span class="why">the C4 diagrams + testing table</span>
 │   ├── <span class="f">database.md</span><span class="tag2 t-doc">docs</span>              <span class="why">every table and column, the ER diagram</span>
 │   ├── <span class="d">guide/</span>                       <span class="why">this booklet (HTML and PDF)</span>
-│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 6, one per step</span>
+│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 12, one per step</span>
 │   └── <span class="d">sprints/</span>
 │       ├── <span class="f">sprint-0.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 0 review and retro</span>
-│       └── <span class="f">sprint-1.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 1 review and retro</span>
+│       ├── <span class="f">sprint-1.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 1 review and retro</span>
+│       └── <span class="f">sprint-2.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 2 review and retro</span>
 ├── <span class="d">scripts/</span>
 │   └── <span class="f">generate_openings_migration.py</span>  <span class="why">writes V9 from the opening list</span>
 └── <span class="d">src/</span>
     ├── <span class="d">main/</span>                        <span class="why">the app itself</span>
     │   ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
     │   │   ├── <span class="f">ChessInsightsApplication.java</span><span class="tag2 t-java">Java</span>  <span class="why">main(): starts everything</span>
-    │   │   └── <span class="d">home/</span>                  <span class="why">the home page feature</span>
-    │   │       ├── <span class="f">HomeController.java</span><span class="tag2 t-java">Java</span>           <span class="why">answers GET /</span>
-    │   │       ├── <span class="f">DatabaseInfo.java</span><span class="tag2 t-java">Java</span>             <span class="why">record: the data the page shows</span>
-    │   │       ├── <span class="f">DatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span>   <span class="why">interface: "fetch DatabaseInfo"</span>
-    │   │       └── <span class="f">JdbcDatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">the SQL behind it</span>
+    │   │   ├── <span class="d">chesscom/</span>              <span class="why">talking to Chess.com (lesson 7)</span>
+    │   │   │   ├── <span class="f">ChessComClient.java</span><span class="tag2 t-java">Java</span>           <span class="why">interface: "a player's months, a month's games"</span>
+    │   │   │   ├── <span class="f">HttpChessComClient.java</span><span class="tag2 t-java">Java</span>       <span class="why">the real one: HTTPS, retries when asked to slow down</span>
+    │   │   │   ├── <span class="f">ChessComGame.java</span>, <span class="f">ChessComPlayer.java</span><span class="tag2 t-java">Java</span> <span class="why">records: a game as Chess.com describes it</span>
+    │   │   │   ├── <span class="f">ChessComJson.java</span><span class="tag2 t-java">Java</span>             <span class="why">the JSON's exact shape, kept private</span>
+    │   │   │   ├── <span class="f">ChessComPlayerNotFoundException.java</span>, <span class="f">ChessComUnavailableException.java</span><span class="tag2 t-java">Java</span>
+    │   │   │   └── <span class="f">Sleeper.java</span>, <span class="f">ThreadSleeper.java</span><span class="tag2 t-java">Java</span> <span class="why">waiting, behind an interface so tests don't wait</span>
+    │   │   ├── <span class="d">games/</span>                 <span class="why">storing games (lessons 9 and 12)</span>
+    │   │   │   ├── <span class="f">GameRepository.java</span><span class="tag2 t-java">Java</span>           <span class="why">interface: "save this game"</span>
+    │   │   │   ├── <span class="f">JdbcGameRepository.java</span><span class="tag2 t-java">Java</span>       <span class="why">the SQL: one transaction per game</span>
+    │   │   │   ├── <span class="f">NewGame.java</span>, <span class="f">NewPlayer.java</span>, <span class="f">PlayedMove.java</span><span class="tag2 t-java">Java</span> <span class="why">records: a game ready to save</span>
+    │   │   │   ├── <span class="f">GameTotals.java</span>, <span class="f">GameTotalsRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">"how many games, latest when"</span>
+    │   │   │   └── <span class="f">JdbcGameTotalsRepository.java</span><span class="tag2 t-java">Java</span>  <span class="why">count(*) and max(ended_at)</span>
+    │   │   ├── <span class="d">home/</span>                  <span class="why">the home page feature</span>
+    │   │   │   ├── <span class="f">HomeController.java</span><span class="tag2 t-java">Java</span>           <span class="why">answers GET /</span>
+    │   │   │   ├── <span class="f">DatabaseInfo.java</span><span class="tag2 t-java">Java</span>             <span class="why">record: the database facts the page shows</span>
+    │   │   │   ├── <span class="f">DatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span>   <span class="why">interface: "fetch DatabaseInfo"</span>
+    │   │   │   └── <span class="f">JdbcDatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">the SQL behind it</span>
+    │   │   └── <span class="d">importing/</span>             <span class="why">the import feature (lessons 8, 10, 11)</span>
+    │   │       ├── <span class="f">ImportController.java</span><span class="tag2 t-java">Java</span>         <span class="why">answers GET and POST /import</span>
+    │   │       ├── <span class="f">GameImporter.java</span><span class="tag2 t-java">Java</span>             <span class="why">interface: "import this player's games"</span>
+    │   │       ├── <span class="f">GameImportService.java</span><span class="tag2 t-java">Java</span>        <span class="why">the import, month by month, game by game</span>
+    │   │       ├── <span class="f">ChessComGames.java</span><span class="tag2 t-java">Java</span>            <span class="why">the rules: what to skip, how to read results</span>
+    │   │       ├── <span class="f">ImportSummary.java</span><span class="tag2 t-java">Java</span>            <span class="why">record: what one import did</span>
+    │   │       ├── <span class="f">PgnReader.java</span>, <span class="f">ChesslibPgnReader.java</span><span class="tag2 t-java">Java</span> <span class="why">a game's text → moves and positions</span>
+    │   │       └── <span class="f">UnreadablePgnException.java</span><span class="tag2 t-java">Java</span>
     │   └── <span class="d">resources/</span>               <span class="why">non-Java files the app needs while running</span>
-    │       ├── <span class="f">application.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">settings: which database</span>
+    │       ├── <span class="f">application.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">settings: which database, Chess.com's address</span>
     │       ├── <span class="d">db/migration/</span>         <span class="why">Flyway builds the database from these</span>
     │       │   ├── <span class="f">README.md</span><span class="tag2 t-doc">docs</span>                  <span class="why">naming rules for migrations</span>
     │       │   ├── <span class="f">V1__create_players.sql</span><span class="tag2 t-sql">SQL</span>
@@ -684,18 +727,33 @@ Started ChessInsightsApplication in 2.044 seconds               ← ready</code>
     │       ├── <span class="d">static/css/</span>
     │       │   └── <span class="f">app.css</span><span class="tag2 t-web">web</span>       <span class="why">how pages look; served as-is at /css/app.css</span>
     │       └── <span class="d">templates/</span>
-    │           └── <span class="f">home.html</span><span class="tag2 t-web">web</span>     <span class="why">the home page, with gaps Java fills</span>
+    │           ├── <span class="f">home.html</span><span class="tag2 t-web">web</span>     <span class="why">the home page, with gaps Java fills</span>
+    │           └── <span class="f">import.html</span><span class="tag2 t-web">web</span>   <span class="why">the import form and its summary</span>
     └── <span class="d">test/</span>                        <span class="why">the tests: never part of the running app</span>
         ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
         │   ├── <span class="f">ChessInsightsApplicationTest.java</span><span class="tag2 t-test">test</span>  <span class="why">smoke test: the app starts</span>
         │   ├── <span class="f">DatabaseMigrationsTest.java</span><span class="tag2 t-test">test</span>        <span class="why">Flyway ran every migration</span>
+        │   ├── <span class="f">SessionTrackingTest.java</span><span class="tag2 t-test">test</span>           <span class="why">the real server keeps session ids out of addresses</span>
+        │   ├── <span class="d">chesscom/</span>
+        │   │   ├── <span class="f">HttpChessComClientTest.java</span><span class="tag2 t-test">test</span>    <span class="why">9 tests against a pretend Chess.com</span>
+        │   │   └── <span class="f">SleeperSpy.java</span><span class="tag2 t-test">test</span>                <span class="why">a spy: records waits instead of waiting</span>
         │   ├── <span class="d">home/</span>
         │   │   ├── <span class="f">HomeControllerTest.java</span><span class="tag2 t-test">test</span>        <span class="why">unit test with a stub</span>
         │   │   ├── <span class="f">HomePageTest.java</span><span class="tag2 t-test">test</span>              <span class="why">the real HTML, pretend browser</span>
         │   │   ├── <span class="f">JdbcDatabaseInfoRepositoryTest.java</span><span class="tag2 t-test">test</span> <span class="why">the real SQL, test database</span>
-        │   │   └── <span class="f">StubDatabaseInfoRepository.java</span><span class="tag2 t-test">test</span> <span class="why">a test double (stub)</span>
+        │   │   ├── <span class="f">StubDatabaseInfoRepository.java</span><span class="tag2 t-test">test</span> <span class="why">a test double (stub)</span>
+        │   │   └── <span class="f">StubGameTotalsRepository.java</span><span class="tag2 t-test">test</span>  <span class="why">another stub, whose answer a test can change</span>
         │   ├── <span class="d">games/</span>
-        │   │   └── <span class="f">GamesSchemaTest.java</span><span class="tag2 t-test">test</span>           <span class="why">14 tests: players, games, the view</span>
+        │   │   ├── <span class="f">GamesSchemaTest.java</span><span class="tag2 t-test">test</span>           <span class="why">14 tests: players, games, the view</span>
+        │   │   ├── <span class="f">JdbcGameRepositoryTest.java</span><span class="tag2 t-test">test</span>    <span class="why">9 tests: saving games, all or nothing</span>
+        │   │   └── <span class="f">JdbcGameTotalsRepositoryTest.java</span><span class="tag2 t-test">test</span> <span class="why">3 tests: count and latest</span>
+        │   ├── <span class="d">importing/</span>
+        │   │   ├── <span class="f">ChesslibPgnReaderTest.java</span><span class="tag2 t-test">test</span>     <span class="why">12 tests: reading PGN</span>
+        │   │   ├── <span class="f">GameImportServiceTest.java</span><span class="tag2 t-test">test</span>     <span class="why">21 tests: the import's rules</span>
+        │   │   ├── <span class="f">ImportPageTest.java</span><span class="tag2 t-test">test</span>            <span class="why">16 tests: the import page</span>
+        │   │   ├── <span class="f">StubChessComClient.java</span>, <span class="f">StubGameImporter.java</span><span class="tag2 t-test">test</span> <span class="why">stubs</span>
+        │   │   ├── <span class="f">FakeGameRepository.java</span><span class="tag2 t-test">test</span>        <span class="why">a fake: stores games in a Map</span>
+        │   │   └── <span class="f">TestMoves.java</span><span class="tag2 t-test">test</span>                 <span class="why">turns "1. e4 e5" into moves for tests</span>
         │   ├── <span class="d">openings/</span>
         │   │   └── <span class="f">OpeningsSchemaTest.java</span><span class="tag2 t-test">test</span>        <span class="why">14 tests: the opening list and its table</span>
         │   ├── <span class="d">positions/</span>
@@ -703,6 +761,7 @@ Started ChessInsightsApplication in 2.044 seconds               ← ready</code>
         │   └── <span class="d">testsupport/</span>
         │       └── <span class="f">TestData.java</span><span class="tag2 t-test">test</span>                   <span class="why">shared helpers that insert test rows</span>
         └── <span class="d">resources/</span>
+            ├── <span class="d">chesscom/</span>                <span class="why">saved Chess.com answers (JSON) for the client's tests</span>
             └── <span class="f">application-test.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">"test" profile: use chess_insights_test</span>
   </div>
   <p>Plus a folder you'll see on your disk but not on GitHub: <code>target/</code>. Maven puts compiled classes, the packaged app and the test reports there. It's rebuilt from scratch whenever needed, so it's ignored by Git.</p>
@@ -713,7 +772,7 @@ Started ChessInsightsApplication in 2.044 seconds               ← ready</code>
 
   <h3>Why the folders are named io/github/kalpkj/chessinsights</h3>
   <p>Java code lives in <b>packages</b>, and a package name is written into the folder structure. <code>io.github.kalpkj.chessinsights.home</code> is the folder <code>io/github/kalpkj/chessinsights/home</code>. The convention is to start package names with a web address you control, written backwards, so two people's code can never have clashing names. You own <code>kalpkj.github.io</code>, so the packages start <code>io.github.kalpkj</code>.</p>
-  <p>Below that, there's one package per <b>feature</b>: <code>home</code>, later <code>games</code>, <code>openings</code>, <code>drills</code>. Files that change together sit together. The tests mirror the same packages, so <code>HomeControllerTest</code> sits in <code>home</code> next to (well, opposite) <code>HomeController</code>, and can see its package-private parts.</p>
+  <p>Below that, there's one package per <b>feature</b>: <code>home</code>, <code>importing</code>, <code>games</code> and <code>chesscom</code> so far, later <code>insights</code> and <code>drills</code>. Dependencies only go one way: <code>importing</code> uses <code>games</code> and <code>chesscom</code>, never the reverse. Files that change together sit together. The tests mirror the same packages, so <code>HomeControllerTest</code> sits in <code>home</code> next to (well, opposite) <code>HomeController</code>, and can see its package-private parts.</p>
 
   <h3>pom.xml, line by line</h3>
   <p><code>pom.xml</code> ("Project Object Model") is Maven's instruction file. It's XML: a format of nested <code>&lt;tags&gt;</code>. Here's what each block says.</p>
@@ -743,10 +802,13 @@ Started ChessInsightsApplication in 2.044 seconds               ← ready</code>
     <tr><td><code>spring-boot-starter-thymeleaf</code></td><td>normal</td><td>The HTML template engine</td></tr>
     <tr><td><code>spring-boot-starter-flyway</code></td><td>normal</td><td>Flyway, run automatically at start-up</td></tr>
     <tr><td><code>flyway-database-postgresql</code></td><td>normal</td><td>Flyway's PostgreSQL support (a separate module since Flyway 10)</td></tr>
+    <tr><td><code>spring-boot-starter-restclient</code></td><td>normal</td><td><code>RestClient</code>: calling another website's API (Chess.com) and reading its JSON</td></tr>
+    <tr><td><code>chesslib</code></td><td>normal</td><td>The rules of chess: plays the moves of a game and writes each position's FEN. From <b>JitPack</b>, a second library store listed in <code>&lt;repositories&gt;</code>, since chesslib isn't on Maven Central. Licence: Apache 2.0</td></tr>
     <tr><td><code>postgresql</code></td><td>runtime</td><td>The driver. "runtime" = our code never mentions it; only needed when running</td></tr>
     <tr><td><code>spring-boot-starter-webmvc-test</code></td><td>test</td><td>JUnit, AssertJ, Mockito, MockMvc, <code>@WebMvcTest</code></td></tr>
     <tr><td><code>spring-boot-starter-thymeleaf-test</code></td><td>test</td><td>Lets <code>@WebMvcTest</code> render real templates</td></tr>
     <tr><td><code>spring-boot-starter-jdbc-test</code></td><td>test</td><td><code>@JdbcTest</code>: start only the database part of the app</td></tr>
+    <tr><td><code>spring-boot-starter-restclient-test</code></td><td>test</td><td><code>@RestClientTest</code> and <code>MockRestServiceServer</code>: a pretend Chess.com for the client's tests</td></tr>
   </table></div>
   <p><b>Scope</b> says when a library is on the classpath (the list of places Java looks for classes). <i>test</i> libraries exist only while running tests and are never shipped with the app.</p>
   <p>Finally, three <b>plugins</b> (tools Maven runs during a build):</p>
@@ -759,11 +821,18 @@ Started ChessInsightsApplication in 2.044 seconds               ← ready</code>
   <pre data-label="src/main/resources/application.properties"><code>spring.application.name=chess-insights
 spring.datasource.url=jdbc:postgresql://localhost:5432/chess_insights
 spring.datasource.username=chess_insights
-spring.config.import=optional:file:./local.properties</code></pre>
+spring.config.import=optional:file:./local.properties
+
+chess-com.base-url=https://api.chess.com/pub
+chess-com.user-agent=chess-insights/0.1
+
+server.servlet.session.tracking-modes=cookie</code></pre>
   <ul>
     <li><code>spring.datasource.url</code>: a <b>JDBC URL</b>: "PostgreSQL, on this computer, port 5432, database chess_insights".</li>
     <li><code>spring.datasource.username</code>: log in as the app's own account, <code>chess_insights</code>, not the all-powerful <code>postgres</code> account (least privilege, chapter 11).</li>
     <li><code>spring.config.import</code>: also read <code>local.properties</code> from the project folder, if it exists. That's where the password is. "optional" means: don't crash if it's missing (on CI it is missing; CI gets the password another way).</li>
+    <li><code>chess-com.base-url</code> and <code>chess-com.user-agent</code>: our own settings, read by <code>HttpChessComClient</code> with <code>@Value</code>. The User-Agent names the program to Chess.com, as their API asks. It's left generic on purpose: no name or email.</li>
+    <li><code>server.servlet.session.tracking-modes=cookie</code>: keep session ids in cookies only, never in an address (lesson 11).</li>
   </ul>
   <pre data-label="local.properties (NOT in Git; your copy has a real password)" data-nocopy><code># Local secrets. Git ignores this file; never commit it.
 spring.datasource.password=••••••••••••••••••••••••</code></pre>
@@ -938,11 +1007,33 @@ db/local-setup.sql
     <tr><td><code>th:text="${db.name()}"</code></td><td>Replace this element's text with the value. <code>db</code> is what the controller put in the model.</td></tr>
     <tr><td><code>${...}</code></td><td>An expression: read from the model, call methods</td></tr>
     <tr><td><code>#temporals.format(date, 'yyyy-MM-dd HH:mm:ss')</code></td><td>A helper that formats dates and times</td></tr>
-    <tr><td>Later: <code>th:each</code>, <code>th:if</code>, <code>th:href</code></td><td>Repeat for each item in a list; show only if; build a link</td></tr>
+    <tr><td><code>th:if</code> / <code>th:unless</code></td><td>Show this element only if the condition is true / false. The import page shows its error or its summary this way</td></tr>
+    <tr><td><code>th:each="failure : ${summary.failures()}"</code></td><td>Repeat this element once per item in a list, like a Java <code>for</code> loop</td></tr>
+    <tr><td><code>th:href</code>, <code>th:action</code>, <code>th:value</code></td><td>Fill in a link's address, a form's address, an input's starting value</td></tr>
+    <tr><td><code>th:block</code></td><td>Groups elements under one <code>th:if</code>; leaves no tag of its own in the page</td></tr>
+    <tr><td><code>|Imported ${username}: ...|</code></td><td>Literal substitution: text with values mixed in</td></tr>
+    <tr><td><code>#numbers.formatInteger(n, 1, 'COMMA')</code></td><td>Writes 3130 as 3,130</td></tr>
   </table></div>
   <p>The text inside the tag (like <code>chess_insights</code> in <code>&lt;dd th:text="..."&gt;chess_insights&lt;/dd&gt;</code>) is a placeholder that's thrown away. It just makes the file look sensible when opened directly in a browser. Thymeleaf also <b>escapes</b> values: if a username contained <code>&lt;script&gt;</code>, it would be shown as text, not run. That protects against cross-site scripting.</p>
 
+  <h3>New in Sprint 2</h3>
+  <p>The import brought a handful of new Java and Spring pieces. Each has a lesson; here's what each one is for.</p>
+  <div class="tw"><table>
+    <tr><th>Piece</th><th>What it does</th><th>Where</th></tr>
+    <tr><td><code>@Service</code></td><td>Like <code>@Repository</code> and <code>@Controller</code>: "Spring, make one of these". The name says which layer it belongs to: the rules</td><td><code>GameImportService</code> (lesson 10)</td></tr>
+    <tr><td><code>@Transactional</code></td><td>Runs the whole method in one database <b>transaction</b>: if anything fails half-way, every change it made is undone. All or nothing</td><td><code>JdbcGameRepository.save</code> (lesson 9)</td></tr>
+    <tr><td><code>RestClient</code></td><td>Spring's way of calling another website: build a request, send it, turn the JSON answer into Java records</td><td><code>HttpChessComClient</code> (lesson 7)</td></tr>
+    <tr><td><code>@JsonProperty("end_time")</code></td><td>Tells Jackson (the JSON library) which JSON field fills which Java field, when the names differ</td><td><code>ChessComJson</code> (lesson 7)</td></tr>
+    <tr><td><code>@Value("${chess-com.base-url}")</code></td><td>Puts a setting from <code>application.properties</code> into a constructor parameter</td><td><code>HttpChessComClient</code> (lesson 7)</td></tr>
+    <tr><td><code>@PostMapping</code>, <code>@RequestParam</code></td><td>Answer a form's POST; take one value out of the form's data</td><td><code>ImportController</code> (lesson 11)</td></tr>
+    <tr><td><code>RedirectAttributes</code> and <code>"redirect:/import"</code></td><td>Answer with a redirect, carrying "flash" values for exactly one more request</td><td><code>ImportController</code> (lesson 11)</td></tr>
+    <tr><td>Your own exceptions</td><td><code>class ChessComPlayerNotFoundException extends RuntimeException</code>: a named kind of failure the caller can catch on its own</td><td><code>chesscom</code>, <code>importing</code></td></tr>
+    <tr><td>Multi-catch <code>catch (A | B e)</code></td><td>The same handling for two kinds of exception</td><td><code>GameImportService</code> (lesson 10)</td></tr>
+    <tr><td>Compact constructor</td><td><code>public ImportSummary { failures = List.copyOf(failures); }</code> runs when a record is made, here to keep an unchangeable copy of the list</td><td><code>ImportSummary</code> (lesson 10)</td></tr>
+  </table></div>
+
   <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">Saving a game writes to four tables. What does <code>@Transactional</code> guarantee if the third write fails?</p><button type="button">Show answer</button><div class="a"><p>The first two writes are undone too (rolled back), so the database never holds half a game. Either all four tables get their rows, or none do.</p></div></div>
   <div class="quiz"><p class="q">What would happen if you deleted <code>@Repository</code> from <code>JdbcDatabaseInfoRepository</code>?</p><button type="button">Show answer</button><div class="a"><p>Spring would no longer create it as a bean, so nothing would implement <code>DatabaseInfoRepository</code>. <code>HomeController</code>'s constructor would have nothing to receive, and the app would refuse to start. The smoke test would fail.</p></div></div>
   <div class="quiz"><p class="q">What's the difference between <code>mvn test</code> and <code>mvn verify</code>?</p><button type="button">Show answer</button><div class="a"><p><code>verify</code> is a later phase: it does everything <code>test</code> does, then packages the app into a jar and runs final checks. CI uses <code>verify</code> to prove the app also packages correctly.</p></div></div>
   <div class="quiz"><p class="q">Why is the SQL's column called <code>AS checked_at</code>?</p><button type="button">Show answer</button><div class="a"><p>So the row mapper can read it by name with <code>row.getObject("checked_at", ...)</code>. Without a name, PostgreSQL would call the column <code>localtimestamp</code>, and the code would have to match that or use a column number.</p></div></div>
@@ -1046,7 +1137,7 @@ db/local-setup.sql
     <tr><td><code>ON DELETE CASCADE</code></td><td>When the referenced row is deleted, delete this row too.</td><td>game_moves rows go with their game</td></tr>
   </table></div>
   <div class="box plain"><span class="tag">Why rules belong in the database</span>
-    <p>The Java import will also check its data. So why repeat the rules in the tables? Because the database is the <b>last line of defence</b>. Code has bugs, and later there may be more code writing to these tables. A constraint holds for every insert from anywhere, forever. If a bug ever tries to store a draw "ended by checkmate", the database refuses it and the bug is found immediately, instead of quietly corrupting your statistics.</p>
+    <p>The Java import also checks its data. So why repeat the rules in the tables? Because the database is the <b>last line of defence</b>. Code has bugs, and later there may be more code writing to these tables. A constraint holds for every insert from anywhere, forever. If a bug ever tries to store a draw "ended by checkmate", the database refuses it and the bug is found immediately, instead of quietly corrupting your statistics.</p>
   </div>
 
   <h3>The tables, one by one</h3>
@@ -1411,6 +1502,30 @@ WHERE m.to_position_id = ?;      -- T's id. Answer: 2</code></pre>
   <h3>How big will it get?</h3>
   <p>Roughly: one game is about 80 half-moves. The game row plus its PGN is 1–2 KB; its 80 <code>game_moves</code> rows are small; and positions and moves are shared, so popular openings cost almost nothing extra. With indexes, expect about 10–20 KB per game. 5,000 games ≈ 50–100 MB. Your drive has tens of GB free, so storage won't be a concern.</p>
 
+  <h3>How the import fills the tables</h3>
+  <p>Sprint 2 put real data in. Saving one game takes about seven SQL statements, all inside <b>one transaction</b> (<code>@Transactional</code>): if any of them fails, every one is undone, so the database never holds half a game.</p>
+  <div class="tw"><table>
+    <tr><th>Step</th><th>SQL</th><th>Why written this way</th></tr>
+    <tr><td>1. Both players</td><td><code>INSERT INTO players ... ON CONFLICT (chess_com_uuid) DO UPDATE SET username = EXCLUDED.username RETURNING id</code></td><td>An <b>upsert</b>: insert a new player, or update the existing one (usernames can change on Chess.com; the id can't). Either way <code>RETURNING id</code> hands back the row's id</td></tr>
+    <tr><td>2. The game</td><td><code>INSERT INTO games ... ON CONFLICT DO NOTHING RETURNING id</code></td><td>Already stored? Then no row is inserted and <code>RETURNING</code> gives back <b>nothing</b>, which is how the code knows to stop and count it as "already stored"</td></tr>
+    <tr><td>3. Its positions</td><td><code>INSERT INTO positions (fen) SELECT unnest(?::text[]) ON CONFLICT (fen) DO NOTHING</code></td><td>All the game's positions in <b>one</b> statement: the FENs go in as one array, and <code>unnest</code> turns the array into rows. Positions seen in earlier games are skipped</td></tr>
+    <tr><td>4. Their ids</td><td><code>SELECT id, fen FROM positions WHERE fen = ANY (?::text[])</code></td><td>The ids are needed for the moves; <code>= ANY (array)</code> is "is in this list"</td></tr>
+    <tr><td>5. The moves</td><td><code>INSERT INTO moves ... SELECT * FROM unnest(?::bigint[], ?::bigint[], ?::text[], ?::text[]) ON CONFLICT (from_position_id, uci) DO NOTHING</code></td><td>Four arrays side by side become rows of four columns: <b>set-based</b>, one statement instead of one per move</td></tr>
+    <tr><td>6. Their ids</td><td><code>SELECT ... FROM moves m JOIN unnest(...) AS wanted (from_position_id, uci) ON ...</code></td><td>Joining to an unnested array finds exactly the moves this game used</td></tr>
+    <tr><td>7. The game's moves, in order</td><td><code>INSERT INTO game_moves (game_id, ply, move_id) SELECT ?, ply, move_id FROM unnest(...)</code></td><td>Ply 1, 2, 3… linking the game to each shared move</td></tr>
+  </table></div>
+  <p>After importing your history, the real database holds:</p>
+  <div class="tw"><table>
+    <tr><th>Table</th><th>Rows</th><th>What it says</th></tr>
+    <tr><td><code>players</code></td><td>2,783</td><td>you and every opponent you've met</td></tr>
+    <tr><td><code>games</code></td><td>3,130</td><td>your games (10 more were skipped: aborted or variants)</td></tr>
+    <tr><td><code>positions</code></td><td>159,800</td><td>distinct positions, each stored once</td></tr>
+    <tr><td><code>moves</code></td><td>160,962</td><td>distinct (position, move) pairs</td></tr>
+    <tr><td><code>game_moves</code></td><td>185,702</td><td>every move of every game, in order</td></tr>
+    <tr><td><code>openings</code></td><td>3,865</td><td>the named openings; 372 of them occur in your games</td></tr>
+  </table></div>
+  <p><code>game_moves</code> has more rows than <code>moves</code>: the gap is moves you played <i>again</i> in a later game, stored once and shared. That's the position graph from #14 at work, and it's what Sprint 3's opening tree and leak finder will walk.</p>
+
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">You import the same month of games twice. What stops every game being stored twice?</p><button type="button">Show answer</button><div class="a"><p>The <code>UNIQUE</code> constraints on <code>games.chess_com_uuid</code> and <code>games.url</code>. The second insert of the same game is refused (the import will use <code>ON CONFLICT DO NOTHING</code> to skip it quietly).</p></div></div>
   <div class="quiz"><p class="q">Why is <code>outcome</code> (win/loss/draw) not a column in <code>games</code>?</p><button type="button">Show answer</button><div class="a"><p>Because it can be worked out from <code>result</code> and the player's colour. Storing it would make two copies of one fact that could disagree, breaking third normal form. The <code>player_games</code> view computes it when you read it.</p></div></div>
@@ -1422,14 +1537,14 @@ WHERE m.to_position_id = ?;      -- T's id. Answer: 2</code></pre>
     <span class="icon" aria-hidden="true">🧪</span>
     <div class="num">Chapter 6</div>
     <h2>Tests: what they are, how they're written, how to run them</h2>
-    <p>All 69 tests explained: the kinds, the tools, test doubles, test-driven development as it happened in your commits, and exactly what to type and what you'll see.</p>
+    <p>All 146 tests explained: the kinds, the tools, test doubles, test-driven development as it happened in your commits, and exactly what to type and what you'll see.</p>
     <label class="mark"><input type="checkbox"> I've read this chapter</label>
   </div>
 
   <h3>What a test is</h3>
   <p>A <b>test</b> is a small program that uses your real code and checks that the result is what it should be. If it is, the test <b>passes</b> (green). If not, it <b>fails</b> (red) and says what it expected and what it got.</p>
   <div class="box plain"><span class="tag">In plain words</span>
-    <p>A smoke alarm. You install it once; after that it checks for smoke all day without you thinking about it, and shouts the moment something's wrong. 69 tests = 69 smoke alarms, each watching one specific thing, all checked in about a minute whenever you ask.</p>
+    <p>A smoke alarm. You install it once; after that it checks for smoke all day without you thinking about it, and shouts the moment something's wrong. 146 tests = 146 smoke alarms, each watching one specific thing, all checked in about a minute whenever you ask.</p>
   </div>
   <p>Why it's worth writing them:</p>
   <ol>
@@ -1483,15 +1598,15 @@ void givesTheTemplateTheDatabaseInfo() {
       <text x="625" y="292" text-anchor="end" font-size="12" fill="#8e9aad" opacity="0">.</text>
       <text x="15" y="292" font-size="12" fill="#8e9aad"></text>
     </svg>
-    <figcaption>The test pyramid: many fast tests at the bottom, few slow ones at the top. (Our current counts are top-heavy because so far the project is mostly database design; Sprint 2 adds many unit tests.)</figcaption>
+    <figcaption>The test pyramid: many fast tests at the bottom, few slow ones at the top. (Our counts are still heavy in the middle: half the tests check the database's own rules, because Sprint 1 was database design. Sprint 2 added 36 fast unit tests at the bottom.)</figcaption>
   </figure>
   <div class="tw"><table>
     <tr><th>Kind</th><th>Starts</th><th>Speed</th><th>Our tests</th><th>Count</th></tr>
-    <tr><td><span class="pill p-green">Unit</span></td><td>Nothing: plain Java objects</td><td>~0.1 s</td><td><code>HomeControllerTest</code></td><td>2</td></tr>
-    <tr><td><span class="pill p-blue">Web slice</span></td><td>Only the web layer and templates</td><td>~0.6 s</td><td><code>HomePageTest</code></td><td>1</td></tr>
-    <tr><td><span class="pill p-violet">Integration</span></td><td>The database layer + real PostgreSQL</td><td>~0.5 s each</td><td><code>JdbcDatabaseInfoRepositoryTest</code>, <code>GamesSchemaTest</code>, <code>PositionsSchemaTest</code>, <code>OpeningsSchemaTest</code></td><td>1 + 14 + 34 + 14</td></tr>
-    <tr><td><span class="pill p-amber">Smoke / whole app</span></td><td>Everything</td><td>~3 s</td><td><code>ChessInsightsApplicationTest</code>, <code>DatabaseMigrationsTest</code></td><td>1 + 2</td></tr>
-    <tr><th colspan="4">Total</th><th>69</th></tr>
+    <tr><td><span class="pill p-green">Unit</span></td><td>Nothing: plain Java objects</td><td>~0.1 s</td><td><code>HomeControllerTest</code>, <code>ChesslibPgnReaderTest</code>, <code>GameImportServiceTest</code></td><td>3 + 12 + 21</td></tr>
+    <tr><td><span class="pill p-blue">Slice</span></td><td>One part of the app: the web layer and templates, or the HTTP client</td><td>~0.5 s</td><td><code>HomePageTest</code>, <code>ImportPageTest</code>, <code>HttpChessComClientTest</code></td><td>6 + 16 + 9</td></tr>
+    <tr><td><span class="pill p-violet">Integration</span></td><td>The database layer + real PostgreSQL</td><td>~0.5 s each</td><td><code>JdbcDatabaseInfoRepositoryTest</code>, <code>GamesSchemaTest</code>, <code>PositionsSchemaTest</code>, <code>OpeningsSchemaTest</code>, <code>JdbcGameRepositoryTest</code>, <code>JdbcGameTotalsRepositoryTest</code></td><td>1 + 14 + 34 + 14 + 9 + 3</td></tr>
+    <tr><td><span class="pill p-amber">Whole app</span></td><td>Everything</td><td>~3 s</td><td><code>ChessInsightsApplicationTest</code>, <code>DatabaseMigrationsTest</code>, <code>SessionTrackingTest</code> (with the real web server)</td><td>1 + 2 + 1</td></tr>
+    <tr><th colspan="4">Total</th><th>146</th></tr>
   </table></div>
 
   <h4>Unit: HomeControllerTest</h4>
@@ -1558,10 +1673,10 @@ void acceptsEveryKindOfSanMove(String san) { ... }</code></pre>
   <div class="tw"><table>
     <tr><th>Double</th><th>What it does</th><th>In this project</th></tr>
     <tr><td><b>Dummy</b></td><td>Passed in only because a method needs an argument. Never actually used.</td><td>None yet</td></tr>
-    <tr><td><b>Stub</b></td><td>Returns canned answers. No logic of its own.</td><td><code>StubDatabaseInfoRepository</code>: returns whatever <code>DatabaseInfo</code> it was given</td></tr>
-    <tr><td><b>Fake</b></td><td>Really works, but in a simpler way.</td><td>Sprint 2: <code>FakeGameRepository</code>, storing games in a Java <code>List</code> instead of a table</td></tr>
-    <tr><td><b>Spy</b></td><td>A real or stub object that also records how it was called.</td><td>Possibly, to count imports</td></tr>
-    <tr><td><b>Mock</b></td><td>Checks that specific calls happened, with specific arguments.</td><td>Sparingly: maybe "the importer saved 3 games"</td></tr>
+    <tr><td><b>Stub</b></td><td>Returns canned answers. No logic of its own.</td><td><code>StubDatabaseInfoRepository</code>: returns whatever <code>DatabaseInfo</code> it was given. Also <code>StubChessComClient</code> (games the test sets up) and <code>StubGameImporter</code> (a summary or an exception the test chooses)</td></tr>
+    <tr><td><b>Fake</b></td><td>Really works, but in a simpler way.</td><td><code>FakeGameRepository</code>: stores games in a Java <code>Map</code> instead of a table, and like the real one says "already stored" the second time</td></tr>
+    <tr><td><b>Spy</b></td><td>A real or stub object that also records how it was called.</td><td><code>SleeperSpy</code>: when the Chess.com client is told to wait 2 seconds, the spy writes down "2 s" instead of waiting, so the retry tests run instantly</td></tr>
+    <tr><td><b>Mock</b></td><td>Checks that specific calls happened, with specific arguments.</td><td>None so far. <code>MockRestServiceServer</code> is closer to a fake web server: it answers the client's requests with saved JSON</td></tr>
   </table></div>
   <pre data-label="src/test/java/.../home/StubDatabaseInfoRepository.java"><code class="lang-java">class StubDatabaseInfoRepository implements DatabaseInfoRepository {
 
@@ -1620,7 +1735,20 @@ void acceptsEveryKindOfSanMove(String san) { ... }</code></pre>
     <div class="ev" style="--ec: var(--red)"><div class="when">#40 · f42d261 · red</div><div class="what">test: expect positions to be named from the Lichess opening list</div><p>14 cases failing: <code>relation "openings" does not exist</code>.</p></div>
     <div class="ev" style="--ec: var(--cyan)"><div class="when">#40 · 2b6cfe9 · refactor first</div><div class="what">refactor: move the FEN rule into a chess_fen domain</div><p>All 34 position tests stayed green: the proof the refactor changed nothing.</p></div>
     <div class="ev" style="--ec: var(--green)"><div class="when">#40 · 8d95141 → 48e73c6 · green</div><div class="what">V8 table: 8 pass · V9 the loaded list: 14 pass</div></div>
+    <div class="ev" style="--ec: var(--red)"><div class="when">#49 · 6b72365 · red</div><div class="what">test: expect an import service that maps results, skips and survives bad games</div><p>21 test cases with a stub Chess.com and a fake repository, before the service existed.</p></div>
+    <div class="ev" style="--ec: var(--green)"><div class="when">#49 · 41c33c8 · green</div><div class="what">feat: import a player's games, month by month</div><p>21 of 21 pass.</p></div>
+    <div class="ev" style="--ec: var(--cyan)"><div class="when">#50 · 71a0c8a · refactor first</div><div class="what">refactor: put the import service behind a GameImporter interface</div><p>Made room for a stub in the page's tests; every existing test stayed green.</p></div>
+    <div class="ev" style="--ec: var(--red)"><div class="when">#50 · 589a58a · red, found in the browser</div><div class="what">test: expect the session id never to appear in an address</div><p>Trying the page showed <code>;jsessionid=…</code> in the address. The test reproduced it first.</p></div>
+    <div class="ev" style="--ec: var(--green)"><div class="when">#50 · e5d5033 · green</div><div class="what">fix: track sessions by cookie only, never in the address</div><p>One line of settings.</p></div>
   </div>
+  <h4>Mutation checks: testing the tests</h4>
+  <p>Watching a new test fail once proves it <i>can</i> fail. A <b>mutation check</b> goes further: break the finished code on purpose, one small change, and see which tests notice. Then put the code back.</p>
+  <div class="tw"><table>
+    <tr><th>Broken on purpose</th><th>Tests that failed</th></tr>
+    <tr><td>The rule that skips aborted games, removed</td><td>exactly <code>skipsAbortedGames</code></td></tr>
+    <tr><td><code>strip()</code> removed from the import form's username</td><td>exactly <code>ignoresSpacesAroundTheUsername</code></td></tr>
+  </table></div>
+  <p>If <i>no</i> test fails, that part of the code isn't really tested. If <i>many</i> fail, the tests overlap and one change costs many fixes. Exactly the one test you'd expect is the best answer.</p>
   <div class="box remember"><span class="tag">Remember: a test that passes for the wrong reason is worse than no test</span>
     <p>It makes you feel safe when you aren't. Always ask "what would make this fail?", and watch every new test fail at least once. The Flyway refactor above is the example to remember.</p>
   </div>
@@ -1648,11 +1776,11 @@ mvn test</code></pre>
   ... a lot of Spring and Flyway log lines from the test starting ...
 [INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.6 s -- in ...GamesSchemaTest
 [INFO] Running io.github.kalpkj.chessinsights.home.HomeControllerTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.08 s -- in ...HomeControllerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.08 s -- in ...HomeControllerTest
   ... one block per test class ...
 [INFO] Results:
 [INFO]
-[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0                  ← the summary line
+[INFO] Tests run: 146, Failures: 0, Errors: 0, Skipped: 0                 ← the summary line
 [INFO]
 [INFO] BUILD SUCCESS                                                        ← all good
 [INFO] Total time:  41.2 s</code></pre>
@@ -1672,7 +1800,7 @@ Expected: a string containing "not_the_db"
      but: was "&lt;!doctype html&gt; ... test_db ..."
 	at ...HomePageTest.showsTheDatabaseFactsOnThePage(HomePageTest.java:35)
 ...
-[ERROR] Tests run: 69, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Tests run: 146, Failures: 1, Errors: 0, Skipped: 0
 [INFO] BUILD FAILURE</code></pre>
   <p>How to read it:</p>
   <ol>
@@ -1691,6 +1819,7 @@ Expected: a string containing "not_the_db"
   <p>And on GitHub, the robot runs all of them on every pull request: chapter 8, "GitHub Actions".</p>
 
   <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">Is <code>FakeGameRepository</code> a stub or a fake?</p><button type="button">Show answer</button><div class="a"><p>A fake: it has working logic. It really stores each game (in a <code>Map</code>) and answers "already stored" when the same game comes again, just like the real repository, only in memory instead of PostgreSQL.</p></div></div>
   <div class="quiz"><p class="q">What's the difference between a failure and an error in the test output?</p><button type="button">Show answer</button><div class="a"><p>A failure means a check (assertion) was wrong: the code ran but gave the wrong result. An error means the test crashed with an unexpected exception before or during the check, like a missing table or a null pointer.</p></div></div>
   <div class="quiz"><p class="q">Is <code>StubDatabaseInfoRepository</code> a stub or a fake, and why?</p><button type="button">Show answer</button><div class="a"><p>A stub: it only returns the canned <code>DatabaseInfo</code> it was given. A fake would have working logic of its own, like storing and finding items in a list.</p></div></div>
   <div class="quiz"><p class="q">A schema test inserts five games. Why are they gone when the next test runs?</p><button type="button">Show answer</button><div class="a"><p><code>@JdbcTest</code> runs each test inside a transaction and rolls it back at the end, undoing every insert.</p></div></div>
@@ -1725,7 +1854,7 @@ Expected: a string containing "not_the_db"
       <div class="node" style="--nc: var(--orange)"><b>43020dc</b>refactor: move the home page into its own package<br><small>26 Nov 23:07</small></div><div class="arrow">← ...</div>
       <div class="node" style="--nc: var(--green)"><b>bde9309</b>Merge pull request #39<br><small>30 Nov (later commits follow)</small></div>
     </div>
-    <figcaption>The history is a chain: each commit points back to its parent. Your repo had 67 commits on <code>main</code> when this guide was built.</figcaption>
+    <figcaption>The history is a chain: each commit points back to its parent. Your repo had 125 commits on <code>main</code> when this guide was built.</figcaption>
   </figure>
 
   <h3>The three places a change lives</h3>
@@ -1817,8 +1946,8 @@ Optional body: why it was needed, when that isn't obvious from the code.</code><
   <h3>Your history, drawn</h3>
   <p>Each coloured loop is a branch: it leaves <code>main</code>, collects its commits, and returns as a merge commit. Read from top (oldest) to bottom (newest).</p>
   <figure class="fig">
-    <svg viewBox="0 0 820 2227" role="img" aria-label="The project history as branches and merges" style="width:100%;height:auto;font-family:var(--font)">
-<line x1="34" y1="20" x2="34" y2="2207" stroke="#e9edf4" stroke-width="3" opacity=".8"/>
+    <svg viewBox="0 0 820 3982" role="img" aria-label="The project history as branches and merges" style="width:100%;height:auto;font-family:var(--font)">
+<line x1="34" y1="20" x2="34" y2="3962" stroke="#e9edf4" stroke-width="3" opacity=".8"/>
 <circle cx="34" cy="33.5" r="6" fill="#e9edf4"/>
 <text x="124" y="37.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">61da457</tspan>  Start the app: Spring Boot, one page, one query</text>
 <circle cx="34" cy="60.5" r="6" fill="#e9edf4"/>
@@ -1981,8 +2110,138 @@ Optional body: why it was needed, when that isn't obvious from the code.</code><
 <text x="124" y="2170.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">41fd4fd</tspan>  docs: add lesson 6 on opening names, reference data and domains</text>
 <circle cx="34" cy="2193.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
 <text x="124" y="2197.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">c3cbe6d</tspan>  Merge pull request #40 from KalpKJ/feature/opening-names</text>
+<text x="118" y="2224.5" font-size="13.5" font-weight="800" fill="#60a5fa">docs/sprint-1-review<tspan fill="#8e9aad" font-weight="600">  ·  PR #45</tspan></text>
+<path d="M34 2212.5 C34 2226.5 104 2214.5 104 2230.5 L104 2345.5 C104 2359.5 34 2347.5 34 2355.5" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+<circle cx="104" cy="2247.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2251.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">1fba959</tspan>  docs: add the sprint 1 review and retro</text>
+<circle cx="104" cy="2274.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2278.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">00d701a</tspan>  docs: fill the guide&#x27;s commit count from git when it&#x27;s built</text>
+<circle cx="104" cy="2301.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2305.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">ddc151b</tspan>  docs: update the guide for sprint 1</text>
+<circle cx="104" cy="2328.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2332.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c5a45ea</tspan>  docs: reprint the guide for sprint 1</text>
+<circle cx="34" cy="2355.5" r="7" fill="#0c0f15" stroke="#60a5fa" stroke-width="3"/>
+<text x="124" y="2359.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">41c338f</tspan>  Merge pull request #45 from KalpKJ/docs/sprint-1-review</text>
+<text x="118" y="2386.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/chess-com-client<tspan fill="#8e9aad" font-weight="600">  ·  PR #46</tspan></text>
+<path d="M34 2374.5 C34 2388.5 104 2376.5 104 2392.5 L104 2561.5 C104 2575.5 34 2563.5 34 2571.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="2409.5" r="5.5" fill="#fbbf24" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2413.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">99c17ea</tspan>  chore: add the REST client and its test support</text>
+<circle cx="104" cy="2436.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2440.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">54c0218</tspan>  test: expect a Chess.com client that reads archives and games, and mind...</text>
+<circle cx="104" cy="2463.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2467.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">ff2c0b3</tspan>  feat: define the Chess.com client interface and the games it returns</text>
+<circle cx="104" cy="2490.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2494.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">38d3760</tspan>  feat: call Chess.com&#x27;s API over HTTP, politely</text>
+<circle cx="104" cy="2517.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2521.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">739a3c1</tspan>  docs: mark the Chess.com client as built in the architecture diagrams</text>
+<circle cx="104" cy="2544.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2548.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">3de5b89</tspan>  docs: add lesson 7 on the Chess.com client</text>
+<circle cx="34" cy="2571.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="2575.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">de037ad</tspan>  Merge pull request #46 from KalpKJ/feature/chess-com-client</text>
+<text x="118" y="2602.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/read-pgn<tspan fill="#8e9aad" font-weight="600">  ·  PR #47</tspan></text>
+<path d="M34 2590.5 C34 2604.5 104 2592.5 104 2608.5 L104 2804.5 C104 2818.5 34 2806.5 34 2814.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="2625.5" r="5.5" fill="#fbbf24" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2629.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">d2e2706</tspan>  chore: add chesslib for the rules of chess</text>
+<circle cx="104" cy="2652.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2656.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">0238cf3</tspan>  docs: record the licences of the libraries and data we use</text>
+<circle cx="104" cy="2679.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2683.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">7a00a2d</tspan>  test: expect a PGN reader that gives every move with the positions arou...</text>
+<circle cx="104" cy="2706.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2710.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">25851bd</tspan>  feat: define the PGN reader and the moves it returns</text>
+<circle cx="104" cy="2733.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2737.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">9442aab</tspan>  feat: read PGN into moves and positions with chesslib</text>
+<circle cx="104" cy="2760.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2764.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">41aba09</tspan>  docs: add the PGN reader to the component diagram</text>
+<circle cx="104" cy="2787.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2791.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">1c094cc</tspan>  docs: add lesson 8 on reading PGN with chesslib</text>
+<circle cx="34" cy="2814.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="2818.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">f71ce46</tspan>  Merge pull request #47 from KalpKJ/feature/read-pgn</text>
+<text x="118" y="2845.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/save-games<tspan fill="#8e9aad" font-weight="600">  ·  PR #48</tspan></text>
+<path d="M34 2833.5 C34 2847.5 104 2835.5 104 2851.5 L104 3020.5 C104 3034.5 34 3022.5 34 3030.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="2868.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2872.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">b28779e</tspan>  refactor: move PlayedMove into the games package</text>
+<circle cx="104" cy="2895.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2899.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">0cb33d0</tspan>  test: expect whole games to be saved once, all or nothing, sharing posi...</text>
+<circle cx="104" cy="2922.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2926.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">2ef8251</tspan>  feat: define the game repository and the games it saves</text>
+<circle cx="104" cy="2949.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2953.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">8ec3698</tspan>  feat: save games with their players, positions and moves in one transac...</text>
+<circle cx="104" cy="2976.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="2980.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">d223c90</tspan>  docs: mark the game repository as built in the component diagram</text>
+<circle cx="104" cy="3003.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3007.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">382c1a0</tspan>  docs: add lesson 9 on saving games, upserts, arrays and transactions</text>
+<circle cx="34" cy="3030.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="3034.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">9cdfb9b</tspan>  Merge pull request #48 from KalpKJ/feature/save-games</text>
+<text x="118" y="3061.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/import-service<tspan fill="#8e9aad" font-weight="600">  ·  PR #49</tspan></text>
+<path d="M34 3049.5 C34 3063.5 104 3051.5 104 3067.5 L104 3236.5 C104 3250.5 34 3238.5 34 3246.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="3084.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3088.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">6b72365</tspan>  test: expect an import service that maps results, skips and survives ba...</text>
+<circle cx="104" cy="3111.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3115.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">2b819f8</tspan>  feat: define the import summary</text>
+<circle cx="104" cy="3138.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3142.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">30c5b5a</tspan>  feat: translate Chess.com result codes into the database&#x27;s terms</text>
+<circle cx="104" cy="3165.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3169.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">41c33c8</tspan>  feat: import a player&#x27;s games, month by month</text>
+<circle cx="104" cy="3192.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3196.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">ba0eed0</tspan>  docs: mark the import service as built in the component diagram</text>
+<circle cx="104" cy="3219.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3223.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">bbf9332</tspan>  docs: add lesson 10 on the import service, its rules and its test doubles</text>
+<circle cx="34" cy="3246.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="3250.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">c164a8f</tspan>  Merge pull request #49 from KalpKJ/feature/import-service</text>
+<text x="118" y="3277.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/import-page<tspan fill="#8e9aad" font-weight="600">  ·  PR #50</tspan></text>
+<path d="M34 3265.5 C34 3279.5 104 3267.5 104 3283.5 L104 3560.5 C104 3574.5 34 3562.5 34 3570.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="3300.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3304.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">71a0c8a</tspan>  refactor: put the import service behind a GameImporter interface</text>
+<circle cx="104" cy="3327.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3331.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">027a80b</tspan>  test: expect an import page that imports, explains mistakes and links f...</text>
+<circle cx="104" cy="3354.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3358.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">d7f59e7</tspan>  test: expect typographic apostrophes in the page&#x27;s messages</text>
+<circle cx="104" cy="3381.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3385.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">99e1fa2</tspan>  feat: import a player&#x27;s games from a username form</text>
+<circle cx="104" cy="3408.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3412.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">9e15882</tspan>  feat: lay out the import form and its messages</text>
+<circle cx="104" cy="3435.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3439.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">8fcdd01</tspan>  feat: link the import page from the home page</text>
+<circle cx="104" cy="3462.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3466.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">589a58a</tspan>  test: expect the session id never to appear in an address</text>
+<circle cx="104" cy="3489.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3493.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">e5d5033</tspan>  fix: track sessions by cookie only, never in the address</text>
+<circle cx="104" cy="3516.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3520.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">013bb22</tspan>  docs: add the import page to the component diagram</text>
+<circle cx="104" cy="3543.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3547.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">4c622ea</tspan>  docs: add lesson 11 on the import page, forms and Post/Redirect/Get</text>
+<circle cx="34" cy="3570.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="3574.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">a7e4979</tspan>  Merge pull request #50 from KalpKJ/feature/import-page</text>
+<text x="118" y="3601.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/import-summary<tspan fill="#8e9aad" font-weight="600">  ·  PR #51</tspan></text>
+<path d="M34 3589.5 C34 3603.5 104 3591.5 104 3607.5 L104 3938.5 C104 3952.5 34 3940.5 34 3948.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="3624.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3628.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">e7da139</tspan>  test: expect an import breakdown and game totals on the home page</text>
+<circle cx="104" cy="3651.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3655.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">d979bf0</tspan>  feat: count the stored games and find when the latest ended</text>
+<circle cx="104" cy="3678.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3682.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">762ebf4</tspan>  feat: show the game totals on the home page</text>
+<circle cx="104" cy="3705.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3709.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">bd5718f</tspan>  test: expect only chess.com addresses to become links</text>
+<circle cx="104" cy="3732.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3736.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c852291</tspan>  feat: show the import&#x27;s full breakdown and each game that failed</text>
+<circle cx="104" cy="3759.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3763.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c4f99c6</tspan>  feat: style the game count and the failed games list</text>
+<circle cx="104" cy="3786.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3790.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">74d1cdd</tspan>  test: expect thousands grouped in the game count</text>
+<circle cx="104" cy="3813.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3817.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c98b744</tspan>  fix: group thousands in the game count</text>
+<circle cx="104" cy="3840.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3844.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">6f1838d</tspan>  test: expect thousands grouped in the import breakdown</text>
+<circle cx="104" cy="3867.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3871.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c0704d1</tspan>  fix: group thousands in the import breakdown</text>
+<circle cx="104" cy="3894.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3898.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">6ea726c</tspan>  docs: add the game totals to the component diagram</text>
+<circle cx="104" cy="3921.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="3925.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">9deb6be</tspan>  docs: add lesson 12 on the import summary and the game totals</text>
+<circle cx="34" cy="3948.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="3952.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">f31f2f4</tspan>  Merge pull request #51 from KalpKJ/feature/import-summary</text>
 </svg>
-    <figcaption>All 67 commits on <code>main</code>, grouped by the branch they were made on. Green dots are <code>test:</code> or <code>feat:</code> commits, blue are <code>docs:</code>, amber are <code>chore:</code>, violet are <code>refactor:</code> or <code>fix:</code>.</figcaption>
+    <figcaption>All 125 commits on <code>main</code>, grouped by the branch they were made on. Green dots are <code>test:</code> or <code>feat:</code> commits, blue are <code>docs:</code>, amber are <code>chore:</code>, violet are <code>refactor:</code> or <code>fix:</code>.</figcaption>
   </figure>
   <div class="box try"><span class="tag">Try it: see the graph yourself</span>
     <pre><code class="lang-sh">cd C:\dev\chess-insights
@@ -2020,8 +2279,8 @@ git log --graph --oneline --all --decorate</code></pre>
   <div class="tw"><table>
     <tr><th>Tab</th><th>What's there</th><th>Used for</th></tr>
     <tr><td><b>Code</b></td><td>The files on the chosen branch (default <code>main</code>), the latest commit, a <b>commits</b> link with the whole history, the <b>branches</b> list</td><td>Reading code and docs; GitHub draws <code>.md</code> files and their Mermaid diagrams</td></tr>
-    <tr><td><b>Issues</b></td><td>The work items: 29 of them, #6 to #34</td><td>The backlog: everything planned</td></tr>
-    <tr><td><b>Pull requests</b></td><td>Requests to merge a branch into <code>main</code>: #1–#5, #35–#40 so far</td><td>Reviewing and merging every change</td></tr>
+    <tr><td><b>Issues</b></td><td>The work items: 34 so far (#6–#34, #41–#44, #52)</td><td>The backlog: everything planned</td></tr>
+    <tr><td><b>Pull requests</b></td><td>Requests to merge a branch into <code>main</code>: #1–#5, #35–#40, #45–#51 so far</td><td>Reviewing and merging every change</td></tr>
     <tr><td><b>Actions</b></td><td>Every run of the CI robot, with logs and timings</td><td>Seeing whether tests passed on GitHub</td></tr>
     <tr><td><b>Projects</b></td><td>The project board, "Chess Insights"</td><td>Seeing what's to do, in progress, in review, done</td></tr>
     <tr><td><b>Settings</b></td><td>Repo options, visibility, collaborators</td><td>Making it public later</td></tr>
@@ -2084,8 +2343,15 @@ git log --graph --oneline --all --decorate</code></pre>
     <tr><td>#38</td><td><code>feature/positions-and-moves</code></td><td>30 Nov</td><td>+703 / −78</td><td>#14</td></tr>
     <tr><td>#39</td><td><code>docs/project-guide</code></td><td>30 Nov</td><td>+5,769</td><td>(this guide)</td></tr>
     <tr><td>#40</td><td><code>feature/opening-names</code></td><td>30 Nov</td><td>+8,269</td><td>#15</td></tr>
+    <tr><td>#45</td><td><code>docs/sprint-1-review</code></td><td>30 Nov</td><td>+353 / −107</td><td>(notes, guide)</td></tr>
+    <tr><td>#46</td><td><code>feature/chess-com-client</code></td><td>30 Nov</td><td>+838</td><td>#16</td></tr>
+    <tr><td>#47</td><td><code>feature/read-pgn</code></td><td>30 Nov</td><td>+585</td><td>#41</td></tr>
+    <tr><td>#48</td><td><code>feature/save-games</code></td><td>30 Nov</td><td>+741</td><td>#42</td></tr>
+    <tr><td>#49</td><td><code>feature/import-service</code></td><td>30 Nov</td><td>+675</td><td>#43</td></tr>
+    <tr><td>#50</td><td><code>feature/import-page</code></td><td>2 Dec</td><td>+682</td><td>#44</td></tr>
+    <tr><td>#51</td><td><code>feature/import-summary</code></td><td>2 Dec</td><td>+539</td><td>#18</td></tr>
   </table></div>
-  <p>"+703 / −78" means 703 lines added and 78 removed (the removals were the test helpers moving to <code>TestData</code>). #40 is big because it includes data: the 3,866-line opening list and the migration generated from it.</p>
+  <p>"+703 / −78" means 703 lines added and 78 removed (the removals were the test helpers moving to <code>TestData</code>). #40 is big because it includes data: the 3,866-line opening list and the migration generated from it. Sprint 2's import was split on purpose into six pull requests of 539 to 838 lines, each easy to review on its own.</p>
 
   <h3>Issues</h3>
   <p>An <b>issue</b> is a written-down piece of work: a feature, a task, a bug, a question. Each has a number, a title, a description, a state (open or closed), comments, and optional labels and a milestone. Together, all the open issues are the <b>backlog</b>: everything still to do.</p>
@@ -2095,7 +2361,7 @@ git log --graph --oneline --all --decorate</code></pre>
     <tr><td><span class="pill p-blue">story</span></td><td>Something a player can do or see (a user story, chapter 9)</td><td>#17 As a player, I want to import my Chess.com games by username</td></tr>
     <tr><td><span class="pill p-violet">tech</span></td><td>Internal work a player doesn't see: setup, tooling, speed</td><td>#24 Make the insight queries fast with indexes</td></tr>
     <tr><td><span class="pill p-amber">learning</span></td><td>An exercise from a lesson</td><td>#11 Lesson 1 exercise: show the database size on the home page</td></tr>
-    <tr><td><span class="pill p-red">bug</span></td><td>Something broken</td><td>(none yet)</td></tr>
+    <tr><td><span class="pill p-red">bug</span></td><td>Something broken</td><td>(none yet: the two bugs found in Sprint 2 were caught before merging, inside their own pull requests)</td></tr>
   </table></div>
   <h4>Issue forms</h4>
   <p>Clicking <b>New issue</b> offers two forms, from <code>.github/ISSUE_TEMPLATE/</code>: <b>User story</b> (story + acceptance criteria) and <b>Bug</b> (what happened, what should have, steps). A blank issue is also allowed.</p>
@@ -2103,7 +2369,7 @@ git log --graph --oneline --all --decorate</code></pre>
   <p>Issues collect notes as work goes on. Two real ones: on #13, why the result is stored as <code>1-0</code> rather than win/loss/draw; on #17, the en passant rule the import must follow, written down so it isn't forgotten before Sprint 2.</p>
 
   <h4>Sub-issues: splitting a big story</h4>
-  <p>An issue can have <b>sub-issues</b>: smaller issues listed under it as a checklist, each closed by its own pull request. When all are done, the parent can close. #17 (import your games) was split this way at the Sprint 1 retro, because it's too big for one reviewable pull request: #41 PGN to positions and moves, #42 saving to the database, #43 the import rules, #44 the import page. On #17's page they appear under "Sub-issues", with a progress count.</p>
+  <p>An issue can have <b>sub-issues</b>: smaller issues listed under it as a checklist, each closed by its own pull request. When all are done, the parent can close. #17 (import your games) was split this way at the Sprint 1 retro, because it's too big for one reviewable pull request: #41 PGN to positions and moves, #42 saving to the database, #43 the import rules, #44 the import page. On #17's page they appear under "Sub-issues", with a progress count. All four were done by 2 December, and #17 was closed with a comment pointing to each.</p>
 
   <h3>Milestones = sprints</h3>
   <p>A <b>milestone</b> groups issues with an optional due date and shows a progress bar. We use one milestone per sprint. The <b>Milestones</b> page is under Issues (button at the top).</p>
@@ -2111,8 +2377,9 @@ git log --graph --oneline --all --decorate</code></pre>
     <tr><th>Milestone</th><th>Issues</th><th>State</th></tr>
     <tr><td>Sprint 0: Foundations</td><td>#6 #7 #8 #9</td><td><span class="pill p-green">closed, 4/4</span></td></tr>
     <tr><td>Sprint 1: Database design</td><td>#10 #12 #13 #14 #15</td><td><span class="pill p-green">closed, 5/5</span></td></tr>
-    <tr><td>Sprint 2: Import (due 7 Dec)</td><td>#11 #16 #17 (+ sub-issues #41–#44) #18</td><td><span class="pill p-amber">next</span></td></tr>
-    <tr><td>Sprint 3: Insights</td><td>#19 #20 #21 #22 #23 #24</td><td><span class="pill p-gray">open</span></td></tr>
+    <tr><td>Sprint 2: Import</td><td>#16 #17 (+ sub-issues #41–#44) #18</td><td><span class="pill p-green">closed, 7/7</span></td></tr>
+    <tr><td>Sprint 3: Insights</td><td>#19 #20 #21 #22 #23 #24</td><td><span class="pill p-amber">next</span></td></tr>
+    <tr><td>(no milestone: the backlog)</td><td>#11 your exercise · #52 import progress</td><td><span class="pill p-gray">open</span></td></tr>
     <tr><td>Sprint 4: Pages and look</td><td>#25 #26 #27 #28</td><td><span class="pill p-gray">open</span></td></tr>
     <tr><td>Sprint 5: Drills</td><td>#29 #30 #31</td><td><span class="pill p-gray">open</span></td></tr>
     <tr><td>Sprint 6: Ship</td><td>#32 #33 #34</td><td><span class="pill p-gray">open</span></td></tr>
@@ -2122,10 +2389,10 @@ git log --graph --oneline --all --decorate</code></pre>
   <p>At <a href="https://github.com/users/KalpKJ/projects/1">github.com/users/KalpKJ/projects/1</a> (also under the repo's Projects tab). It shows every issue as a card in one of four columns:</p>
   <figure class="fig">
     <div class="flow">
-      <div class="node" style="--nc: var(--muted)"><b>To do</b>planned, not started<br><small>#11 #16 ... #34, #41–#44</small></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--muted)"><b>To do</b>planned, not started<br><small>#11, #19 ... #34, #52</small></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--amber)"><b>In progress</b>someone's working on it<br><small>moved by hand when work starts</small></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Review</b>a PR is open<br><small>moved automatically</small></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--green)"><b>Done</b>merged and closed<br><small>#6–#10, #12–#15</small></div>
+      <div class="node" style="--nc: var(--green)"><b>Done</b>merged and closed<br><small>#6–#10, #12–#18, #41–#44</small></div>
     </div>
     <figcaption>The board's columns, left to right. (You may see it as a table; use the view menu to switch to Board layout, grouped by Status.)</figcaption>
   </figure>
@@ -2174,7 +2441,7 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Build and run the tests
-        run: mvn --batch-mode verify #   3. compile, run all 69 tests, package
+        run: mvn --batch-mode verify #   3. compile, run all 146 tests, package
         env:
           SPRING_DATASOURCE_PASSWORD: ci-only-password</code></pre>
   <p>The file is <b>YAML</b>: settings written as indented <code>key: value</code> lines (indentation matters). <code>uses:</code> runs a ready-made "action" someone published (<code>actions/checkout</code> is GitHub's own); <code>run:</code> runs a command. The last <code>env:</code> line gives the app its password as an <b>environment variable</b>: Spring reads <code>SPRING_DATASOURCE_PASSWORD</code> as the setting <code>spring.datasource.password</code>, which replaces the <code>local.properties</code> file that only exists on your PC.</p>
@@ -2204,7 +2471,7 @@ jobs:
     <tr><td>Initialize containers</td><td>Downloads and starts PostgreSQL 17, then waits for <code>pg_isready</code> to say it's ready</td></tr>
     <tr><td>checkout</td><td>Copies the repository's code onto the machine</td></tr>
     <tr><td>setup-java</td><td>Installs Java 21 and restores Maven's cached downloads</td></tr>
-    <tr><td>Build and run the tests</td><td><code>mvn verify</code>: compile, all 69 tests, package. Click it to read the full output, the same text you'd see locally</td></tr>
+    <tr><td>Build and run the tests</td><td><code>mvn verify</code>: compile, all 146 tests, package. Click it to read the full output, the same text you'd see locally</td></tr>
     <tr><td>Post and Stop steps</td><td>Saves the Maven cache for next time, stops PostgreSQL</td></tr>
     <tr><td>Complete job</td><td>The machine is wiped and returned</td></tr>
   </table></div>
@@ -2370,8 +2637,8 @@ so that &lt;why&gt;.</code></pre>
       <div class="node" style="--nc: var(--green)"><b>Before</b>skeleton<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 0</b>foundations<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 1</b>database design<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--amber)"><b>Sprint 2</b>import<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--blue)"><b>Sprint 3</b>insights</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 2</b>import<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>Sprint 3</b>insights<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 4</b>pages</div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 5</b>drills</div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 6</b>ship</div>
@@ -2421,19 +2688,24 @@ so that &lt;why&gt;.</code></pre>
   <p><b>The review and retro</b> (<code>docs/sprints/sprint-1.md</code>): 5 issues done, tests up from 5 to 69, 9 migrations, every CI run green. Went well: test-first every time; refactoring before building (#38, #40); designs drawn from real data. To improve: the port clash; docs drifting (this guide was updated at the review); #11 not started; very large pull requests. Actions: #11 first in Sprint 2, split the import into small pull requests, update the guide every sprint.</p>
   <p><b>You learned:</b> migrations, keys (surrogate and natural), constraints, CHECK across columns, regular expressions in SQL, views, <code>UNION ALL</code>, <code>CASE</code>, normalisation up to BCNF, functional dependencies, composite keys, <code>ON DELETE CASCADE</code>, FEN, graphs in tables, checking a data licence, reference data, generated migrations, domains. <b>Lessons 3 to 6.</b></p>
 
-  <h3>Sprint 2: Import (1–7 December) <span class="pill p-amber">next</span></h3>
-  <p><b>Goal:</b> download and store all of a player's Chess.com games. At the end, you'll type your username and see your own games in the database.</p>
-  <p><b>First:</b> your exercise #11, on your own branch and pull request. Then #17 is done as four small pull requests, one per sub-issue: <b>#41</b> turn a PGN game into positions and moves (choosing a Java chess library, licence checked) · <b>#42</b> save games, positions and moves in one transaction, skipping duplicates · <b>#43</b> the import service and its rules, tested with a stub client and a fake repository · <b>#44</b> the import page.</p>
+  <h3>Sprint 2: Import (30 November – 2 December) <span class="pill p-green">closed</span></h3>
+  <p><b>Goal:</b> type a Chess.com username and get every game stored, with its positions and moves. <b>Met on real data:</b> you imported your own history, 3,130 games.</p>
   <div class="tw"><table>
-    <tr><th>Issue</th><th>What it involves</th></tr>
-    <tr><td>#16 Talk to Chess.com through a client interface</td><td>A <code>ChessComClient</code> interface; an HTTP implementation that calls Chess.com's public API politely (identifying itself, slowing down when asked); and a <b>stub</b> that serves saved JSON files, so no test ever calls the real website.</td></tr>
-    <tr><td>#17 Import my games by username</td><td>The heart of the app. Download every monthly archive; skip aborted games and variants; turn each game's PGN into positions and moves with a Java chess library (the FEN rules from chapter 5); save everything in <b>transactions</b> with <b>batch inserts</b>, using <code>ON CONFLICT DO NOTHING</code> so re-importing skips existing games. A first <b>service</b> (<code>GameImportService</code>) with real rules, tested with <b>fakes</b>.</td></tr>
-    <tr><td>#18 See what an import did</td><td>A summary: games added, skipped, failed. The home page shows your game count and latest game.</td></tr>
+    <tr><th>Issue</th><th>What</th><th>PR</th></tr>
+    <tr><td>#16</td><td>A polite Chess.com client: names itself, waits and retries when asked to slow down (429), clear errors for an unknown player or an outage. Tested against a pretend Chess.com with saved JSON</td><td>#46</td></tr>
+    <tr><td>#41</td><td>Reading a game's PGN into moves and positions with the chesslib library (Apache 2.0, from JitPack). Checked on 587 real games: 50,611 moves, 0 failures</td><td>#47</td></tr>
+    <tr><td>#42</td><td>Saving a game with its players, positions and moves in <b>one transaction</b>, recognising games already stored (<code>ON CONFLICT DO NOTHING</code>)</td><td>#48</td></tr>
+    <tr><td>#43</td><td>The import service and its rules: skip aborted games and variants, turn Chess.com's result codes into ours, carry on after a bad game. Tested with a stub Chess.com and a fake repository</td><td>#49</td></tr>
+    <tr><td>#44</td><td>The import page: a form, Post/Redirect/Get, plain messages. Fixed on the way: the session id leaking into the address</td><td>#50</td></tr>
+    <tr><td>#18</td><td>The full import summary, and the home page's game count and latest game</td><td>#51</td></tr>
+    <tr><td>#17</td><td>The story the pieces add up to: closed when #41–#44 were done</td><td></td></tr>
+    <tr><td>#11</td><td>Your exercise: taken out of the sprint at your request, back in the backlog</td><td></td></tr>
   </table></div>
-  <p><b>New concepts:</b> HTTP clients, JSON, transactions, upserts, batch inserts, services, fakes, first <code>POST</code> form.</p>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-2.md</code>): 7 issues done, tests up from 69 to 146, every CI run green (32 so far). Went well: six small pull requests instead of one huge one (the Sprint 1 action); interfaces let every piece be tested on its own; real data caught what tests didn't (the aborted-game trap, the session id in the address, a missing thousands separator), and each catch became a failing test first. To improve: a long import gives no feedback while it runs (now story #52); saving is slow, about 0.1 s a game (measurements on #24); #11 slipped again. Actions: start Sprint 3 with #24 (measure, then index); keep pull requests small; decide where #52 goes at sprint planning.</p>
+  <p><b>You learned:</b> HTTP clients and JSON, being polite to an API (User-Agent, 429 and <code>Retry-After</code>), PGN and FEN in practice, choosing and licence-checking a library, transactions and <code>@Transactional</code>, upserts, <code>RETURNING</code>, set-based inserts with arrays and <code>unnest</code>, services, stubs, fakes and spies, parameterised tests, mutation checks, forms and POST, Post/Redirect/Get, sessions and cookies, aggregates and <code>NULL</code>, allow lists. <b>Lessons 7 to 12.</b></p>
 
-  <h3>Sprint 3: Insights <span class="pill p-gray">later</span></h3>
-  <p><b>Goal:</b> the SQL that answers your questions. This is where your database course shines brightest.</p>
+  <h3>Sprint 3: Insights <span class="pill p-amber">next</span></h3>
+  <p><b>Goal:</b> the SQL that answers your questions, now over your own 3,130 games. This is where your database course shines brightest. Planned to start with #24: measure, then add indexes.</p>
   <div class="tw"><table>
     <tr><th>Issue</th><th>The SQL behind it</th></tr>
     <tr><td>#19 Results by colour and time control</td><td><code>GROUP BY</code>, conditional counts (<code>count(*) FILTER (WHERE outcome = 'win')</code>), percentages</td></tr>
@@ -2471,7 +2743,7 @@ so that &lt;why&gt;.</code></pre>
 
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">Which sprint will use window functions, and for what?</p><button type="button">Show answer</button><div class="a"><p>Sprint 3, issue #21: picking the last rating of each day (<code>ROW_NUMBER() OVER (...)</code>) and tracking your best rating so far (a running <code>max</code>).</p></div></div>
-  <div class="quiz"><p class="q">Why will the import tests never call the real Chess.com?</p><button type="button">Show answer</button><div class="a"><p>Because the import talks to Chess.com through the <code>ChessComClient</code> interface (#16), tests can hand it a stub that serves saved JSON files. Tests stay fast, work offline, and never depend on or bother a real website.</p></div></div>
+  <div class="quiz"><p class="q">Why do the import tests never call the real Chess.com?</p><button type="button">Show answer</button><div class="a"><p>Because the import talks to Chess.com through the <code>ChessComClient</code> interface (#16). The service's tests hand it <code>StubChessComClient</code>, and the client's own tests point it at <code>MockRestServiceServer</code>, which answers with saved JSON files. Tests stay fast, work offline, and never depend on or bother a real website.</p></div></div>
 </section>
 <section class="chapter" id="principles" data-num="11" data-title="The principles in the code" style="--c: var(--amber)">
   <div class="ch-head">
@@ -2488,7 +2760,7 @@ so that &lt;why&gt;.</code></pre>
   <h4>S: Single responsibility</h4>
   <p><b>A class should have one reason to change.</b></p>
   <div class="box example"><span class="tag">In the code</span>
-    <p><code>HomeController</code> changes only if the web side changes (URL, template). <code>JdbcDatabaseInfoRepository</code> changes only if the SQL changes. In the very first version, one class did both, and it was split on the second day. The rule that SQL lives only in repositories applies this project-wide.</p>
+    <p><code>HomeController</code> changes only if the web side changes (URL, template). <code>JdbcDatabaseInfoRepository</code> changes only if the SQL changes. In the very first version, one class did both, and it was split on the second day. The rule that SQL lives only in repositories applies this project-wide. In Sprint 2 the import's rules got a class of their own too: <code>ChessComGames</code> only knows how to read Chess.com's codes, while <code>GameImportService</code> only runs the import.</p>
   </div>
 
   <h4>O: Open/closed</h4>
@@ -2506,13 +2778,13 @@ so that &lt;why&gt;.</code></pre>
   <h4>I: Interface segregation</h4>
   <p><b>Keep interfaces small and specific</b>; don't force a class to depend on methods it doesn't use.</p>
   <div class="box example"><span class="tag">In the code</span>
-    <p><code>DatabaseInfoRepository</code> has one method. Later repositories will be per need (<code>GameRepository</code>, <code>OpeningStatsRepository</code>, <code>DrillRepository</code>), not one giant "Database" interface with 40 methods that every class drags around.</p>
+    <p><code>DatabaseInfoRepository</code> has one method. So do <code>GameRepository</code> (save a game) and <code>GameTotalsRepository</code> (count them), which arrived in Sprint 2 as separate interfaces rather than one giant "Database" interface with 40 methods that every class drags around. Later ones (<code>OpeningStatsRepository</code>, <code>DrillRepository</code>) will be per need too.</p>
   </div>
 
   <h4>D: Dependency inversion</h4>
   <p><b>Depend on abstractions (interfaces), not concrete classes</b>; let something else supply the concrete one.</p>
   <div class="box example"><span class="tag">In the code</span>
-    <p><code>HomeController</code>'s constructor asks for <code>DatabaseInfoRepository</code> (an interface), and Spring passes in the JDBC implementation (chapter 4, dependency injection). The controller doesn't know SQL exists.</p>
+    <p><code>HomeController</code>'s constructor asks for <code>DatabaseInfoRepository</code> (an interface), and Spring passes in the JDBC implementation (chapter 4, dependency injection). The controller doesn't know SQL exists. Sprint 2 did the same one level up: <code>ImportController</code> asks for a <code>GameImporter</code>, and <code>GameImportService</code> asks for a <code>ChessComClient</code>, a <code>PgnReader</code> and a <code>GameRepository</code>. Every one is an interface, which is why each could be tested with a stand-in.</p>
   </div>
 
   <h3>PoLA: the principle of least astonishment</h3>
@@ -2671,15 +2943,18 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
     <span class="icon" aria-hidden="true">📖</span>
     <div class="num">Chapter 13</div>
     <h2>Glossary</h2>
-    <p>Every term in this booklet, A to Z, in one or two sentences. 144 entries. In the web edition, type in the box to filter.</p>
+    <p>Every term in this booklet, A to Z, in one or two sentences. 161 entries. In the web edition, type in the box to filter.</p>
     <label class="mark"><input type="checkbox"> I've read this chapter</label>
   </div>
   <input id="gloss-search" type="search" placeholder="Search the glossary, e.g. stub, FEN, merge" aria-label="Search the glossary">
   <dl class="gloss">
 <div><dt>.gitattributes</dt><dd>A file telling Git how to treat certain files, e.g. not to change line endings in downloaded data.</dd></div>
+<div><dt>@Transactional</dt><dd>A Spring annotation that runs a whole method in one database transaction: all of it happens, or none of it.</dd></div>
 <div><dt>Acceptance criteria</dt><dd>Specific, checkable conditions that say when a user story is done, usually written as Given / When / Then. Each one becomes at least one test.</dd></div>
 <div><dt>Action (GitHub)</dt><dd>A ready-made step for a GitHub Actions workflow, used with <code>uses:</code>, such as <code>actions/checkout</code> (download the code) or <code>actions/setup-java</code> (install Java).</dd></div>
+<div><dt>Aggregate function</dt><dd>A function that turns many rows into one value: <code>count(*)</code>, <code>max(...)</code>, <code>sum(...)</code>. Without <code>GROUP BY</code> it always returns exactly one row, even on an empty table.</dd></div>
 <div><dt>Agile</dt><dd>A way of running projects in short cycles that each finish something usable, with regular reflection and adjustment. Ours is a light form of Scrum.</dd></div>
+<div><dt>Allow list</dt><dd>A list of what's permitted, refusing everything else. Safer than a block list, which misses whatever nobody thought of. The import page only links addresses starting <code>https://www.chess.com/</code>.</dd></div>
 <div><dt>Annotation</dt><dd>A label starting with <code>@</code> on a class, method or field, which other code reads and acts on. Examples: <code>@Controller</code>, <code>@Test</code>.</dd></div>
 <div><dt>Arrange, act, assert</dt><dd>The three parts of every test: set up, do the one thing, check the result.</dd></div>
 <div><dt>AssertJ</dt><dd>The library our tests use to check results in readable sentences: <code>assertThat(x).isEqualTo(y)</code>.</dd></div>
@@ -2703,6 +2978,7 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>Container (C4)</dt><dd>In the C4 diagrams, a separately running program, like the web app or the database. Not the same as a Docker container.</dd></div>
 <div><dt>Controller</dt><dd>A class that answers web requests and picks a template, such as <code>HomeController</code>.</dd></div>
 <div><dt>Conventional Commits</dt><dd>The commit message format we use: <code>type: summary</code>, where type is feat, fix, refactor, test, docs or chore.</dd></div>
+<div><dt>Cookie</dt><dd>A small value a website asks the browser to keep and send back with every request. Our session id travels in one.</dd></div>
 <div><dt>CRLF / LF</dt><dd>The invisible line-ending characters. Windows uses CRLF, Linux and macOS use LF. Git converts between them; its warnings about it are harmless.</dd></div>
 <div><dt>CTE (common table expression)</dt><dd>A named temporary result inside one query, written <code>WITH name AS (SELECT ...)</code>. Coming in Sprint 3.</dd></div>
 <div><dt>Definition of Done</dt><dd>The list of conditions an issue must meet before it counts as done (tests first, CI green, docs updated, no secrets, reviewed and merged).</dd></div>
@@ -2711,10 +2987,12 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>Domain (PostgreSQL)</dt><dd>A named type made of an existing type plus rules, e.g. <code>chess_fen</code>: text that must be a FEN without move counters. Write the rule once, use it on many columns.</dd></div>
 <div><dt>Dummy</dt><dd>A test double passed only because a method needs an argument; never actually used.</dd></div>
 <div><dt>ECO code</dt><dd>Encyclopaedia of Chess Openings code: a letter A–E and two digits, like <code>B90</code> for the Najdorf.</dd></div>
+<div><dt>Empty state</dt><dd>What a page shows when there's nothing yet. A good one says what to do next: the home page's "No games yet" links to the import page.</dd></div>
 <div><dt>Environment variable</dt><dd>A named setting given to a program from outside, like <code>SPRING_DATASOURCE_PASSWORD</code> on CI.</dd></div>
 <div><dt>ER diagram</dt><dd>Entity-relationship diagram: the tables and the links between them. Ours is in <code>docs/database.md</code>.</dd></div>
 <div><dt>Fake</dt><dd>A test double that really works, in a simpler way (e.g. storing data in a list instead of a table).</dd></div>
 <div><dt>FEN</dt><dd>Forsyth–Edwards Notation, the one-line text for a chess position. We store its first four fields.</dd></div>
+<div><dt>Flash attribute</dt><dd>A value kept for exactly one more request, so it survives a redirect: the import page's summary and messages.</dd></div>
 <div><dt>Flyway</dt><dd>The tool that builds the database from numbered migration files and records what it applied.</dd></div>
 <div><dt>Foreign key</dt><dd>A column whose value must exist as a primary key in another table (<code>REFERENCES</code>).</dd></div>
 <div><dt>Functional dependency</dt><dd>X → Y: knowing X decides Y. Example: (from_position, uci) → to_position, san.</dd></div>
@@ -2734,6 +3012,7 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>Issue</dt><dd>A written-down piece of work on GitHub: a story, a task, a bug.</dd></div>
 <div><dt>JDBC</dt><dd>Java's standard way of talking to databases.</dd></div>
 <div><dt>JdbcTemplate</dt><dd>Spring's helper on top of JDBC: you give it SQL and a row mapper, it handles connections and errors.</dd></div>
+<div><dt>JitPack</dt><dd>A library store that builds Java libraries straight from GitHub. chesslib comes from there, listed under <code>&lt;repositories&gt;</code> in <code>pom.xml</code>.</dd></div>
 <div><dt>JSON</dt><dd>A text format for data, used by Chess.com's API: <code>{"username": "Hikaru", "rating": 3451}</code>.</dd></div>
 <div><dt>JUnit</dt><dd>The test runner: finds methods marked <code>@Test</code>, runs them, reports results.</dd></div>
 <div><dt>KISS</dt><dd>Keep it simple: choose the simplest design that works.</dd></div>
@@ -2741,6 +3020,7 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>Lambda</dt><dd>A small function written inline: <code>(row, rowNumber) -&gt; new DatabaseInfo(...)</code>.</dd></div>
 <div><dt>Law of Demeter</dt><dd>See principle of least knowledge.</dd></div>
 <div><dt>Least privilege</dt><dd>Give each part only the access it needs; the app uses its own limited database account.</dd></div>
+<div><dt>Library</dt><dd>Code someone else wrote and published for others to use, added as a dependency. Check its licence first, as was done for chesslib (Apache 2.0).</dd></div>
 <div><dt>localhost</dt><dd>"This computer" as a network address.</dd></div>
 <div><dt>Markdown</dt><dd>Plain text with light formatting (<code>#</code> headings, <code>**bold**</code>); our <code>.md</code> files. GitHub displays it formatted.</dd></div>
 <div><dt>Maven</dt><dd>The build tool: downloads libraries, compiles, tests, packages. Configured by <code>pom.xml</code>.</dd></div>
@@ -2752,6 +3032,7 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>Milestone</dt><dd>A group of GitHub issues with a progress bar and optional due date. We use one per sprint.</dd></div>
 <div><dt>Mock</dt><dd>A test double that checks specific calls happened. Used sparingly.</dd></div>
 <div><dt>MockMvc</dt><dd>A pretend browser for tests: sends requests to the app without starting a real server.</dd></div>
+<div><dt>Mutation check</dt><dd>Breaking finished code on purpose, one small change, to see which tests notice. Exactly the test you'd expect should fail.</dd></div>
 <div><dt>Natural key</dt><dd>A key that identifies something in the real world, like Chess.com's uuid for a game.</dd></div>
 <div><dt>Normalisation</dt><dd>Designing tables so each fact is stored once (1NF, 2NF, 3NF, BCNF).</dd></div>
 <div><dt>NOT NULL</dt><dd>A constraint: the column must have a value.</dd></div>
@@ -2764,6 +3045,7 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>PoLA</dt><dd>The principle of least astonishment: things should behave as people expect.</dd></div>
 <div><dt>PoLK</dt><dd>The principle of least knowledge: talk only to your direct collaborators.</dd></div>
 <div><dt>Port</dt><dd>A number identifying a program on a computer: our app uses 8080 (or 8090), PostgreSQL uses 5432.</dd></div>
+<div><dt>Post/Redirect/Get</dt><dd>After a form's POST, answer with a redirect to a page fetched by GET, so reloading shows the page again instead of resending the form.</dd></div>
 <div><dt>PostgreSQL</dt><dd>The database server that stores our data.</dd></div>
 <div><dt>Primary key</dt><dd>The column (or columns) that uniquely identifies each row; never null.</dd></div>
 <div><dt>Profile (Spring)</dt><dd>A named set of settings, like "test", loaded from <code>application-test.properties</code>.</dd></div>
@@ -2773,6 +3055,7 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>Pull (git pull)</dt><dd>Download new commits from GitHub and merge them into your current branch.</dd></div>
 <div><dt>Pull request (PR)</dt><dd>A GitHub request to merge a branch into main, where it's described, tested by CI and reviewed.</dd></div>
 <div><dt>Push (git push)</dt><dd>Send your new commits to GitHub.</dd></div>
+<div><dt>Rate limit</dt><dd>A limit on how many requests a website accepts. Chess.com answers <code>429 Too Many Requests</code>, sometimes with a <code>Retry-After</code> header saying how long to wait.</dd></div>
 <div><dt>Record</dt><dd>A short Java class that only carries data: <code>record DatabaseInfo(String name, ...)</code>.</dd></div>
 <div><dt>Red, green, refactor</dt><dd>The TDD cycle: failing test, least code to pass, then tidy up.</dd></div>
 <div><dt>Refactor</dt><dd>Improve code's structure without changing what it does. Tests prove nothing broke.</dd></div>
@@ -2782,6 +3065,7 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>Repository (code)</dt><dd>A class whose job is reading and writing stored data, like <code>JdbcDatabaseInfoRepository</code>.</dd></div>
 <div><dt>Repository (Git)</dt><dd>A folder whose whole history Git tracks.</dd></div>
 <div><dt>Request / response</dt><dd>What a browser sends to a server, and what comes back.</dd></div>
+<div><dt>RestClient</dt><dd>Spring's tool for calling another website's API and turning its JSON into Java records.</dd></div>
 <div><dt>Retro (retrospective)</dt><dd>The end-of-sprint look at how the work went, with actions to improve.</dd></div>
 <div><dt>Role (PostgreSQL)</dt><dd>A database account: <code>postgres</code> (superuser) and <code>chess_insights</code> (the app).</dd></div>
 <div><dt>Row mapper</dt><dd>A function turning one row of a query result into a Java object.</dd></div>
@@ -2790,10 +3074,12 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>Scope (Maven)</dt><dd>When a dependency is available: always, only at runtime, or only in tests.</dd></div>
 <div><dt>Server</dt><dd>The program that answers requests: our Java app (and PostgreSQL, for the app).</dd></div>
 <div><dt>Service</dt><dd>A class holding a feature's rules, between controller and repository. Added only when there are rules.</dd></div>
+<div><dt>Session</dt><dd>A small storage area on the server for one browser, found again through a session id the browser sends back, in a cookie.</dd></div>
 <div><dt>Smoke test</dt><dd>A test that starts the whole app and checks nothing breaks on start-up.</dd></div>
 <div><dt>SOLID</dt><dd>Single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion.</dd></div>
 <div><dt>Spring Boot</dt><dd>The framework our app is built on: web server, database access, templates, wiring.</dd></div>
 <div><dt>Sprint</dt><dd>A fixed block of time (ours: a week) in which chosen issues are finished.</dd></div>
+<div><dt>Spy</dt><dd>A test double that records how it was called. <code>SleeperSpy</code> writes down each wait instead of waiting.</dd></div>
 <div><dt>SQL injection</dt><dd>An attack where someone types SQL into an input to run their own commands. Prevented by <code>?</code> parameters.</dd></div>
 <div><dt>Staging area</dt><dd>Where <code>git add</code> puts changes chosen for the next commit.</dd></div>
 <div><dt>Status code</dt><dd>The three-digit number in an HTTP response: 200 OK, 404 not found, 500 server error.</dd></div>
@@ -2813,7 +3099,10 @@ SELECT * FROM player_games LIMIT 10;  -- once games exist
 <div><dt>UNION ALL</dt><dd>SQL that stacks two query results on top of each other, keeping all rows.</dd></div>
 <div><dt>UNIQUE</dt><dd>A constraint: no two rows may share the value (or combination of values).</dd></div>
 <div><dt>Unit test</dt><dd>A test of one piece in isolation, with stand-ins for its collaborators. Fast.</dd></div>
+<div><dt>unnest</dt><dd>A PostgreSQL function that turns an array into rows. With it, one <code>INSERT</code> stores all of a game's positions at once.</dd></div>
+<div><dt>Upsert</dt><dd>Insert a row, or update it if it already exists: <code>INSERT ... ON CONFLICT ... DO UPDATE</code>.</dd></div>
 <div><dt>User story</dt><dd>"As a &lt;who&gt;, I want &lt;what&gt;, so that &lt;why&gt;": a feature from the user's point of view.</dd></div>
+<div><dt>User-Agent</dt><dd>A request header naming the program making the request. Chess.com asks API users to set one; ours is <code>chess-insights/0.1</code>.</dd></div>
 <div><dt>uuid</dt><dd>A 128-bit identifier that's unique without a central counter; Chess.com uses them for players and games.</dd></div>
 <div><dt>View</dt><dd>A saved query you can select from like a table. Ours: <code>player_games</code>.</dd></div>
 <div><dt>Window function</dt><dd>SQL that computes across related rows without grouping them away, e.g. <code>ROW_NUMBER() OVER (...)</code>. Coming in Sprint 3.</dd></div>

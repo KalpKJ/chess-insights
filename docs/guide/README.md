@@ -8,7 +8,7 @@ glossary.
   (double-click the file). It has a chapter menu, a reading tracker, copy
   buttons on commands, quiz answers you reveal yourself, and a searchable
   glossary.
-- **`chess-insights-guide.pdf`**: the printed edition, about 130 A4 pages, with
+- **`chess-insights-guide.pdf`**: the printed edition, about 140 A4 pages, with
   every box opened and every answer shown.
 
 ## Updating it
