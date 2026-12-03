@@ -213,7 +213,9 @@ handling White and Black separately.
 
 ## Not here yet, on purpose
 
-- **Indexes**, other than the ones primary keys and `UNIQUE` create. They'll
-  be added in #24, measured before and after with `EXPLAIN ANALYZE`.
+- **Indexes beyond the two the position graph needs.** V10 indexes
+  `moves.to_position_id` and V11 `game_moves.move_id`, each justified by a
+  before/after timing in [performance.md](performance.md). Others are added
+  only when a measured query needs one.
 - **A game's opening.** The usual rule is "the last named position the
   game passed through"; that query comes with the opening statistics in #20.
