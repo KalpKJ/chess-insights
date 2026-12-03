@@ -70,6 +70,7 @@ lowercase, words joined by hyphens:
 | `docs/` | Lessons, README, this file | `docs/contributing` |
 | `test/` | Tests only | `test/opening-stats-queries` |
 | `chore/` | Build, tooling, dependencies | `chore/add-flyway` |
+| `perf/` | Same behaviour, faster (with timings before and after) | `perf/measure-and-index` |
 
 When the branch is done it is merged into `main` (through a pull request
 once the project is on GitHub) and deleted.
@@ -88,7 +89,7 @@ Why it was needed, when that isn't obvious from the code.
 ```
 
 The types match the branch prefixes: `feat`, `fix`, `refactor`, `docs`,
-`test`, `chore`.
+`test`, `chore`, `perf`.
 
 ## Code structure
 
