@@ -53,7 +53,7 @@ class RatingsPageTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Blitz")))
                 .andExpect(content().string(containsString("Rapid")))
-                .andExpect(content().string(containsString("Best 1,523, on 12 November 2026")))
+                .andExpect(content().string(containsString("Best 1,523, after a game on 12 November 2026")))
                 .andExpect(content().string(containsString("<svg")));
     }
 
