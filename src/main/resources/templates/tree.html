@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|Opening tree · ${player.username()} · Chess Insights|">Opening tree · Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="page" th:with="name=${player.username()}, other=${color == 'white' ? 'black' : 'white'},
+                              mine=${line.whiteToMove() == (color == 'white')}">
+    <p><a href="/">Chess Insights</a> ›
+       <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
+    <h1>Opening tree</h1>
+
+    <!-- The same position, from the other side's games. -->
+    <p class="tree-sides">
+      <span th:text="|Your games as ${#strings.capitalize(color)}.|">Your games as White.</span>
+      <a th:href="@{/players/{username}/tree(username=${name},color=${other},moves=${line.moves()})}"
+         th:text="|Switch to ${#strings.capitalize(other)}|">Switch to Black</a>
+    </p>
+
+    <!-- The moves so far; each earlier step links back to its position. -->
+    <nav class="tree-path" aria-label="Moves so far">
+      <a th:unless="${#lists.isEmpty(line.steps())}"
+         th:href="@{/players/{username}/tree(username=${name},color=${color},moves='')}">Start</a>
+      <span th:if="${#lists.isEmpty(line.steps())}" aria-current="page">Start</span>
+      <th:block th:each="step, at : ${line.steps()}">
+        <a th:unless="${at.last}"
+           th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.movesThrough(step)})}"
+           th:text="${step.label()}">1. e4</a>
+        <span th:if="${at.last}" aria-current="page" th:text="${step.label()}">e5</span>
+      </th:block>
+    </nav>
+    <p class="tree-opening" th:if="${line.opening() != null}" th:text="${line.opening()}">King's Pawn Game</p>
+
+    <h2 th:text="${mine} ? 'Your moves' : 'Their replies'">Your moves</h2>
+    <p th:if="${#lists.isEmpty(moves)}"
+       th:text="|None of your games as ${#strings.capitalize(color)} played on from here.|">
+      None of your games as White played on from here.
+    </p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(moves)}">
+      <table class="results">
+        <thead>
+          <tr>
+            <th scope="col">Move</th>
+            <th scope="col" class="num">Games</th>
+            <th scope="col" class="num">Won</th>
+            <th scope="col" class="num">Drawn</th>
+            <th scope="col" class="num">Lost</th>
+            <th scope="col" class="num">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="move : ${moves}" th:with="shares=${move.percentages()}">
+            <td><a th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.movesThen(move.uci())})}"
+                   th:text="${move.san()}">e4</a></td>
+            <td class="num" th:text="${#numbers.formatInteger(move.games(), 1, 'COMMA')}">10</td>
+            <td class="num" th:text="|${shares[0]}%|">30%</td>
+            <td class="num" th:text="|${shares[1]}%|">20%</td>
+            <td class="num" th:text="|${shares[2]}%|">50%</td>
+            <td class="num" th:text="|${#numbers.formatDecimal(move.score(), 1, 1)}%|">40.0%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Won, drawn, lost and score are from your side, whoever made the move.</p>
+  </main>
+</body>
+</html>

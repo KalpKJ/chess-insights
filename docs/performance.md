@@ -39,6 +39,8 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Daily closing ratings](../scripts/queries/daily-ratings.sql) | #21 | 15.2 ms | whole `games` table; `ROW_NUMBER()` over the player's rows |
 | [Best ratings](../scripts/queries/best-ratings.sql) | #21 | 14.5 ms | whole `games` table; `DISTINCT ON` |
 | [Results by opening](../scripts/queries/results-by-opening.sql) | #20 | 33 ms | indexes from the 372 named positions back to their games (V13); whole `games` table for the player's side |
+| [Opening tree: walk a line](../scripts/queries/opening-tree-line.sql) | #22 | 0.3 ms | a recursive query: one `one_row_per_move` index lookup per move |
+| [Opening tree: moves from a position](../scripts/queries/opening-tree-moves.sql) | #22 | 19 ms | the starting position, the busiest there is (1,569 games as White; 18.6 ms as Black): `one_row_per_move`, then `game_moves_move_id` (V11) |
 
 ## Indexes, and the timings that justified them
 
