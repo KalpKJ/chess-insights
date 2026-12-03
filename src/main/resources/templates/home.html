@@ -19,6 +19,15 @@
         <span th:text="${#temporals.format(totals.latestEndedAt(), 'd MMMM yyyy')}">15 November 2026</span>.
         <a href="/import">Import more</a> from Chess.com.</p>
     </th:block>
+    <th:block th:unless="${#lists.isEmpty(players)}">
+      <h2>Imported players</h2>
+      <ul class="players">
+        <li th:each="player : ${players}">
+          <a th:href="@{/players/{username}(username=${player.username()})}" th:text="${player.username()}">Alice_Test</a>
+          <span th:text="|${player.games() == 1 ? '1 game' : #numbers.formatInteger(player.games(), 1, 'COMMA') + ' games'}${player.latestEndedAt() == null ? '' : ', latest ' + #temporals.format(player.latestEndedAt(), 'd MMMM yyyy')}|">583 games, latest 15 November 2026</span>
+        </li>
+      </ul>
+    </th:block>
     <p th:unless="${totals.games() > 0}">No games yet. <a href="/import">Import games</a> from Chess.com.</p>
 
     <h2>The database</h2>
