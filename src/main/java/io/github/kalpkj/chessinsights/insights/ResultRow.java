@@ -10,7 +10,7 @@ public record ResultRow(String color, String timeClass, int games, int wins, int
 
     /** The chess score as a percentage: a win counts 1, a draw ½. */
     public double score() {
-        return (wins + draws / 2.0) * 100 / games;
+        return Score.of(wins, draws, games);
     }
 
     /** Wins, draws and losses as whole percentages adding up to 100. */
