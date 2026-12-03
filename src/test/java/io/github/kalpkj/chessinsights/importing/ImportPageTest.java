@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import io.github.kalpkj.chessinsights.chesscom.ChessComPlayerNotFoundException;
 import io.github.kalpkj.chessinsights.chesscom.ChessComUnavailableException;
+import io.github.kalpkj.chessinsights.importing.ImportSummary.FailedGame;
 
 /**
  * A slice test of the import page: the controller and its template, with a
@@ -75,6 +76,33 @@ class ImportPageTest {
 
         submitAndFollow("alice_test")
                 .andExpect(content().string(containsString("583 new games")));
+    }
+
+    @Test
+    void showsWhatHappenedToEveryGame() throws Exception {
+        importer.willReturn(new ImportSummary(12, 571, 4, List.of()));
+
+        submitAndFollow("alice_test")
+                .andExpect(content().string(containsString("Already stored")))
+                .andExpect(content().string(containsString("571")))
+                .andExpect(content().string(containsString("Skipped")))
+                .andExpect(content().string(containsString("aborted games and chess variants")))
+                .andExpect(content().string(containsString("Failed")))
+                .andExpect(content().string(not(containsString("couldn’t be imported"))));
+    }
+
+    @Test
+    void listsEachGameThatFailedWithALinkAndTheReason() throws Exception {
+        importer.willReturn(new ImportSummary(1, 0, 0, List.of(
+                new FailedGame("https://www.chess.com/game/live/2", "Illegal move Ke3 at ply 3"),
+                new FailedGame("https://www.chess.com/game/live/7", "Unknown result: White win, Black something-new"))));
+
+        submitAndFollow("alice_test")
+                .andExpect(content().string(containsString("2 games couldn’t be imported")))
+                .andExpect(content().string(containsString("href=\"https://www.chess.com/game/live/2\"")))
+                .andExpect(content().string(containsString("Illegal move Ke3 at ply 3")))
+                .andExpect(content().string(containsString("href=\"https://www.chess.com/game/live/7\"")))
+                .andExpect(content().string(containsString("something-new")));
     }
 
     @Test
