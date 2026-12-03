@@ -1,0 +1,129 @@
+package io.github.kalpkj.chessinsights.insights;
+
+import java.sql.Array;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/** Answers {@link LeaksRepository} with one query. */
+@Repository
+class JdbcLeaksRepository implements LeaksRepository {
+
+    // leaks: the saved per-position results (V15) against the overall score
+    // with each colour. count(*) OVER () counts every row that passed the
+    // WHERE before LIMIT cuts the list: the total, on every row.
+    //
+    // Then, for each leak shown, two LATERAL subqueries. A LATERAL subquery
+    // runs once per row and can use that row's columns (l.position_id):
+    // - reach and line: the newest game that reached the position, and its
+    //   moves up to there, so the page can link to the position;
+    // - usual: the move the player made most often from it. LEFT JOIN ...
+    //   ON true keeps the leak when every game ended there (no move).
+    private static final String SQL = """
+            WITH me AS (
+                SELECT ip.player_id
+                FROM imported_players ip
+                JOIN players p ON p.id = ip.player_id
+                WHERE lower(p.username) = lower(?)
+            )
+            , overall AS (
+                SELECT pg.color,
+                       avg(CASE pg.outcome WHEN 'win' THEN 1.0 WHEN 'draw' THEN 0.5 ELSE 0.0 END) AS score
+                FROM player_games pg
+                WHERE pg.player_id = (SELECT player_id FROM me)
+                GROUP BY pg.color
+            )
+            , leaks AS (
+                SELECT pr.color, pr.position_id, pr.games, pr.points, o.score AS overall,
+                       pr.games * o.score - pr.points AS cost,
+                       count(*) OVER () AS total
+                FROM position_results pr
+                JOIN overall o ON o.color = pr.color
+                WHERE pr.player_id = (SELECT player_id FROM me)
+                  AND pr.games >= ?
+                  AND pr.points < pr.games * o.score
+                ORDER BY cost DESC, pr.position_id
+                LIMIT ?
+            )
+            SELECT l.color, l.position_id, l.games, l.points, l.overall, l.total,
+                   p.fen, op.name AS opening,
+                   line.sans, line.ucis,
+                   usual.san AS usual_san, usual.uci AS usual_uci, usual.games AS usual_games
+            FROM leaks l
+            JOIN positions p      ON p.id = l.position_id
+            LEFT JOIN openings op ON op.id = p.opening_id
+            CROSS JOIN LATERAL (
+                SELECT gm.game_id, gm.ply
+                FROM moves m
+                JOIN game_moves gm   ON gm.move_id = m.id
+                JOIN player_games pg ON pg.game_id = gm.game_id
+                WHERE m.to_position_id = l.position_id
+                  AND pg.player_id = (SELECT player_id FROM me)
+                  AND pg.color = l.color
+                ORDER BY pg.ended_at DESC, gm.game_id DESC, gm.ply
+                LIMIT 1
+            ) reach
+            CROSS JOIN LATERAL (
+                SELECT array_agg(m.san ORDER BY gm.ply) AS sans,
+                       array_agg(m.uci ORDER BY gm.ply) AS ucis
+                FROM game_moves gm
+                JOIN moves m ON m.id = gm.move_id
+                WHERE gm.game_id = reach.game_id
+                  AND gm.ply <= reach.ply
+            ) line
+            LEFT JOIN LATERAL (
+                SELECT m.san, m.uci, count(DISTINCT gm.game_id) AS games
+                FROM moves m
+                JOIN game_moves gm   ON gm.move_id = m.id
+                JOIN player_games pg ON pg.game_id = gm.game_id
+                WHERE m.from_position_id = l.position_id
+                  AND pg.player_id = (SELECT player_id FROM me)
+                  AND pg.color = l.color
+                GROUP BY m.id, m.san, m.uci
+                ORDER BY games DESC, m.san
+                LIMIT 1
+            ) usual ON true
+            ORDER BY l.cost DESC, l.position_id
+            """;
+
+    private final JdbcTemplate jdbc;
+
+    JdbcLeaksRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public Leaks leaksOf(String username, int limit) {
+        List<Counted> rows = jdbc.query(SQL, (row, rowNumber) -> new Counted(leak(row), row.getInt("total")),
+                username, MIN_GAMES, limit);
+        int total = rows.isEmpty() ? 0 : rows.get(0).total();
+        return new Leaks(total, rows.stream().map(Counted::leak).toList());
+    }
+
+    /** One row: a leak, and the total that every row repeats. */
+    private record Counted(Leak leak, int total) {
+    }
+
+    private static Leak leak(ResultSet row) throws SQLException {
+        String[] sans = strings(row.getArray("sans"));
+        String[] ucis = strings(row.getArray("ucis"));
+        List<TreeStep> steps = new ArrayList<>();
+        for (int i = 0; i < sans.length; i++) {
+            steps.add(new TreeStep(i + 1, sans[i], ucis[i]));
+        }
+        Line line = new Line(row.getLong("position_id"), row.getString("fen"), row.getString("opening"), steps);
+        String usualSan = row.getString("usual_san");
+        UsualMove usual = usualSan == null ? null
+                : new UsualMove(usualSan, row.getString("usual_uci"), row.getInt("usual_games"));
+        return new Leak(row.getString("color"), line, row.getInt("games"), row.getDouble("points"),
+                row.getDouble("overall"), usual);
+    }
+
+    private static String[] strings(Array array) throws SQLException {
+        return (String[]) array.getArray();
+    }
+}
