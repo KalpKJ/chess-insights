@@ -3,7 +3,9 @@ package io.github.kalpkj.chessinsights.importing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.YearMonth;
 import java.util.UUID;
 
@@ -29,7 +31,10 @@ class GameImportServiceTest {
     private static final ChessComPlayer BOB = player("bbbbbbbb-0000-4000-8000-000000000002", "bob_test", 1490);
     private static final String SCHOLARS_MATE = "[Event \"Live Chess\"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0";
 
+    private static final Instant NOW = Instant.parse("2026-12-02T20:30:00Z");
+
     private final FakeGameRepository repository = new FakeGameRepository();
+    private final FakeImportedPlayerRepository importedPlayers = new FakeImportedPlayerRepository();
 
     // --- importing ---
 
@@ -165,6 +170,46 @@ class GameImportServiceTest {
         assertThat(repository.saved()).hasSize(3);
     }
 
+    // --- remembering whose games were imported ---
+
+    @Test
+    void remembersWhoseGamesWereImportedAndWhen() {
+        StubChessComClient chessCom = new StubChessComClient("alice_test").with(OCTOBER, game(1, "win", "resigned"));
+
+        service(chessCom).importGames("alice_test");
+
+        // Alice, not her opponent Bob, at the time the (fixed) clock says.
+        assertThat(importedPlayers.imports()).containsOnlyKeys(ALICE.uuid());
+        assertThat(importedPlayers.imports().get(ALICE.uuid())).containsExactly(NOW, NOW);
+    }
+
+    @Test
+    void recognisesThePlayerWhateverTheCaseTheirNameWasTypedIn() {
+        StubChessComClient chessCom = new StubChessComClient("alice_test").with(OCTOBER, game(1, "win", "resigned"));
+
+        service(chessCom).importGames("ALICE_TEST");
+
+        assertThat(importedPlayers.imports()).containsOnlyKeys(ALICE.uuid());
+    }
+
+    @Test
+    void remembersAPlayerWhoseGamesWereAllStoredBefore() {
+        StubChessComClient chessCom = new StubChessComClient("alice_test").with(OCTOBER, game(1, "win", "resigned"));
+        service(chessCom).importGames("alice_test");
+
+        ImportSummary again = service(chessCom).importGames("alice_test");
+
+        assertThat(again.added()).isZero();
+        assertThat(importedPlayers.imports()).containsOnlyKeys(ALICE.uuid());
+    }
+
+    @Test
+    void remembersNobodyWhenThereAreNoGames() {
+        service(new StubChessComClient("alice_test")).importGames("alice_test");
+
+        assertThat(importedPlayers.imports()).isEmpty();
+    }
+
     // --- players ---
 
     @Test
@@ -185,7 +230,8 @@ class GameImportServiceTest {
     // --- helpers ---
 
     private GameImportService service(StubChessComClient chessCom) {
-        return new GameImportService(chessCom, new ChesslibPgnReader(), repository);
+        return new GameImportService(chessCom, new ChesslibPgnReader(), repository, importedPlayers,
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private static ChessComPlayer player(String uuid, String username, int rating) {

@@ -34,6 +34,7 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [A player's results](../scripts/queries/a-players-results.sql) | #19 and every insight | 8.9 ms | whole `games` table (3,130 rows: cheaper than an index) |
 | [Games reaching a position](../scripts/queries/games-reaching-a-position.sql) | #22, #23 | 3.1 ms | indexes all the way |
 | [Moves from a position](../scripts/queries/moves-from-a-position.sql) | #22 | 2.5 ms | indexes all the way |
+| [Imported players](../scripts/queries/imported-players.sql) | #54: home page, player page | 7.7 ms | whole `games`, `players` (2,783 rows) and `imported_players` (1 row) tables: all small |
 
 ## Indexes, and the timings that justified them
 

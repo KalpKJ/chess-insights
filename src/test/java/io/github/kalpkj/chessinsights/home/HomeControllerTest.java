@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 
 import io.github.kalpkj.chessinsights.games.GameTotals;
+import io.github.kalpkj.chessinsights.players.ImportedPlayer;
+import io.github.kalpkj.chessinsights.players.StubImportedPlayerRepository;
 
 /**
  * A unit test: the controller on its own, as a plain Java object.
@@ -21,9 +23,15 @@ class HomeControllerTest {
 
     private static final GameTotals TOTALS = new GameTotals(583, Instant.parse("2026-11-15T12:00:00Z"));
 
+    private static final ImportedPlayer ALICE = new ImportedPlayer("Alice_Test", 583,
+            Instant.parse("2026-11-15T12:00:00Z"), Instant.parse("2026-11-30T12:00:00Z"),
+            Instant.parse("2026-12-02T12:00:00Z"));
+
+    private final StubImportedPlayerRepository players = new StubImportedPlayerRepository();
+
     // The controller gets stubs instead of the real repositories.
-    private final HomeController controller =
-            new HomeController(new StubDatabaseInfoRepository(INFO), new StubGameTotalsRepository(TOTALS));
+    private final HomeController controller = new HomeController(
+            new StubDatabaseInfoRepository(INFO), new StubGameTotalsRepository(TOTALS), players);
 
     @Test
     void showsTheHomeTemplate() {
@@ -39,6 +47,16 @@ class HomeControllerTest {
         controller.home(model);
 
         assertThat(model.getAttribute("db")).isEqualTo(INFO);
+    }
+
+    @Test
+    void givesTheTemplateTheImportedPlayers() {
+        players.willReturn(ALICE);
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        controller.home(model);
+
+        assertThat(model.getAttribute("players")).isEqualTo(java.util.List.of(ALICE));
     }
 
     @Test

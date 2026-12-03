@@ -125,3 +125,17 @@ button:focus-visible {
   display: block;
   color: var(--muted);
 }
+
+/* The home page's imported players: the name, then its games on the line below. */
+.players {
+  padding-left: 1.25rem;
+}
+
+.players li + li {
+  margin-top: 0.5rem;
+}
+
+.players span {
+  display: block;
+  color: var(--muted);
+}

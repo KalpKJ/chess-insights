@@ -5,6 +5,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import io.github.kalpkj.chessinsights.games.GameTotalsRepository;
+import io.github.kalpkj.chessinsights.players.ImportedPlayerRepository;
 
 /**
  * Answers requests for the home page.
@@ -19,13 +20,15 @@ class HomeController {
 
     private final DatabaseInfoRepository databaseInfo;
     private final GameTotalsRepository gameTotals;
+    private final ImportedPlayerRepository importedPlayers;
 
-    // Spring sees that this class needs a DatabaseInfoRepository and a
-    // GameTotalsRepository, finds the one class implementing each, and
-    // passes them in.
-    HomeController(DatabaseInfoRepository databaseInfo, GameTotalsRepository gameTotals) {
+    // Spring sees which repositories this class needs, finds the one class
+    // implementing each, and passes them in.
+    HomeController(DatabaseInfoRepository databaseInfo, GameTotalsRepository gameTotals,
+            ImportedPlayerRepository importedPlayers) {
         this.databaseInfo = databaseInfo;
         this.gameTotals = gameTotals;
+        this.importedPlayers = importedPlayers;
     }
 
     // Runs when the browser asks for "/", the home page.
@@ -34,6 +37,7 @@ class HomeController {
         // Hand the facts to the template under the name "db".
         model.addAttribute("db", databaseInfo.fetch());
         model.addAttribute("totals", gameTotals.fetch());
+        model.addAttribute("players", importedPlayers.findAll());
 
         // Show src/main/resources/templates/home.html.
         return "home";
