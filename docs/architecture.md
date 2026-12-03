@@ -47,6 +47,7 @@ only go one way: down.
 flowchart TB
     subgraph web ["Web layer: URLs, forms, templates"]
         homeC["HomeController"]
+        importC["ImportController"]
         gamesC["GamesController"]:::planned
         insightsC["InsightsController"]:::planned
         drillsC["DrillsController"]:::planned
@@ -71,7 +72,7 @@ flowchart TB
     chesscom["Chess.com API"]
 
     homeC --> homeR
-    gamesC -.-> importS
+    importC -- "GameImporter" --> importS
     importS --> client
     importS --> pgn
     importS --> gamesR
@@ -131,7 +132,7 @@ Every page in the app will follow this same path.
 | Services | Unit tests | Fakes for repositories, a stub for the Chess.com client | None |
 | The Chess.com client | Slice test (`@RestClientTest`) | A pretend Chess.com (`MockRestServiceServer`) answering with sample JSON; a spy instead of real waiting | None |
 | Repositories (the SQL) | Integration tests | None: the SQL is what's being tested | `chess_insights_test` |
-| The whole app | One smoke test: it starts | None | `chess_insights_test` |
+| The whole app | A smoke test (it starts), and one test through the real web server (session ids stay out of addresses) | None | `chess_insights_test` |
 
 Most tests are fast unit tests. Fewer tests are slow ones that need a
 database. That's the test pyramid.

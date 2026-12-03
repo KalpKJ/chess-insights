@@ -24,7 +24,7 @@ import io.github.kalpkj.chessinsights.importing.ImportSummary.FailedGame;
  * - games stored by an earlier import are recognised and left alone.
  */
 @Service
-public class GameImportService {
+public class GameImportService implements GameImporter {
 
     private final ChessComClient chessCom;
     private final PgnReader pgnReader;
@@ -36,10 +36,7 @@ public class GameImportService {
         this.games = games;
     }
 
-    /**
-     * @throws io.github.kalpkj.chessinsights.chesscom.ChessComPlayerNotFoundException if there's no such player
-     * @throws io.github.kalpkj.chessinsights.chesscom.ChessComUnavailableException if Chess.com can't be reached
-     */
+    @Override
     public ImportSummary importGames(String username) {
         int added = 0;
         int alreadyStored = 0;
