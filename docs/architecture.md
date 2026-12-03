@@ -52,6 +52,7 @@ flowchart TB
         gamesC["GamesController"]:::planned
         resultsC["ResultsController"]
         ratingsC["RatingsController<br/>+ RatingChart"]
+        openingsC["OpeningsController<br/>+ OpeningTable"]
         insightsC["More insight controllers"]:::planned
         drillsC["DrillsController"]:::planned
     end
@@ -68,6 +69,7 @@ flowchart TB
         playersR["ImportedPlayerRepository<br/>JdbcImportedPlayerRepository"]
         resultsR["ResultsRepository<br/>JdbcResultsRepository"]
         ratingsR["RatingsRepository<br/>JdbcRatingsRepository"]
+        openingsR["OpeningResultsRepository<br/>JdbcOpeningResultsRepository"]
         statsR["OpeningStatsRepository"]:::planned
         drillR["DrillRepository"]:::planned
     end
@@ -91,6 +93,8 @@ flowchart TB
     resultsC --> resultsR
     ratingsC --> playersR
     ratingsC --> ratingsR
+    openingsC --> playersR
+    openingsC --> openingsR
     insightsC -.-> statsR
     drillsC -.-> drillS
     drillS -.-> drillR
@@ -101,6 +105,7 @@ flowchart TB
     playersR --> db
     resultsR --> db
     ratingsR --> db
+    openingsR --> db
     statsR -.-> db
     drillR -.-> db
     client --> chesscom
