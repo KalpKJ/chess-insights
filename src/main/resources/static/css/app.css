@@ -139,3 +139,30 @@ button:focus-visible {
   display: block;
   color: var(--muted);
 }
+
+/* Tables of numbers: scroll sideways on a narrow screen rather than squash. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.results {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums; /* digits of equal width line up in columns */
+}
+
+.results th,
+.results td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.results thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.results .num {
+  text-align: right;
+}

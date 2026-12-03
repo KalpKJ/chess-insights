@@ -22,6 +22,11 @@
       <dd th:text="${#temporals.format(player.lastImportedAt(), 'd MMMM yyyy')}">2 December 2026</dd>
     </dl>
 
+    <h2>Insights</h2>
+    <ul>
+      <li><a th:href="@{/players/{username}/results(username=${player.username()})}">Results by colour and time control</a></li>
+    </ul>
+
     <p><a href="/import">Import again</a> to add newer games.</p>
   </main>
 </body>
