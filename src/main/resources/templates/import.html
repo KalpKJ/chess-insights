@@ -31,19 +31,19 @@
     </p>
 
     <section class="message" role="status" th:if="${summary}">
-      <p th:text="|Imported ${username}: ${summary.added() == 1 ? '1 new game' : summary.added() + ' new games'} added.|">
+      <p th:text="|Imported ${username}: ${summary.added() == 1 ? '1 new game' : #numbers.formatInteger(summary.added(), 1, 'COMMA') + ' new games'} added.|">
         Imported alice: 583 new games added.
       </p>
 
       <dl class="facts">
         <dt>Added</dt>
-        <dd th:text="${summary.added()}">583</dd>
+        <dd th:text="${#numbers.formatInteger(summary.added(), 1, 'COMMA')}">583</dd>
         <dt>Already stored</dt>
-        <dd th:text="${summary.alreadyStored()}">0</dd>
+        <dd th:text="${#numbers.formatInteger(summary.alreadyStored(), 1, 'COMMA')}">0</dd>
         <dt>Skipped</dt>
-        <dd th:text="|${summary.skipped()} (aborted games and chess variants)|">4 (aborted games and chess variants)</dd>
+        <dd th:text="|${#numbers.formatInteger(summary.skipped(), 1, 'COMMA')} (aborted games and chess variants)|">4 (aborted games and chess variants)</dd>
         <dt>Failed</dt>
-        <dd th:text="${summary.failed()}">0</dd>
+        <dd th:text="${#numbers.formatInteger(summary.failed(), 1, 'COMMA')}">0</dd>
       </dl>
 
       <!-- th:each repeats the <li> once per failed game. -->
