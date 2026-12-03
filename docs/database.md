@@ -244,11 +244,31 @@ handling White and Black separately.
 | `outcome` | `win` if `1-0`, `loss` if `0-1`, else `draw` | the reverse |
 | `ended_by`, `time_class`, `time_control`, `rated`, `ended_at` | same | same |
 
+## Materialized views
+
+### position_results (V15)
+
+For each imported player, colour and position **with that player to move**:
+how many of their games reached it, and the points they scored there (a win
+1, a draw ½). Leaks (#23) read it.
+
+| Column | Meaning |
+|---|---|
+| `player_id`, `color` | Whose games, and with which colour |
+| `position_id` | The position; with the player to move, so after Black's move (even ply) for White, after White's (odd ply) for Black |
+| `games` | Games that reached it; a game that comes back counts once |
+| `points` | Their points in those games |
+
+A materialized view is a query whose result is saved as a table. It isn't
+updated by itself: `PositionResultsRefresher` runs `REFRESH MATERIALIZED
+VIEW CONCURRENTLY` when an import announces new games (`GamesImported`).
+The UNIQUE index `position_results_key (player_id, color, position_id)`
+makes the concurrent refresh possible: pages keep reading the old rows
+while the new ones are worked out. 80,335 rows for 3,130 games.
+
 ## Not here yet, on purpose
 
 - **Indexes beyond the two the position graph needs.** V10 indexes
   `moves.to_position_id` and V11 `game_moves.move_id`, each justified by a
   before/after timing in [performance.md](performance.md). Others are added
   only when a measured query needs one.
-- **A game's opening.** The usual rule is "the last named position the
-  game passed through"; that query comes with the opening statistics in #20.

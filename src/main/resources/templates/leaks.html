@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|Leaks · ${player.username()} · Chess Insights|">Leaks · Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="page" th:with="name=${player.username()}">
+    <p><a href="/">Chess Insights</a> ›
+       <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
+    <h1>Leaks</h1>
+    <p th:text="|Positions where it was your move, reached in at least ${minGames} of your games, where you scored below your usual score with that colour. The cost is the points those games scored below your usual: 20 games at 30% instead of 50% cost 4 points.|">
+      Positions where it was your move...
+    </p>
+
+    <p th:if="${#lists.isEmpty(leaks.shown())}">No leaks: nowhere you reach often do you score below your usual.</p>
+
+    <th:block th:unless="${#lists.isEmpty(leaks.shown())}">
+      <p th:text="|The ${leaks.shown().size()} most costly of ${#numbers.formatInteger(leaks.total(), 1, 'COMMA')} leaks.|">
+        The 20 most costly of 268 leaks.
+      </p>
+      <div class="table-wrap">
+        <table class="results leaks">
+          <thead>
+            <tr>
+              <th scope="col">Position</th>
+              <th scope="col">Colour</th>
+              <th scope="col" class="num">Games</th>
+              <th scope="col" class="num">Score</th>
+              <th scope="col" class="num">Usually</th>
+              <th scope="col" class="num">Cost</th>
+              <th scope="col">Your move</th>
+              <th scope="col">See</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="leak : ${leaks.shown()}" th:with="moves=${leak.line().moves()}">
+              <td>
+                <span th:text="${leak.line().text()}">1. e4 e5</span>
+                <span class="leak-opening" th:if="${leak.line().opening() != null}" th:text="${leak.line().opening()}">King's Pawn Game</span>
+              </td>
+              <td th:text="${#strings.capitalize(leak.color())}">White</td>
+              <td class="num" th:text="${#numbers.formatInteger(leak.games(), 1, 'COMMA')}">20</td>
+              <td class="num" th:text="|${#numbers.formatDecimal(leak.score(), 1, 1)}%|">30.0%</td>
+              <td class="num" th:text="|${#numbers.formatDecimal(leak.overallScore(), 1, 1)}%|">50.0%</td>
+              <td class="num" th:text="${#numbers.formatDecimal(leak.cost(), 1, 1)}">4.0</td>
+              <td th:if="${leak.usualMove() != null}"
+                  th:text="|${leak.usualMove().san()}, ${#numbers.formatInteger(leak.usualMove().games(), 1, 'COMMA')} of ${#numbers.formatInteger(leak.games(), 1, 'COMMA')}|">Nf3, 12 of 20</td>
+              <td th:unless="${leak.usualMove() != null}">Every game ended here</td>
+              <td class="leak-links">
+                <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${moves})}">Tree</a>
+                <a th:href="@{/players/{username}/games(username=${name},color=${leak.color()},moves=${moves})}">Games</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </th:block>
+  </main>
+</body>
+</html>

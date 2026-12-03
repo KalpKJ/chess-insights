@@ -32,6 +32,11 @@ public record Line(long positionId, String fen, String opening, List<TreeStep> s
         return join(Stream.concat(steps.stream().map(TreeStep::uci), Stream.of(uci)));
     }
 
+    /** The moves as written down: "1. e4 e5 2. Nf3". */
+    public String text() {
+        return steps.stream().map(TreeStep::label).collect(Collectors.joining(" "));
+    }
+
     /** The address's moves for this position. */
     public String moves() {
         return join(steps.stream().map(TreeStep::uci));

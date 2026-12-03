@@ -49,12 +49,12 @@ flowchart TB
         homeC["HomeController"]
         importC["ImportController"]
         playerC["PlayerController"]
-        gamesC["GamesController"]:::planned
+        gamesC["GamesController"]
         resultsC["ResultsController"]
         ratingsC["RatingsController<br/>+ RatingChart"]
         openingsC["OpeningsController<br/>+ OpeningTable"]
         treeC["OpeningTreeController"]
-        insightsC["More insight controllers"]:::planned
+        leaksC["LeaksController"]
         drillsC["DrillsController"]:::planned
     end
 
@@ -72,7 +72,9 @@ flowchart TB
         ratingsR["RatingsRepository<br/>JdbcRatingsRepository"]
         openingsR["OpeningResultsRepository<br/>JdbcOpeningResultsRepository"]
         treeR["OpeningTreeRepository<br/>JdbcOpeningTreeRepository"]
-        statsR["OpeningStatsRepository"]:::planned
+        leaksR["LeaksRepository<br/>JdbcLeaksRepository"]
+        gamesListR["GamesRepository<br/>JdbcGamesRepository"]
+        refresher["PositionResultsRefresher"]
         drillR["DrillRepository"]:::planned
     end
 
@@ -99,7 +101,12 @@ flowchart TB
     openingsC --> openingsR
     treeC --> playersR
     treeC --> treeR
-    insightsC -.-> statsR
+    leaksC --> playersR
+    leaksC --> leaksR
+    gamesC --> playersR
+    gamesC --> treeR
+    gamesC --> gamesListR
+    importS -- "GamesImported (event)" --> refresher
     drillsC -.-> drillS
     drillS -.-> drillR
 
@@ -111,7 +118,9 @@ flowchart TB
     ratingsR --> db
     openingsR --> db
     treeR --> db
-    statsR -.-> db
+    leaksR --> db
+    gamesListR --> db
+    refresher --> db
     drillR -.-> db
     client --> chesscom
     pgn --> chesslib

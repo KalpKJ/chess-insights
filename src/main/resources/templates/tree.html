@@ -33,6 +33,9 @@
       </th:block>
     </nav>
     <p class="tree-opening" th:if="${line.opening() != null}" th:text="${line.opening()}">King's Pawn Game</p>
+    <p th:unless="${#lists.isEmpty(line.steps())}">
+      <a th:href="@{/players/{username}/games(username=${name},color=${color},moves=${line.moves()})}">Show the games that reached this position</a>
+    </p>
 
     <h2 th:text="${mine} ? 'Your moves' : 'Their replies'">Your moves</h2>
     <p th:if="${#lists.isEmpty(moves)}"
