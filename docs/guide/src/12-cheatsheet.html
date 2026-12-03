@@ -63,8 +63,10 @@ git branch -d feature/home-database-size</code></pre>
   <pre data-label="Inside psql"><code class="lang-sql">\dt                                   -- list tables
 \d games                              -- one table in detail
 SELECT version, description, installed_on FROM flyway_schema_history;
-SELECT * FROM player_games LIMIT 10;  -- once games exist
+SELECT * FROM player_games LIMIT 10;  -- your games, from each side
+EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step took
 \q                                    -- quit</code></pre>
+  <pre data-label="Time a query the project's way (warm-up, then the median of 7)"><code class="lang-sh">python scripts/measure.py scripts/queries/leaks.sql</code></pre>
 
   <h3>Troubleshooting</h3>
   <div class="tw"><table>

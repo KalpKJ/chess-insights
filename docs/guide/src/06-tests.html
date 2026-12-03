@@ -3,14 +3,14 @@
     <span class="icon" aria-hidden="true">🧪</span>
     <div class="num">Chapter 6</div>
     <h2>Tests: what they are, how they're written, how to run them</h2>
-    <p>All 146 tests explained: the kinds, the tools, test doubles, test-driven development as it happened in your commits, and exactly what to type and what you'll see.</p>
+    <p>All 295 tests explained: the kinds, the tools, test doubles, test-driven development as it happened in your commits, and exactly what to type and what you'll see.</p>
     <label class="mark"><input type="checkbox"> I've read this chapter</label>
   </div>
 
   <h3>What a test is</h3>
   <p>A <b>test</b> is a small program that uses your real code and checks that the result is what it should be. If it is, the test <b>passes</b> (green). If not, it <b>fails</b> (red) and says what it expected and what it got.</p>
   <div class="box plain"><span class="tag">In plain words</span>
-    <p>A smoke alarm. You install it once; after that it checks for smoke all day without you thinking about it, and shouts the moment something's wrong. 146 tests = 146 smoke alarms, each watching one specific thing, all checked in about a minute whenever you ask.</p>
+    <p>A smoke alarm. You install it once; after that it checks for smoke all day without you thinking about it, and shouts the moment something's wrong. 295 tests = 295 smoke alarms, each watching one specific thing, all checked in about a minute whenever you ask.</p>
   </div>
   <p>Why it's worth writing them:</p>
   <ol>
@@ -64,15 +64,15 @@ void givesTheTemplateTheDatabaseInfo() {
       <text x="625" y="292" text-anchor="end" font-size="12" fill="#8e9aad" opacity="0">.</text>
       <text x="15" y="292" font-size="12" fill="#8e9aad"></text>
     </svg>
-    <figcaption>The test pyramid: many fast tests at the bottom, few slow ones at the top. (Our counts are still heavy in the middle: half the tests check the database's own rules, because Sprint 1 was database design. Sprint 2 added 36 fast unit tests at the bottom.)</figcaption>
+    <figcaption>The test pyramid: many fast tests at the bottom, few slow ones at the top. (Ours is heaviest in the middle: 133 of 295 tests run real SQL against PostgreSQL, because this project is mostly SQL, and SQL is never tested with a double. Sprints 2 and 3 added 75 fast unit tests at the bottom.)</figcaption>
   </figure>
   <div class="tw"><table>
     <tr><th>Kind</th><th>Starts</th><th>Speed</th><th>Our tests</th><th>Count</th></tr>
-    <tr><td><span class="pill p-green">Unit</span></td><td>Nothing: plain Java objects</td><td>~0.1 s</td><td><code>HomeControllerTest</code>, <code>ChesslibPgnReaderTest</code>, <code>GameImportServiceTest</code></td><td>3 + 12 + 21</td></tr>
-    <tr><td><span class="pill p-blue">Slice</span></td><td>One part of the app: the web layer and templates, or the HTTP client</td><td>~0.5 s</td><td><code>HomePageTest</code>, <code>ImportPageTest</code>, <code>HttpChessComClientTest</code></td><td>6 + 16 + 9</td></tr>
-    <tr><td><span class="pill p-violet">Integration</span></td><td>The database layer + real PostgreSQL</td><td>~0.5 s each</td><td><code>JdbcDatabaseInfoRepositoryTest</code>, <code>GamesSchemaTest</code>, <code>PositionsSchemaTest</code>, <code>OpeningsSchemaTest</code>, <code>JdbcGameRepositoryTest</code>, <code>JdbcGameTotalsRepositoryTest</code></td><td>1 + 14 + 34 + 14 + 9 + 3</td></tr>
-    <tr><td><span class="pill p-amber">Whole app</span></td><td>Everything</td><td>~3 s</td><td><code>ChessInsightsApplicationTest</code>, <code>DatabaseMigrationsTest</code>, <code>SessionTrackingTest</code> (with the real web server)</td><td>1 + 2 + 1</td></tr>
-    <tr><th colspan="4">Total</th><th>146</th></tr>
+    <tr><td><span class="pill p-green">Unit</span></td><td>Nothing: plain Java objects</td><td>~0.1 s</td><td>The import's rules (<code>GameImportServiceTest</code>), reading PGN, and the insights' arithmetic: <code>PercentagesTest</code>, <code>RatingChartTest</code>, <code>OpeningTableTest</code>, <code>LineTest</code>, <code>LeakTest</code>…</td><td>75</td></tr>
+    <tr><td><span class="pill p-blue">Slice</span></td><td>One part of the app: the web layer and templates, or the HTTP client</td><td>~0.5 s</td><td>Every page with stubs behind it (<code>HomePageTest</code>, <code>ImportPageTest</code>, <code>PlayerPageTest</code>, <code>ResultsPageTest</code> … <code>LeaksPageTest</code>, <code>GamesPageTest</code>) and <code>HttpChessComClientTest</code></td><td>82</td></tr>
+    <tr><td><span class="pill p-violet">Integration</span></td><td>The database layer + real PostgreSQL</td><td>~0.5 s each</td><td>The schema tests (<code>GamesSchemaTest</code>, <code>PositionsSchemaTest</code>, <code>OpeningsSchemaTest</code>, <code>NamedPositionsTest</code>, <code>PositionGraphIndexesTest</code>), the materialized view (<code>PositionResultsTest</code>), and every <code>Jdbc…RepositoryTest</code></td><td>133</td></tr>
+    <tr><td><span class="pill p-amber">Whole app</span></td><td>Everything</td><td>~3 s</td><td><code>ChessInsightsApplicationTest</code>, <code>DatabaseMigrationsTest</code>, <code>SessionTrackingTest</code> (with the real web server), <code>PositionResultsRefreshWiringTest</code> (an event really reaches its listener)</td><td>5</td></tr>
+    <tr><th colspan="4">Total</th><th>295</th></tr>
   </table></div>
 
   <h4>Unit: HomeControllerTest</h4>
@@ -141,7 +141,7 @@ void acceptsEveryKindOfSanMove(String san) { ... }</code></pre>
     <tr><td><b>Dummy</b></td><td>Passed in only because a method needs an argument. Never actually used.</td><td>None yet</td></tr>
     <tr><td><b>Stub</b></td><td>Returns canned answers. No logic of its own.</td><td><code>StubDatabaseInfoRepository</code>: returns whatever <code>DatabaseInfo</code> it was given. Also <code>StubChessComClient</code> (games the test sets up) and <code>StubGameImporter</code> (a summary or an exception the test chooses)</td></tr>
     <tr><td><b>Fake</b></td><td>Really works, but in a simpler way.</td><td><code>FakeGameRepository</code>: stores games in a Java <code>Map</code> instead of a table, and like the real one says "already stored" the second time</td></tr>
-    <tr><td><b>Spy</b></td><td>A real or stub object that also records how it was called.</td><td><code>SleeperSpy</code>: when the Chess.com client is told to wait 2 seconds, the spy writes down "2 s" instead of waiting, so the retry tests run instantly</td></tr>
+    <tr><td><b>Spy</b></td><td>A real or stub object that also records how it was called.</td><td><code>SleeperSpy</code>: when the Chess.com client is told to wait 2 seconds, the spy writes down "2 s" instead of waiting, so the retry tests run instantly. <code>RecordingEventPublisher</code> keeps every announcement the import makes. <code>@MockitoSpyBean</code> wraps a real Spring bean so a test can ask whether it was called (<code>PositionResultsRefreshWiringTest</code>)</td></tr>
     <tr><td><b>Mock</b></td><td>Checks that specific calls happened, with specific arguments.</td><td>None so far. <code>MockRestServiceServer</code> is closer to a fake web server: it answers the client's requests with saved JSON</td></tr>
   </table></div>
   <pre data-label="src/test/java/.../home/StubDatabaseInfoRepository.java"><code class="lang-java">class StubDatabaseInfoRepository implements DatabaseInfoRepository {
@@ -213,6 +213,11 @@ void acceptsEveryKindOfSanMove(String san) { ... }</code></pre>
     <tr><th>Broken on purpose</th><th>Tests that failed</th></tr>
     <tr><td>The rule that skips aborted games, removed</td><td>exactly <code>skipsAbortedGames</code></td></tr>
     <tr><td><code>strip()</code> removed from the import form's username</td><td>exactly <code>ignoresSpacesAroundTheUsername</code></td></tr>
+    <tr><td>Percentages: the step that hands out the missing points, removed</td><td>6 tests, including the one that checks all 29,790 combinations (lesson 15)</td></tr>
+    <tr><td>Each day's <i>first</i> game instead of its last</td><td>exactly the 2 tests about picking the day's game (lesson 16)</td></tr>
+    <tr><td>A game's <i>first</i> named position instead of its deepest</td><td>3 query tests (lesson 17)</td></tr>
+    <tr><td><code>count(...)</code> instead of <code>count(DISTINCT ...)</code> in the tree</td><td>exactly the repeated-position test (lesson 18)</td></tr>
+    <tr><td><code>@EventListener</code> removed from the refresher</td><td>exactly the wiring test (lesson 19)</td></tr>
   </table></div>
   <p>If <i>no</i> test fails, that part of the code isn't really tested. If <i>many</i> fail, the tests overlap and one change costs many fixes. Exactly the one test you'd expect is the best answer.</p>
   <div class="box remember"><span class="tag">Remember: a test that passes for the wrong reason is worse than no test</span>
@@ -246,7 +251,7 @@ mvn test</code></pre>
   ... one block per test class ...
 [INFO] Results:
 [INFO]
-[INFO] Tests run: 146, Failures: 0, Errors: 0, Skipped: 0                 ← the summary line
+[INFO] Tests run: 295, Failures: 0, Errors: 0, Skipped: 0                 ← the summary line
 [INFO]
 [INFO] BUILD SUCCESS                                                        ← all good
 [INFO] Total time:  41.2 s</code></pre>
@@ -266,7 +271,7 @@ Expected: a string containing "not_the_db"
      but: was "&lt;!doctype html&gt; ... test_db ..."
 	at ...HomePageTest.showsTheDatabaseFactsOnThePage(HomePageTest.java:36)
 ...
-[ERROR] Tests run: 146, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Tests run: 295, Failures: 1, Errors: 0, Skipped: 0
 [INFO] BUILD FAILURE</code></pre>
   <p>How to read it:</p>
   <ol>

@@ -130,7 +130,12 @@
     <tr><td><code>th:block</code></td><td>Groups elements under one <code>th:if</code>; leaves no tag of its own in the page</td></tr>
     <tr><td><code>|Imported ${username}: ...|</code></td><td>Literal substitution: text with values mixed in</td></tr>
     <tr><td><code>#numbers.formatInteger(n, 1, 'COMMA')</code></td><td>Writes 3130 as 3,130</td></tr>
+    <tr><td><code>#numbers.formatDecimal(score, 1, 1)</code></td><td>One decimal place: 49.9</td></tr>
+    <tr><td><code>th:with="shares=${row.percentages()}"</code></td><td>Works a value out once and names it, for the elements inside</td></tr>
+    <tr><td><code>th:each="step, at : ${line.steps()}"</code> and <code>${at.last}</code></td><td>A loop with a second name for its status: is this the first, the last, which number</td></tr>
+    <tr><td><code>@{/players/{username}/tree(username=${name},moves=${m})}</code></td><td>Builds an address: fills <code>{username}</code> in the path, adds the rest as <code>?moves=…</code>, and escapes both</td></tr>
   </table></div>
+  <p>Thymeleaf 3.1 refuses <code>T(SomeClass).CONSTANT</code> (reaching a static field from a template) for safety, which is why <code>RatingChart</code> has small getters like <code>plotLeft()</code> instead (lesson 16).</p>
   <p>The text inside the tag (like <code>chess_insights</code> in <code>&lt;dd th:text="..."&gt;chess_insights&lt;/dd&gt;</code>) is a placeholder that's thrown away. It just makes the file look sensible when opened directly in a browser. Thymeleaf also <b>escapes</b> values: if a username contained <code>&lt;script&gt;</code>, it would be shown as text, not run. That protects against cross-site scripting.</p>
 
   <h3>New in Sprint 2</h3>
@@ -149,7 +154,22 @@
     <tr><td>Compact constructor</td><td><code>public ImportSummary { failures = List.copyOf(failures); }</code> runs when a record is made, here to keep an unchangeable copy of the list</td><td><code>ImportSummary</code> (lesson 10)</td></tr>
   </table></div>
 
+  <h3>New in Sprint 3</h3>
+  <p>The insights mostly added SQL, but a few Java and Spring pieces came with them.</p>
+  <div class="tw"><table>
+    <tr><th>Piece</th><th>What it does</th><th>Where</th></tr>
+    <tr><td><code>@GetMapping("/players/{username}")</code> and <code>@PathVariable</code></td><td>Part of the address becomes a parameter: <code>/players/Kalp1610</code> calls the method with <code>"Kalp1610"</code></td><td><code>PlayerController</code> (lesson 14)</td></tr>
+    <tr><td><code>@RequestParam(required = false)</code>, <code>defaultValue = ""</code></td><td>An optional <code>?name=value</code> in the address: <code>null</code> or a default when it's missing</td><td><code>OpeningsController</code>, <code>OpeningTreeController</code></td></tr>
+    <tr><td><code>new ModelAndView("player-not-found", HttpStatus.NOT_FOUND)</code></td><td>A template, its values and a status code in one: a friendly page that still answers 404</td><td>every player page (lesson 14)</td></tr>
+    <tr><td><code>Optional</code>, <code>map</code>, <code>orElseGet</code></td><td>"A value, or nothing", without <code>null</code> checks: what to do with a player, what to do if there isn't one</td><td><code>findByUsername</code> (lesson 14)</td></tr>
+    <tr><td><code>java.time.Clock</code> as a dependency</td><td>The time, handed in like any other helper, so a test can stop it at one moment</td><td><code>GameImportService</code> (lesson 14)</td></tr>
+    <tr><td><code>Comparator.comparingInt(...).reversed().thenComparing(...)</code></td><td>Sorting by one thing, then another to break ties</td><td><code>OpeningSort</code> (lesson 17)</td></tr>
+    <tr><td><code>ApplicationEventPublisher</code> and <code>@EventListener</code></td><td>One class announces an event; Spring delivers it to every method listening for that type. The announcer doesn't know who listens</td><td><code>GameImportService</code> → <code>PositionResultsRefresher</code> (lesson 19)</td></tr>
+    <tr><td><code>enum</code> with fields</td><td><code>OpeningSort.GAMES</code> and <code>SCORE</code>, each carrying its own sort order</td><td><code>OpeningSort</code> (lesson 17)</td></tr>
+  </table></div>
+
   <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">The import announces <code>GamesImported</code> instead of calling the refresher. What does that buy?</p><button type="button">Show answer</button><div class="a"><p>The import (package <code>importing</code>) doesn't depend on the insights at all. Anything that needs to react to new games can listen without the import changing. Spring delivers the event to every <code>@EventListener</code> method that takes that type.</p></div></div>
   <div class="quiz"><p class="q">Saving a game writes to four tables. What does <code>@Transactional</code> guarantee if the third write fails?</p><button type="button">Show answer</button><div class="a"><p>The first two writes are undone too (rolled back), so the database never holds half a game. Either all four tables get their rows, or none do.</p></div></div>
   <div class="quiz"><p class="q">What would happen if you deleted <code>@Repository</code> from <code>JdbcDatabaseInfoRepository</code>?</p><button type="button">Show answer</button><div class="a"><p>Spring would no longer create it as a bean, so nothing would implement <code>DatabaseInfoRepository</code>. <code>HomeController</code>'s constructor would have nothing to receive, and the app would refuse to start. The smoke test would fail.</p></div></div>
   <div class="quiz"><p class="q">What's the difference between <code>mvn test</code> and <code>mvn verify</code>?</p><button type="button">Show answer</button><div class="a"><p><code>verify</code> is a later phase: it does everything <code>test</code> does, then packages the app into a jar and runs final checks. CI uses <code>verify</code> to prove the app also packages correctly.</p></div></div>

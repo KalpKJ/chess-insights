@@ -129,7 +129,7 @@ String home(Model model) {
   </figure>
   <p>There's deliberately no separate JavaScript front-end program: the server sends finished HTML pages. That's the KISS principle (keep it simple): one language, one program, no API layer to keep in sync.</p>
   <h4>Zoom level 3: components (inside the web app)</h4>
-  <p>This is the layers picture again, with real classes. Built so far: <code>HomeController</code> and <code>ImportController</code> (web); <code>GameImportService</code> (the rules); <code>DatabaseInfoRepository</code>, <code>GameTotalsRepository</code> and <code>GameRepository</code> (data); and two helpers beside the layers, <code>ChessComClient</code> (talks to Chess.com) and <code>PgnReader</code> (reads a game's moves, using the chesslib library). In <code>docs/architecture.md</code> the ones still planned are drawn with dashed borders: <code>InsightsController</code>, <code>OpeningStatsRepository</code>, <code>DrillScheduler</code> and more. Each appears in the sprint that needs it.</p>
+  <p>This is the layers picture again, with real classes. Built so far, in the web layer: <code>HomeController</code>, <code>ImportController</code>, <code>PlayerController</code> and one controller per insight page (<code>ResultsController</code>, <code>RatingsController</code>, <code>OpeningsController</code>, <code>OpeningTreeController</code>, <code>LeaksController</code>, <code>GamesController</code>). One service with real rules, <code>GameImportService</code>. In the data layer, one repository interface per question the app asks, each with a <code>Jdbc…</code> class holding its SQL. Beside the layers: <code>ChessComClient</code> (talks to Chess.com), <code>PgnReader</code> (reads a game's moves, using the chesslib library) and <code>PositionResultsRefresher</code> (keeps a saved summary up to date after each import). In <code>docs/architecture.md</code> the ones still planned are drawn with dashed borders: <code>DrillsController</code>, <code>DrillScheduler</code>, <code>DrillRepository</code>. Each appears in the sprint that needs it.</p>
   <h4>The import, from button to database</h4>
   <figure class="fig">
     <div class="flow">
@@ -149,6 +149,23 @@ String home(Model model) {
     </div>
     <figcaption>One import. The service only knows the three helpers by their interfaces, which is why its tests can swap in a stub Chess.com and a fake repository (chapter 6). The redirect at the end is Post/Redirect/Get: reloading the page shows the result again instead of importing again (lesson 11).</figcaption>
   </figure>
+  <h4>An insight page, from address to table</h4>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--amber)"><b>Browser</b><code>GET /players/Kalp1610/leaks</code></div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--pink)"><b>LeaksController</b>is this an imported player? If not: 404</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--blue)"><b>LeaksRepository</b>one SQL query, under 100 ms</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--cyan)"><b>PostgreSQL</b>groups, filters, sorts your games</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>leaks.html</b>Thymeleaf fills in the table</div>
+    </div>
+    <figcaption>Every insight works this way: the address names the player (and sometimes a position, as moves: <code>?moves=e2e4,e7e5</code>), the controller checks the player was imported, one repository method runs one query, and a template turns the rows into a page. The work is in the SQL; the Java around it is short.</figcaption>
+  </figure>
+  <p>After an import that added games, one more thing happens: the import <b>announces</b> it (a Spring event, <code>GamesImported</code>), and <code>PositionResultsRefresher</code>, which listens for that announcement, brings the saved summary the leaks read up to date. The import doesn't know who's listening (lesson 19).</p>
+
   <h4>Zoom level 4: a sequence (one request in time order)</h4>
   <p>The request journey above <i>is</i> the sequence diagram, drawn as a list. In <code>docs/architecture.md</code> it's drawn with lifelines (one vertical line per participant, arrows between them in time order).</p>
 
@@ -167,7 +184,7 @@ No active profile set, falling back to 1 default profile       ← normal mode, 
 Tomcat initialized with port 8080 (http)                        ← the web server is ready
 HikariPool-1 - Start completed.                                 ← database connections opened
 Database: jdbc:postgresql://localhost:5432/chess_insights       ← Flyway connects...
-Successfully validated 9 migrations                             ← ...checks the .sql files...
+Successfully validated 15 migrations                            ← ...checks the .sql files...
 Schema "public" is up to date. No migration necessary.          ← ...nothing new to apply
 Tomcat started on port 8080 (http) with context path '/'        ← now answering requests
 Started ChessInsightsApplication in 2.044 seconds               ← ready</code></pre>
