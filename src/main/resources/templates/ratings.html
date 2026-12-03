@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|Rating · ${player.username()} · Chess Insights|">Rating · Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="page">
+    <p><a href="/">Chess Insights</a> ›
+       <a th:href="@{/players/{username}(username=${player.username()})}" th:text="${player.username()}">Alice_Test</a></p>
+    <h1>Rating over time</h1>
+    <p>One point per day you played: your rating after your last game of the day.
+       Point at a day to see its rating.</p>
+
+    <p th:if="${#lists.isEmpty(panels)}">No games yet.</p>
+
+    <section class="rating-panel" th:each="panel : ${panels}" th:with="chart=${panel.chart()}">
+      <h2 th:text="${#strings.capitalize(panel.timeClass())}">Blitz</h2>
+      <p class="best" th:text="|Best ${#numbers.formatInteger(panel.best().rating(), 1, 'COMMA')}, on ${#temporals.format(panel.best().day(), 'd MMMM yyyy')}|">
+        Best 1,523, on 12 November 2026</p>
+
+      <!-- An SVG picture, drawn from the positions RatingChart worked out.
+           viewBox is its own coordinate space; CSS scales it to the page's width. -->
+      <svg class="rating-chart" th:attr="viewBox=${chart.viewBox()}"
+           role="img" th:aria-label="|${#strings.capitalize(panel.timeClass())} rating by day. The same numbers are in the table below.|">
+        <g class="grid">
+          <th:block th:each="tick : ${chart.yTicks()}">
+            <line th:x1="${chart.plotLeft()}"
+                  th:x2="${chart.plotRight()}"
+                  th:y1="${tick.y()}" th:y2="${tick.y()}"/>
+            <text class="tick" th:x="${chart.plotLeft() - 8}" th:y="${tick.y()}"
+                  text-anchor="end" dominant-baseline="middle"
+                  th:text="${#numbers.formatInteger(tick.rating(), 1, 'COMMA')}">1,500</text>
+          </th:block>
+          <th:block th:each="year : ${chart.xTicks()}">
+            <line class="year" th:x1="${year.x()}" th:x2="${year.x()}"
+                  th:y1="${chart.plotTop()}" th:y2="${chart.plotBottom()}"/>
+            <text class="tick" th:x="${year.x()}" th:y="${chart.plotBottom() + 18}" text-anchor="middle"
+                  th:text="${year.label()}">2026</text>
+          </th:block>
+        </g>
+
+        <polyline class="line" th:points="${chart.line()}"/>
+
+        <!-- The latest day: a dot, with its rating written beside it. -->
+        <circle class="end" th:cx="${chart.latest().x()}" th:cy="${chart.latest().y()}" r="4"/>
+        <text class="end-label" th:x="${chart.latest().x() + 8}" th:y="${chart.latest().y()}" dominant-baseline="middle"
+              th:text="${#numbers.formatInteger(chart.latest().rating(), 1, 'COMMA')}">1,490</text>
+
+        <!-- One invisible, generous hit area per day. Its <title> is the
+             browser's own tooltip, and what a screen reader reads. -->
+        <circle class="hit" th:each="dot : ${chart.dots()}" th:cx="${dot.x()}" th:cy="${dot.y()}" r="8"><title
+          th:text="|${#temporals.format(dot.day(), 'd MMMM yyyy')}: ${#numbers.formatInteger(dot.rating(), 1, 'COMMA')}|">14 November 2026: 1,490</title></circle>
+      </svg>
+
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table-wrap">
+          <table class="results">
+            <thead><tr><th scope="col">Day</th><th scope="col" class="num">Rating</th></tr></thead>
+            <tbody>
+              <tr th:each="dot : ${chart.dots()}">
+                <td th:text="${#temporals.format(dot.day(), 'd MMMM yyyy')}">12 November 2026</td>
+                <td class="num" th:text="${#numbers.formatInteger(dot.rating(), 1, 'COMMA')}">1,523</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
