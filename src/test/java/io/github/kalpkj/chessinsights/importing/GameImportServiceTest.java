@@ -35,6 +35,7 @@ class GameImportServiceTest {
 
     private final FakeGameRepository repository = new FakeGameRepository();
     private final FakeImportedPlayerRepository importedPlayers = new FakeImportedPlayerRepository();
+    private final RecordingEventPublisher events = new RecordingEventPublisher();
 
     // --- importing ---
 
@@ -220,6 +221,28 @@ class GameImportServiceTest {
     }
 
     @Test
+    void announcesThatGamesWereAddedOnceTheyAreSaved() {
+        StubChessComClient chessCom = new StubChessComClient("alice_test")
+                .with(OCTOBER, game(1, "win", "resigned"), game(2, "resigned", "win"));
+
+        service(chessCom).importGames("alice_test");
+
+        assertThat(events.published()).containsExactly(new GamesImported("alice_test", 2));
+    }
+
+    @Test
+    void announcesNothingWhenNoGameWasAdded() {
+        StubChessComClient chessCom = new StubChessComClient("alice_test")
+                .with(OCTOBER, game(1, "win", "resigned"));
+        service(chessCom).importGames("alice_test");
+        events.clear();
+
+        service(chessCom).importGames("alice_test");  // the same game again
+
+        assertThat(events.published()).isEmpty();
+    }
+
+    @Test
     void reportsAPlayerWhoDoesNotExist() {
         GameImportService service = service(new StubChessComClient("alice_test"));
 
@@ -231,7 +254,7 @@ class GameImportServiceTest {
 
     private GameImportService service(StubChessComClient chessCom) {
         return new GameImportService(chessCom, new ChesslibPgnReader(), repository, importedPlayers,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                Clock.fixed(NOW, ZoneOffset.UTC), events);
     }
 
     private static ChessComPlayer player(String uuid, String username, int rating) {

@@ -94,6 +94,14 @@ class OpeningTreePageTest {
     }
 
     @Test
+    void linksToTheGamesThatReachedThePosition() throws Exception {
+        tree.willReturn(Optional.of(AFTER_E4_E5), List.of());
+
+        mvc.perform(get("/players/Alice_Test/tree").param("moves", "e2e4,e7e5"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/games?color=white&amp;moves=e2e4,e7e5\"")));
+    }
+
+    @Test
     void offersTheOtherColourForTheSamePosition() throws Exception {
         mvc.perform(get("/players/Alice_Test/tree"))
                 .andExpect(content().string(containsString("href=\"/players/Alice_Test/tree?color=black&amp;moves=\"")));
