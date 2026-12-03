@@ -41,6 +41,8 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Results by opening](../scripts/queries/results-by-opening.sql) | #20 | 33 ms | indexes from the 372 named positions back to their games (V13); whole `games` table for the player's side |
 | [Opening tree: walk a line](../scripts/queries/opening-tree-line.sql) | #22 | 0.3 ms | a recursive query: one `one_row_per_move` index lookup per move |
 | [Opening tree: moves from a position](../scripts/queries/opening-tree-moves.sql) | #22 | 19 ms | the starting position, the busiest there is (1,569 games as White; 18.6 ms as Black): `one_row_per_move`, then `game_moves_move_id` (V11) |
+| [Leaks](../scripts/queries/leaks.sql) | #23 | 35 ms | the saved `position_results` view (V15), then two `LATERAL` lookups for each of the 20 leaks shown |
+| [Games behind a position](../scripts/queries/games-behind-a-position.sql) | #23 | 18 ms | after 1.e4 as Black, the busiest Black position (1,143 games): V10 and V11 indexes backwards |
 
 ## Indexes, and the timings that justified them
 
@@ -122,6 +124,28 @@ runs with the trigger on and off:
 
 At most about 8 ms a game (the runs overlap a lot): roughly 25 seconds more
 for a 3,130-game history.
+
+### V15: saving the results per position (#23)
+
+A leak needs, for every position a player reaches with them to move, their
+games and points there. Measured on 3 December 2026 (3,130 games):
+
+| Version | Median | Why |
+|---|---|---|
+| Work it out from `game_moves` on every visit | 450 ms (up to 1,070 ms) | Reads the 92,828 plies with the player to move, then sorts them, spilling to disk |
+| The same with 32 MB of `work_mem` and no nested loops (a test only) | 300 ms | Tuning can't remove the work itself |
+| Start from the 928 positions reached 5+ times (a materialized list) | 237 ms | Those are the early positions, reached by hundreds of games each: most of the same rows |
+| **V15: `position_results`, refreshed after each import** | **11 ms** (35 ms with the line and usual move for 20 leaks) | The answer is saved; the page reads 80,335 small rows instead of re-deriving them |
+
+Every version returned the same leaks (same checksum).
+
+**The cost**: the view is worked out again after an import adds games.
+`REFRESH MATERIALIZED VIEW CONCURRENTLY` took 1.0 and 1.3 s (one run 3.9 s);
+a plain `REFRESH` takes 0.4 s but makes pages wait until it's done. An
+import of new games already takes minutes, so the concurrent refresh adds a
+little to a slow thing and nothing to a fast one. If the app ever had many
+players, refreshing everything for one player's import would be the first
+thing to change.
 
 ## Correction
 
