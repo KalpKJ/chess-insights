@@ -30,10 +30,40 @@
       Chess.com has no player called nobody.
     </p>
 
-    <p class="message" role="status" th:if="${summary}"
-       th:text="|Imported ${username}: ${summary.added() == 1 ? '1 new game' : summary.added() + ' new games'} added.|">
-      Imported alice: 583 new games added.
-    </p>
+    <section class="message" role="status" th:if="${summary}">
+      <p th:text="|Imported ${username}: ${summary.added() == 1 ? '1 new game' : summary.added() + ' new games'} added.|">
+        Imported alice: 583 new games added.
+      </p>
+
+      <dl class="facts">
+        <dt>Added</dt>
+        <dd th:text="${summary.added()}">583</dd>
+        <dt>Already stored</dt>
+        <dd th:text="${summary.alreadyStored()}">0</dd>
+        <dt>Skipped</dt>
+        <dd th:text="|${summary.skipped()} (aborted games and chess variants)|">4 (aborted games and chess variants)</dd>
+        <dt>Failed</dt>
+        <dd th:text="${summary.failed()}">0</dd>
+      </dl>
+
+      <!-- th:each repeats the <li> once per failed game. -->
+      <th:block th:if="${summary.failed() > 0}">
+        <h2 th:text="${summary.failed() == 1 ? '1 game couldn’t be imported' : summary.failed() + ' games couldn’t be imported'}">
+          2 games couldn’t be imported
+        </h2>
+        <ul class="failures">
+          <li th:each="failure : ${summary.failures()}">
+            <!-- Only a chess.com address becomes a link: one from anywhere else
+                 (javascript:..., say) could run script when clicked. -->
+            <a th:if="${#strings.startsWith(failure.url(), 'https://www.chess.com/')}"
+               th:href="${failure.url()}" th:text="${failure.url()}">https://www.chess.com/game/live/2</a>
+            <code th:unless="${#strings.startsWith(failure.url(), 'https://www.chess.com/')}"
+                  th:text="${failure.url()}">address</code>
+            <span th:text="${failure.reason()}">Illegal move</span>
+          </li>
+        </ul>
+      </th:block>
+    </section>
   </main>
 </body>
 </html>
