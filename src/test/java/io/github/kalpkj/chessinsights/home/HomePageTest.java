@@ -76,6 +76,14 @@ class HomePageTest {
     }
 
     @Test
+    void groupsTheThousandsInALargeCount() throws Exception {
+        totals.willReturn(new GameTotals(3130, Instant.parse("2026-11-15T12:00:00Z")));
+
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("3,130 games")));
+    }
+
+    @Test
     void saysOneGameNotOneGames() throws Exception {
         totals.willReturn(new GameTotals(1, Instant.parse("2026-11-15T12:00:00Z")));
 
