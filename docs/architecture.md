@@ -48,6 +48,7 @@ flowchart TB
     subgraph web ["Web layer: URLs, forms, templates"]
         homeC["HomeController"]
         importC["ImportController"]
+        playerC["PlayerController"]
         gamesC["GamesController"]:::planned
         insightsC["InsightsController"]:::planned
         drillsC["DrillsController"]:::planned
@@ -62,6 +63,7 @@ flowchart TB
         homeR["DatabaseInfoRepository"]
         gamesR["GameRepository<br/>JdbcGameRepository"]
         totalsR["GameTotalsRepository<br/>JdbcGameTotalsRepository"]
+        playersR["ImportedPlayerRepository<br/>JdbcImportedPlayerRepository"]
         statsR["OpeningStatsRepository"]:::planned
         drillR["DrillRepository"]:::planned
     end
@@ -74,10 +76,13 @@ flowchart TB
 
     homeC --> homeR
     homeC --> totalsR
+    homeC --> playersR
+    playerC --> playersR
     importC -- "GameImporter" --> importS
     importS --> client
     importS --> pgn
     importS --> gamesR
+    importS --> playersR
     insightsC -.-> statsR
     drillsC -.-> drillS
     drillS -.-> drillR
@@ -85,6 +90,7 @@ flowchart TB
     homeR --> db
     gamesR --> db
     totalsR --> db
+    playersR --> db
     statsR -.-> db
     drillR -.-> db
     client --> chesscom
