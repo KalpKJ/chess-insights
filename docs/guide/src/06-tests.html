@@ -3,14 +3,14 @@
     <span class="icon" aria-hidden="true">🧪</span>
     <div class="num">Chapter 6</div>
     <h2>Tests: what they are, how they're written, how to run them</h2>
-    <p>All 69 tests explained: the kinds, the tools, test doubles, test-driven development as it happened in your commits, and exactly what to type and what you'll see.</p>
+    <p>All 146 tests explained: the kinds, the tools, test doubles, test-driven development as it happened in your commits, and exactly what to type and what you'll see.</p>
     <label class="mark"><input type="checkbox"> I've read this chapter</label>
   </div>
 
   <h3>What a test is</h3>
   <p>A <b>test</b> is a small program that uses your real code and checks that the result is what it should be. If it is, the test <b>passes</b> (green). If not, it <b>fails</b> (red) and says what it expected and what it got.</p>
   <div class="box plain"><span class="tag">In plain words</span>
-    <p>A smoke alarm. You install it once; after that it checks for smoke all day without you thinking about it, and shouts the moment something's wrong. 69 tests = 69 smoke alarms, each watching one specific thing, all checked in about a minute whenever you ask.</p>
+    <p>A smoke alarm. You install it once; after that it checks for smoke all day without you thinking about it, and shouts the moment something's wrong. 146 tests = 146 smoke alarms, each watching one specific thing, all checked in about a minute whenever you ask.</p>
   </div>
   <p>Why it's worth writing them:</p>
   <ol>
@@ -64,15 +64,15 @@ void givesTheTemplateTheDatabaseInfo() {
       <text x="625" y="292" text-anchor="end" font-size="12" fill="#8e9aad" opacity="0">.</text>
       <text x="15" y="292" font-size="12" fill="#8e9aad"></text>
     </svg>
-    <figcaption>The test pyramid: many fast tests at the bottom, few slow ones at the top. (Our current counts are top-heavy because so far the project is mostly database design; Sprint 2 adds many unit tests.)</figcaption>
+    <figcaption>The test pyramid: many fast tests at the bottom, few slow ones at the top. (Our counts are still heavy in the middle: half the tests check the database's own rules, because Sprint 1 was database design. Sprint 2 added 36 fast unit tests at the bottom.)</figcaption>
   </figure>
   <div class="tw"><table>
     <tr><th>Kind</th><th>Starts</th><th>Speed</th><th>Our tests</th><th>Count</th></tr>
-    <tr><td><span class="pill p-green">Unit</span></td><td>Nothing: plain Java objects</td><td>~0.1 s</td><td><code>HomeControllerTest</code></td><td>2</td></tr>
-    <tr><td><span class="pill p-blue">Web slice</span></td><td>Only the web layer and templates</td><td>~0.6 s</td><td><code>HomePageTest</code></td><td>1</td></tr>
-    <tr><td><span class="pill p-violet">Integration</span></td><td>The database layer + real PostgreSQL</td><td>~0.5 s each</td><td><code>JdbcDatabaseInfoRepositoryTest</code>, <code>GamesSchemaTest</code>, <code>PositionsSchemaTest</code>, <code>OpeningsSchemaTest</code></td><td>1 + 14 + 34 + 14</td></tr>
-    <tr><td><span class="pill p-amber">Smoke / whole app</span></td><td>Everything</td><td>~3 s</td><td><code>ChessInsightsApplicationTest</code>, <code>DatabaseMigrationsTest</code></td><td>1 + 2</td></tr>
-    <tr><th colspan="4">Total</th><th>69</th></tr>
+    <tr><td><span class="pill p-green">Unit</span></td><td>Nothing: plain Java objects</td><td>~0.1 s</td><td><code>HomeControllerTest</code>, <code>ChesslibPgnReaderTest</code>, <code>GameImportServiceTest</code></td><td>3 + 12 + 21</td></tr>
+    <tr><td><span class="pill p-blue">Slice</span></td><td>One part of the app: the web layer and templates, or the HTTP client</td><td>~0.5 s</td><td><code>HomePageTest</code>, <code>ImportPageTest</code>, <code>HttpChessComClientTest</code></td><td>6 + 16 + 9</td></tr>
+    <tr><td><span class="pill p-violet">Integration</span></td><td>The database layer + real PostgreSQL</td><td>~0.5 s each</td><td><code>JdbcDatabaseInfoRepositoryTest</code>, <code>GamesSchemaTest</code>, <code>PositionsSchemaTest</code>, <code>OpeningsSchemaTest</code>, <code>JdbcGameRepositoryTest</code>, <code>JdbcGameTotalsRepositoryTest</code></td><td>1 + 14 + 34 + 14 + 9 + 3</td></tr>
+    <tr><td><span class="pill p-amber">Whole app</span></td><td>Everything</td><td>~3 s</td><td><code>ChessInsightsApplicationTest</code>, <code>DatabaseMigrationsTest</code>, <code>SessionTrackingTest</code> (with the real web server)</td><td>1 + 2 + 1</td></tr>
+    <tr><th colspan="4">Total</th><th>146</th></tr>
   </table></div>
 
   <h4>Unit: HomeControllerTest</h4>
@@ -139,10 +139,10 @@ void acceptsEveryKindOfSanMove(String san) { ... }</code></pre>
   <div class="tw"><table>
     <tr><th>Double</th><th>What it does</th><th>In this project</th></tr>
     <tr><td><b>Dummy</b></td><td>Passed in only because a method needs an argument. Never actually used.</td><td>None yet</td></tr>
-    <tr><td><b>Stub</b></td><td>Returns canned answers. No logic of its own.</td><td><code>StubDatabaseInfoRepository</code>: returns whatever <code>DatabaseInfo</code> it was given</td></tr>
-    <tr><td><b>Fake</b></td><td>Really works, but in a simpler way.</td><td>Sprint 2: <code>FakeGameRepository</code>, storing games in a Java <code>List</code> instead of a table</td></tr>
-    <tr><td><b>Spy</b></td><td>A real or stub object that also records how it was called.</td><td>Possibly, to count imports</td></tr>
-    <tr><td><b>Mock</b></td><td>Checks that specific calls happened, with specific arguments.</td><td>Sparingly: maybe "the importer saved 3 games"</td></tr>
+    <tr><td><b>Stub</b></td><td>Returns canned answers. No logic of its own.</td><td><code>StubDatabaseInfoRepository</code>: returns whatever <code>DatabaseInfo</code> it was given. Also <code>StubChessComClient</code> (games the test sets up) and <code>StubGameImporter</code> (a summary or an exception the test chooses)</td></tr>
+    <tr><td><b>Fake</b></td><td>Really works, but in a simpler way.</td><td><code>FakeGameRepository</code>: stores games in a Java <code>Map</code> instead of a table, and like the real one says "already stored" the second time</td></tr>
+    <tr><td><b>Spy</b></td><td>A real or stub object that also records how it was called.</td><td><code>SleeperSpy</code>: when the Chess.com client is told to wait 2 seconds, the spy writes down "2 s" instead of waiting, so the retry tests run instantly</td></tr>
+    <tr><td><b>Mock</b></td><td>Checks that specific calls happened, with specific arguments.</td><td>None so far. <code>MockRestServiceServer</code> is closer to a fake web server: it answers the client's requests with saved JSON</td></tr>
   </table></div>
   <pre data-label="src/test/java/.../home/StubDatabaseInfoRepository.java"><code class="lang-java">class StubDatabaseInfoRepository implements DatabaseInfoRepository {
 
@@ -201,7 +201,20 @@ void acceptsEveryKindOfSanMove(String san) { ... }</code></pre>
     <div class="ev" style="--ec: var(--red)"><div class="when">#40 · f42d261 · red</div><div class="what">test: expect positions to be named from the Lichess opening list</div><p>14 cases failing: <code>relation "openings" does not exist</code>.</p></div>
     <div class="ev" style="--ec: var(--cyan)"><div class="when">#40 · 2b6cfe9 · refactor first</div><div class="what">refactor: move the FEN rule into a chess_fen domain</div><p>All 34 position tests stayed green: the proof the refactor changed nothing.</p></div>
     <div class="ev" style="--ec: var(--green)"><div class="when">#40 · 8d95141 → 48e73c6 · green</div><div class="what">V8 table: 8 pass · V9 the loaded list: 14 pass</div></div>
+    <div class="ev" style="--ec: var(--red)"><div class="when">#49 · 6b72365 · red</div><div class="what">test: expect an import service that maps results, skips and survives bad games</div><p>21 test cases with a stub Chess.com and a fake repository, before the service existed.</p></div>
+    <div class="ev" style="--ec: var(--green)"><div class="when">#49 · 41c33c8 · green</div><div class="what">feat: import a player's games, month by month</div><p>21 of 21 pass.</p></div>
+    <div class="ev" style="--ec: var(--cyan)"><div class="when">#50 · 71a0c8a · refactor first</div><div class="what">refactor: put the import service behind a GameImporter interface</div><p>Made room for a stub in the page's tests; every existing test stayed green.</p></div>
+    <div class="ev" style="--ec: var(--red)"><div class="when">#50 · 589a58a · red, found in the browser</div><div class="what">test: expect the session id never to appear in an address</div><p>Trying the page showed <code>;jsessionid=…</code> in the address. The test reproduced it first.</p></div>
+    <div class="ev" style="--ec: var(--green)"><div class="when">#50 · e5d5033 · green</div><div class="what">fix: track sessions by cookie only, never in the address</div><p>One line of settings.</p></div>
   </div>
+  <h4>Mutation checks: testing the tests</h4>
+  <p>Watching a new test fail once proves it <i>can</i> fail. A <b>mutation check</b> goes further: break the finished code on purpose, one small change, and see which tests notice. Then put the code back.</p>
+  <div class="tw"><table>
+    <tr><th>Broken on purpose</th><th>Tests that failed</th></tr>
+    <tr><td>The rule that skips aborted games, removed</td><td>exactly <code>skipsAbortedGames</code></td></tr>
+    <tr><td><code>strip()</code> removed from the import form's username</td><td>exactly <code>ignoresSpacesAroundTheUsername</code></td></tr>
+  </table></div>
+  <p>If <i>no</i> test fails, that part of the code isn't really tested. If <i>many</i> fail, the tests overlap and one change costs many fixes. Exactly the one test you'd expect is the best answer.</p>
   <div class="box remember"><span class="tag">Remember: a test that passes for the wrong reason is worse than no test</span>
     <p>It makes you feel safe when you aren't. Always ask "what would make this fail?", and watch every new test fail at least once. The Flyway refactor above is the example to remember.</p>
   </div>
@@ -229,11 +242,11 @@ mvn test</code></pre>
   ... a lot of Spring and Flyway log lines from the test starting ...
 [INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.6 s -- in ...GamesSchemaTest
 [INFO] Running io.github.kalpkj.chessinsights.home.HomeControllerTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.08 s -- in ...HomeControllerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.08 s -- in ...HomeControllerTest
   ... one block per test class ...
 [INFO] Results:
 [INFO]
-[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0                  ← the summary line
+[INFO] Tests run: 146, Failures: 0, Errors: 0, Skipped: 0                 ← the summary line
 [INFO]
 [INFO] BUILD SUCCESS                                                        ← all good
 [INFO] Total time:  41.2 s</code></pre>
@@ -253,7 +266,7 @@ Expected: a string containing "not_the_db"
      but: was "&lt;!doctype html&gt; ... test_db ..."
 	at ...HomePageTest.showsTheDatabaseFactsOnThePage(HomePageTest.java:36)
 ...
-[ERROR] Tests run: 69, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Tests run: 146, Failures: 1, Errors: 0, Skipped: 0
 [INFO] BUILD FAILURE</code></pre>
   <p>How to read it:</p>
   <ol>
@@ -272,6 +285,7 @@ Expected: a string containing "not_the_db"
   <p>And on GitHub, the robot runs all of them on every pull request: chapter 8, "GitHub Actions".</p>
 
   <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">Is <code>FakeGameRepository</code> a stub or a fake?</p><button type="button">Show answer</button><div class="a"><p>A fake: it has working logic. It really stores each game (in a <code>Map</code>) and answers "already stored" when the same game comes again, just like the real repository, only in memory instead of PostgreSQL.</p></div></div>
   <div class="quiz"><p class="q">What's the difference between a failure and an error in the test output?</p><button type="button">Show answer</button><div class="a"><p>A failure means a check (assertion) was wrong: the code ran but gave the wrong result. An error means the test crashed with an unexpected exception before or during the check, like a missing table or a null pointer.</p></div></div>
   <div class="quiz"><p class="q">Is <code>StubDatabaseInfoRepository</code> a stub or a fake, and why?</p><button type="button">Show answer</button><div class="a"><p>A stub: it only returns the canned <code>DatabaseInfo</code> it was given. A fake would have working logic of its own, like storing and finding items in a list.</p></div></div>
   <div class="quiz"><p class="q">A schema test inserts five games. Why are they gone when the next test runs?</p><button type="button">Show answer</button><div class="a"><p><code>@JdbcTest</code> runs each test inside a transaction and rolls it back at the end, undoing every insert.</p></div></div>
