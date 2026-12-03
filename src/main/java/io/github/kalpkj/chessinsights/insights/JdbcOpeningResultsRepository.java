@@ -9,11 +9,12 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JdbcOpeningResultsRepository implements OpeningResultsRepository {
 
-    // deepest: each game's last named position. It starts from the openings
-    // and walks the graph backwards (positions <- moves <- game_moves), so it
-    // only touches the ~12,000 plies that reached a named position, using the
-    // V10 and V11 indexes, instead of all ~186,000 plies. DISTINCT ON keeps
-    // each game's first row in ORDER BY's order: its highest ply.
+    // deepest: each game's last named position. It starts from the named
+    // positions (V13's partial index finds the few hundred of them) and walks
+    // the graph backwards (positions <- moves <- game_moves) through the V10
+    // and V11 indexes, so it only touches the ~12,000 plies that reached a
+    // named position, out of ~186,000. DISTINCT ON keeps each game's first
+    // row in ORDER BY's order: its highest ply.
     // The outer query is #19's, grouped by opening instead of time control.
     private static final String SQL = """
             WITH mine AS (
@@ -25,10 +26,11 @@ class JdbcOpeningResultsRepository implements OpeningResultsRepository {
             )
             , deepest AS (
                 SELECT DISTINCT ON (gm.game_id) gm.game_id, o.name
-                FROM openings o
-                JOIN positions p   ON p.fen = o.fen
+                FROM positions p
+                JOIN openings o    ON o.id = p.opening_id
                 JOIN moves m       ON m.to_position_id = p.id
                 JOIN game_moves gm ON gm.move_id = m.id
+                WHERE p.opening_id IS NOT NULL
                 ORDER BY gm.game_id, gm.ply DESC
             )
             SELECT d.name,
