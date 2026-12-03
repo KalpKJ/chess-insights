@@ -61,6 +61,7 @@ flowchart TB
     subgraph data ["Repository layer: interfaces, with JDBC implementations holding the SQL"]
         homeR["DatabaseInfoRepository"]
         gamesR["GameRepository<br/>JdbcGameRepository"]
+        totalsR["GameTotalsRepository<br/>JdbcGameTotalsRepository"]
         statsR["OpeningStatsRepository"]:::planned
         drillR["DrillRepository"]:::planned
     end
@@ -72,6 +73,7 @@ flowchart TB
     chesscom["Chess.com API"]
 
     homeC --> homeR
+    homeC --> totalsR
     importC -- "GameImporter" --> importS
     importS --> client
     importS --> pgn
@@ -82,6 +84,7 @@ flowchart TB
 
     homeR --> db
     gamesR --> db
+    totalsR --> db
     statsR -.-> db
     drillR -.-> db
     client --> chesscom

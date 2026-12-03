@@ -99,3 +99,29 @@ button:focus-visible {
 .message.error {
   color: var(--error);
 }
+
+/* The home page's game count, set large: it's the page's main fact. */
+.total {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 1.5rem 0 0.25rem;
+}
+
+/* Each failed game: its link, then the reason on the line below. */
+.failures {
+  padding-left: 1.25rem;
+}
+
+.failures li + li {
+  margin-top: 0.75rem;
+}
+
+.failures a {
+  overflow-wrap: anywhere;
+}
+
+.failures span {
+  display: block;
+  color: var(--muted);
+}

@@ -1,12 +1,15 @@
 package io.github.kalpkj.chessinsights.home;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -15,18 +18,30 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
+import io.github.kalpkj.chessinsights.games.GameTotals;
+
 /**
  * A slice test: starts only the web part of the app (this controller, the
  * templates, MockMvc), sends a pretend browser request to "/", and checks
- * the HTML that comes back. The repository is still a stub, so no database
+ * the HTML that comes back. The repositories are stubs, so no database
  * is needed.
  */
 @WebMvcTest(HomeController.class)
-@Import(HomePageTest.StubRepository.class)
+@Import(HomePageTest.Stubs.class)
 class HomePageTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private StubGameTotalsRepository totals;
+
+    @BeforeEach
+    void someGames() {
+        // Noon UTC is the same date in every time zone from -11 to +11, so this
+        // test passes wherever it runs.
+        totals.willReturn(new GameTotals(583, Instant.parse("2026-11-15T12:00:00Z")));
+    }
 
     @Test
     void showsTheDatabaseFactsOnThePage() throws Exception {
@@ -43,14 +58,53 @@ class HomePageTest {
                 .andExpect(content().string(containsString("href=\"/import\"")));
     }
 
-    /** Hands Spring the stub, in place of the real repository. */
+    @Test
+    void showsHowManyGamesThereAreAndWhenTheLatestEnded() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("583 games")))
+                .andExpect(content().string(containsString("15 November 2026")));
+    }
+
+    @Test
+    void sendsSomeoneWithNoGamesToTheImportPage() throws Exception {
+        totals.willReturn(new GameTotals(0, null));
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("No games yet")))
+                .andExpect(content().string(not(containsString("Latest game"))));
+    }
+
+    @Test
+    void groupsTheThousandsInALargeCount() throws Exception {
+        totals.willReturn(new GameTotals(3130, Instant.parse("2026-11-15T12:00:00Z")));
+
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("3,130 games")));
+    }
+
+    @Test
+    void saysOneGameNotOneGames() throws Exception {
+        totals.willReturn(new GameTotals(1, Instant.parse("2026-11-15T12:00:00Z")));
+
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("1 game")))
+                .andExpect(content().string(not(containsString("1 games"))));
+    }
+
+    /** Hands Spring the stubs, in place of the real repositories. */
     @TestConfiguration
-    static class StubRepository {
+    static class Stubs {
 
         @Bean
         DatabaseInfoRepository databaseInfoRepository() {
             return new StubDatabaseInfoRepository(
                     new DatabaseInfo("test_db", "PostgreSQL 17.0", LocalDateTime.of(2026, 11, 27, 9, 30)));
+        }
+
+        @Bean
+        StubGameTotalsRepository gameTotalsRepository() {
+            return new StubGameTotalsRepository(new GameTotals(0, null));
         }
     }
 }

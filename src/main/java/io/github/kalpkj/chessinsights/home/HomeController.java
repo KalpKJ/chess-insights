@@ -4,22 +4,28 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import io.github.kalpkj.chessinsights.games.GameTotalsRepository;
+
 /**
  * Answers requests for the home page.
  *
- * For now the page only proves the whole chain works: browser to Java,
- * Java to PostgreSQL, and the answer back into HTML. The SQL lives in
- * {@link JdbcDatabaseInfoRepository}; this class only deals with the web.
+ * It shows how many games are stored and when the latest one ended, and
+ * proves the whole chain works: browser to Java, Java to PostgreSQL, and the
+ * answer back into HTML. The SQL lives in the repositories; this class only
+ * deals with the web.
  */
 @Controller
 class HomeController {
 
     private final DatabaseInfoRepository databaseInfo;
+    private final GameTotalsRepository gameTotals;
 
-    // Spring sees that this class needs a DatabaseInfoRepository, finds the
-    // one class that implements it, and passes that in.
-    HomeController(DatabaseInfoRepository databaseInfo) {
+    // Spring sees that this class needs a DatabaseInfoRepository and a
+    // GameTotalsRepository, finds the one class implementing each, and
+    // passes them in.
+    HomeController(DatabaseInfoRepository databaseInfo, GameTotalsRepository gameTotals) {
         this.databaseInfo = databaseInfo;
+        this.gameTotals = gameTotals;
     }
 
     // Runs when the browser asks for "/", the home page.
@@ -27,6 +33,7 @@ class HomeController {
     String home(Model model) {
         // Hand the facts to the template under the name "db".
         model.addAttribute("db", databaseInfo.fetch());
+        model.addAttribute("totals", gameTotals.fetch());
 
         // Show src/main/resources/templates/home.html.
         return "home";
