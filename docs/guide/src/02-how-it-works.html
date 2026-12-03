@@ -31,7 +31,7 @@
   <pre data-label="An HTTP request (what your browser sends)" data-nocopy><code>GET / HTTP/1.1
 Host: localhost:8080
 Accept: text/html</code></pre>
-  <p><code>GET</code> is the <b>method</b>: "give me this page". The other method you'll meet is <code>POST</code>: "here's some data, do something with it" (used by forms, like the future Import button). The server replies with a <b>response</b>:</p>
+  <p><code>GET</code> is the <b>method</b>: "give me this page". The other method you'll meet is <code>POST</code>: "here's some data, do something with it" (used by forms, like the Import button). The server replies with a <b>response</b>:</p>
   <pre data-label="An HTTP response (what our app sends back)" data-nocopy><code>HTTP/1.1 200 OK
 Content-Type: text/html;charset=UTF-8
 
@@ -41,7 +41,7 @@ Content-Type: text/html;charset=UTF-8
   <div class="tw"><table>
     <tr><th>Code</th><th>Means</th><th>When you'd see it here</th></tr>
     <tr><td><span class="pill p-green">200</span></td><td>OK, here's what you asked for</td><td>The home page loads</td></tr>
-    <tr><td><span class="pill p-blue">302</span></td><td>Go to this other address instead</td><td>After a form is submitted (later)</td></tr>
+    <tr><td><span class="pill p-blue">302</span></td><td>Go to this other address instead</td><td>After the import form is submitted</td></tr>
     <tr><td><span class="pill p-amber">404</span></td><td>No such page</td><td>You type <code>localhost:8080/nothing</code></td></tr>
     <tr><td><span class="pill p-red">500</span></td><td>The server crashed while answering</td><td>A bug, or the database is unreachable</td></tr>
   </table></div>
@@ -88,7 +88,7 @@ String home(Model model) {
   <figure class="fig">
     <div class="layers">
       <div class="layer" style="--lc: var(--pink)"><b>Web layer: controllers + templates</b><small>Knows about URLs, forms and HTML. Knows nothing about SQL. Example: <code>HomeController</code>, <code>home.html</code>.</small></div>
-      <div class="layer" style="--lc: var(--amber)"><b>Service layer: the rules</b><small>Only added when a feature has real rules. Example (Sprint 2): <code>GameImportService</code> decides "skip duplicates, keep going after a broken game". The home page has no rules, so it has no service.</small></div>
+      <div class="layer" style="--lc: var(--amber)"><b>Service layer: the rules</b><small>Only added when a feature has real rules. Example: <code>GameImportService</code> decides "skip aborted games, translate the results, keep going after a broken game". The home page has no rules, so it has no service.</small></div>
       <div class="layer" style="--lc: var(--violet)"><b>Repository layer: interfaces</b><small>"Something that can fetch / save X." Example: <code>DatabaseInfoRepository</code>.</small></div>
       <div class="layer" style="--lc: var(--blue)"><b>JDBC implementations: the SQL</b><small>The only place SQL is written. Example: <code>JdbcDatabaseInfoRepository</code>.</small></div>
       <div class="layer" style="--lc: var(--cyan)"><b>PostgreSQL</b><small>Stores the data and enforces the rules written into the tables.</small></div>
@@ -129,7 +129,26 @@ String home(Model model) {
   </figure>
   <p>There's deliberately no separate JavaScript front-end program: the server sends finished HTML pages. That's the KISS principle (keep it simple): one language, one program, no API layer to keep in sync.</p>
   <h4>Zoom level 3: components (inside the web app)</h4>
-  <p>This is the layers picture again, with the classes that exist today and the ones planned for later sprints. In <code>docs/architecture.md</code> the planned ones are drawn with dashed borders: <code>GamesController</code>, <code>GameImportService</code>, <code>ChessComClient</code>, <code>GameRepository</code>, <code>OpeningStatsRepository</code>, <code>DrillScheduler</code> and more. Each will appear in the sprint that needs it.</p>
+  <p>This is the layers picture again, with real classes. Built so far: <code>HomeController</code> and <code>ImportController</code> (web); <code>GameImportService</code> (the rules); <code>DatabaseInfoRepository</code>, <code>GameTotalsRepository</code> and <code>GameRepository</code> (data); and two helpers beside the layers, <code>ChessComClient</code> (talks to Chess.com) and <code>PgnReader</code> (reads a game's moves, using the chesslib library). In <code>docs/architecture.md</code> the ones still planned are drawn with dashed borders: <code>InsightsController</code>, <code>OpeningStatsRepository</code>, <code>DrillScheduler</code> and more. Each appears in the sprint that needs it.</p>
+  <h4>The import, from button to database</h4>
+  <figure class="fig">
+    <div class="flow">
+      <div class="node" style="--nc: var(--amber)"><b>Browser</b><code>POST /import</code><br>username=…</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--pink)"><b>ImportController</b>checks the name looks like a username</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>GameImportService</b>for each month, for each game…</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--orange)"><b>ChessComClient</b>downloads the month (JSON)</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--violet)"><b>PgnReader</b>moves and positions</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--blue)"><b>GameRepository</b>saves the game, all or nothing</div>
+      <div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>302 redirect</b>back to <code>/import</code>, with the summary</div>
+    </div>
+    <figcaption>One import. The service only knows the three helpers by their interfaces, which is why its tests can swap in a stub Chess.com and a fake repository (chapter 6). The redirect at the end is Post/Redirect/Get: reloading the page shows the result again instead of importing again (lesson 11).</figcaption>
+  </figure>
   <h4>Zoom level 4: a sequence (one request in time order)</h4>
   <p>The request journey above <i>is</i> the sequence diagram, drawn as a list. In <code>docs/architecture.md</code> it's drawn with lifelines (one vertical line per participant, arrows between them in time order).</p>
 

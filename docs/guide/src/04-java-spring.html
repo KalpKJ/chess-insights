@@ -124,11 +124,33 @@
     <tr><td><code>th:text="${db.name()}"</code></td><td>Replace this element's text with the value. <code>db</code> is what the controller put in the model.</td></tr>
     <tr><td><code>${...}</code></td><td>An expression: read from the model, call methods</td></tr>
     <tr><td><code>#temporals.format(date, 'yyyy-MM-dd HH:mm:ss')</code></td><td>A helper that formats dates and times</td></tr>
-    <tr><td>Later: <code>th:each</code>, <code>th:if</code>, <code>th:href</code></td><td>Repeat for each item in a list; show only if; build a link</td></tr>
+    <tr><td><code>th:if</code> / <code>th:unless</code></td><td>Show this element only if the condition is true / false. The import page shows its error or its summary this way</td></tr>
+    <tr><td><code>th:each="failure : ${summary.failures()}"</code></td><td>Repeat this element once per item in a list, like a Java <code>for</code> loop</td></tr>
+    <tr><td><code>th:href</code>, <code>th:action</code>, <code>th:value</code></td><td>Fill in a link's address, a form's address, an input's starting value</td></tr>
+    <tr><td><code>th:block</code></td><td>Groups elements under one <code>th:if</code>; leaves no tag of its own in the page</td></tr>
+    <tr><td><code>|Imported ${username}: ...|</code></td><td>Literal substitution: text with values mixed in</td></tr>
+    <tr><td><code>#numbers.formatInteger(n, 1, 'COMMA')</code></td><td>Writes 3130 as 3,130</td></tr>
   </table></div>
   <p>The text inside the tag (like <code>chess_insights</code> in <code>&lt;dd th:text="..."&gt;chess_insights&lt;/dd&gt;</code>) is a placeholder that's thrown away. It just makes the file look sensible when opened directly in a browser. Thymeleaf also <b>escapes</b> values: if a username contained <code>&lt;script&gt;</code>, it would be shown as text, not run. That protects against cross-site scripting.</p>
 
+  <h3>New in Sprint 2</h3>
+  <p>The import brought a handful of new Java and Spring pieces. Each has a lesson; here's what each one is for.</p>
+  <div class="tw"><table>
+    <tr><th>Piece</th><th>What it does</th><th>Where</th></tr>
+    <tr><td><code>@Service</code></td><td>Like <code>@Repository</code> and <code>@Controller</code>: "Spring, make one of these". The name says which layer it belongs to: the rules</td><td><code>GameImportService</code> (lesson 10)</td></tr>
+    <tr><td><code>@Transactional</code></td><td>Runs the whole method in one database <b>transaction</b>: if anything fails half-way, every change it made is undone. All or nothing</td><td><code>JdbcGameRepository.save</code> (lesson 9)</td></tr>
+    <tr><td><code>RestClient</code></td><td>Spring's way of calling another website: build a request, send it, turn the JSON answer into Java records</td><td><code>HttpChessComClient</code> (lesson 7)</td></tr>
+    <tr><td><code>@JsonProperty("end_time")</code></td><td>Tells Jackson (the JSON library) which JSON field fills which Java field, when the names differ</td><td><code>ChessComJson</code> (lesson 7)</td></tr>
+    <tr><td><code>@Value("${chess-com.base-url}")</code></td><td>Puts a setting from <code>application.properties</code> into a constructor parameter</td><td><code>HttpChessComClient</code> (lesson 7)</td></tr>
+    <tr><td><code>@PostMapping</code>, <code>@RequestParam</code></td><td>Answer a form's POST; take one value out of the form's data</td><td><code>ImportController</code> (lesson 11)</td></tr>
+    <tr><td><code>RedirectAttributes</code> and <code>"redirect:/import"</code></td><td>Answer with a redirect, carrying "flash" values for exactly one more request</td><td><code>ImportController</code> (lesson 11)</td></tr>
+    <tr><td>Your own exceptions</td><td><code>class ChessComPlayerNotFoundException extends RuntimeException</code>: a named kind of failure the caller can catch on its own</td><td><code>chesscom</code>, <code>importing</code></td></tr>
+    <tr><td>Multi-catch <code>catch (A | B e)</code></td><td>The same handling for two kinds of exception</td><td><code>GameImportService</code> (lesson 10)</td></tr>
+    <tr><td>Compact constructor</td><td><code>public ImportSummary { failures = List.copyOf(failures); }</code> runs when a record is made, here to keep an unchangeable copy of the list</td><td><code>ImportSummary</code> (lesson 10)</td></tr>
+  </table></div>
+
   <h3>Check yourself</h3>
+  <div class="quiz"><p class="q">Saving a game writes to four tables. What does <code>@Transactional</code> guarantee if the third write fails?</p><button type="button">Show answer</button><div class="a"><p>The first two writes are undone too (rolled back), so the database never holds half a game. Either all four tables get their rows, or none do.</p></div></div>
   <div class="quiz"><p class="q">What would happen if you deleted <code>@Repository</code> from <code>JdbcDatabaseInfoRepository</code>?</p><button type="button">Show answer</button><div class="a"><p>Spring would no longer create it as a bean, so nothing would implement <code>DatabaseInfoRepository</code>. <code>HomeController</code>'s constructor would have nothing to receive, and the app would refuse to start. The smoke test would fail.</p></div></div>
   <div class="quiz"><p class="q">What's the difference between <code>mvn test</code> and <code>mvn verify</code>?</p><button type="button">Show answer</button><div class="a"><p><code>verify</code> is a later phase: it does everything <code>test</code> does, then packages the app into a jar and runs final checks. CI uses <code>verify</code> to prove the app also packages correctly.</p></div></div>
   <div class="quiz"><p class="q">Why is the SQL's column called <code>AS checked_at</code>?</p><button type="button">Show answer</button><div class="a"><p>So the row mapper can read it by name with <code>row.getObject("checked_at", ...)</code>. Without a name, PostgreSQL would call the column <code>localtimestamp</code>, and the code would have to match that or use a column number.</p></div></div>

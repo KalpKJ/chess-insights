@@ -13,8 +13,8 @@
       <div class="node" style="--nc: var(--green)"><b>Before</b>skeleton<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 0</b>foundations<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 1</b>database design<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--amber)"><b>Sprint 2</b>import<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--blue)"><b>Sprint 3</b>insights</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 2</b>import<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>Sprint 3</b>insights<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 4</b>pages</div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 5</b>drills</div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 6</b>ship</div>
@@ -64,19 +64,24 @@
   <p><b>The review and retro</b> (<code>docs/sprints/sprint-1.md</code>): 5 issues done, tests up from 5 to 69, 9 migrations, every CI run green. Went well: test-first every time; refactoring before building (#38, #40); designs drawn from real data. To improve: the port clash; docs drifting (this guide was updated at the review); #11 not started; very large pull requests. Actions: #11 first in Sprint 2, split the import into small pull requests, update the guide every sprint.</p>
   <p><b>You learned:</b> migrations, keys (surrogate and natural), constraints, CHECK across columns, regular expressions in SQL, views, <code>UNION ALL</code>, <code>CASE</code>, normalisation up to BCNF, functional dependencies, composite keys, <code>ON DELETE CASCADE</code>, FEN, graphs in tables, checking a data licence, reference data, generated migrations, domains. <b>Lessons 3 to 6.</b></p>
 
-  <h3>Sprint 2: Import (1–7 December) <span class="pill p-amber">next</span></h3>
-  <p><b>Goal:</b> download and store all of a player's Chess.com games. At the end, you'll type your username and see your own games in the database.</p>
-  <p><b>First:</b> your exercise #11, on your own branch and pull request. Then #17 is done as four small pull requests, one per sub-issue: <b>#41</b> turn a PGN game into positions and moves (choosing a Java chess library, licence checked) · <b>#42</b> save games, positions and moves in one transaction, skipping duplicates · <b>#43</b> the import service and its rules, tested with a stub client and a fake repository · <b>#44</b> the import page.</p>
+  <h3>Sprint 2: Import (30 November – 2 December) <span class="pill p-green">closed</span></h3>
+  <p><b>Goal:</b> type a Chess.com username and get every game stored, with its positions and moves. <b>Met on real data:</b> you imported your own history, 3,130 games.</p>
   <div class="tw"><table>
-    <tr><th>Issue</th><th>What it involves</th></tr>
-    <tr><td>#16 Talk to Chess.com through a client interface</td><td>A <code>ChessComClient</code> interface; an HTTP implementation that calls Chess.com's public API politely (identifying itself, slowing down when asked); and a <b>stub</b> that serves saved JSON files, so no test ever calls the real website.</td></tr>
-    <tr><td>#17 Import my games by username</td><td>The heart of the app. Download every monthly archive; skip aborted games and variants; turn each game's PGN into positions and moves with a Java chess library (the FEN rules from chapter 5); save everything in <b>transactions</b> with <b>batch inserts</b>, using <code>ON CONFLICT DO NOTHING</code> so re-importing skips existing games. A first <b>service</b> (<code>GameImportService</code>) with real rules, tested with <b>fakes</b>.</td></tr>
-    <tr><td>#18 See what an import did</td><td>A summary: games added, skipped, failed. The home page shows your game count and latest game.</td></tr>
+    <tr><th>Issue</th><th>What</th><th>PR</th></tr>
+    <tr><td>#16</td><td>A polite Chess.com client: names itself, waits and retries when asked to slow down (429), clear errors for an unknown player or an outage. Tested against a pretend Chess.com with saved JSON</td><td>#46</td></tr>
+    <tr><td>#41</td><td>Reading a game's PGN into moves and positions with the chesslib library (Apache 2.0, from JitPack). Checked on 587 real games: 50,611 moves, 0 failures</td><td>#47</td></tr>
+    <tr><td>#42</td><td>Saving a game with its players, positions and moves in <b>one transaction</b>, recognising games already stored (<code>ON CONFLICT DO NOTHING</code>)</td><td>#48</td></tr>
+    <tr><td>#43</td><td>The import service and its rules: skip aborted games and variants, turn Chess.com's result codes into ours, carry on after a bad game. Tested with a stub Chess.com and a fake repository</td><td>#49</td></tr>
+    <tr><td>#44</td><td>The import page: a form, Post/Redirect/Get, plain messages. Fixed on the way: the session id leaking into the address</td><td>#50</td></tr>
+    <tr><td>#18</td><td>The full import summary, and the home page's game count and latest game</td><td>#51</td></tr>
+    <tr><td>#17</td><td>The story the pieces add up to: closed when #41–#44 were done</td><td></td></tr>
+    <tr><td>#11</td><td>Your exercise: taken out of the sprint at your request, back in the backlog</td><td></td></tr>
   </table></div>
-  <p><b>New concepts:</b> HTTP clients, JSON, transactions, upserts, batch inserts, services, fakes, first <code>POST</code> form.</p>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-2.md</code>): 7 issues done, tests up from 69 to 146, every CI run green (32 so far). Went well: six small pull requests instead of one huge one (the Sprint 1 action); interfaces let every piece be tested on its own; real data caught what tests didn't (the aborted-game trap, the session id in the address, a missing thousands separator), and each catch became a failing test first. To improve: a long import gives no feedback while it runs (now story #52); saving is slow, about 0.1 s a game (measurements on #24); #11 slipped again. Actions: start Sprint 3 with #24 (measure, then index); keep pull requests small; decide where #52 goes at sprint planning.</p>
+  <p><b>You learned:</b> HTTP clients and JSON, being polite to an API (User-Agent, 429 and <code>Retry-After</code>), PGN and FEN in practice, choosing and licence-checking a library, transactions and <code>@Transactional</code>, upserts, <code>RETURNING</code>, set-based inserts with arrays and <code>unnest</code>, services, stubs, fakes and spies, parameterised tests, mutation checks, forms and POST, Post/Redirect/Get, sessions and cookies, aggregates and <code>NULL</code>, allow lists. <b>Lessons 7 to 12.</b></p>
 
-  <h3>Sprint 3: Insights <span class="pill p-gray">later</span></h3>
-  <p><b>Goal:</b> the SQL that answers your questions. This is where your database course shines brightest.</p>
+  <h3>Sprint 3: Insights <span class="pill p-amber">next</span></h3>
+  <p><b>Goal:</b> the SQL that answers your questions, now over your own 3,130 games. This is where your database course shines brightest. Planned to start with #24: measure, then add indexes.</p>
   <div class="tw"><table>
     <tr><th>Issue</th><th>The SQL behind it</th></tr>
     <tr><td>#19 Results by colour and time control</td><td><code>GROUP BY</code>, conditional counts (<code>count(*) FILTER (WHERE outcome = 'win')</code>), percentages</td></tr>
@@ -114,5 +119,5 @@
 
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">Which sprint will use window functions, and for what?</p><button type="button">Show answer</button><div class="a"><p>Sprint 3, issue #21: picking the last rating of each day (<code>ROW_NUMBER() OVER (...)</code>) and tracking your best rating so far (a running <code>max</code>).</p></div></div>
-  <div class="quiz"><p class="q">Why will the import tests never call the real Chess.com?</p><button type="button">Show answer</button><div class="a"><p>Because the import talks to Chess.com through the <code>ChessComClient</code> interface (#16), tests can hand it a stub that serves saved JSON files. Tests stay fast, work offline, and never depend on or bother a real website.</p></div></div>
+  <div class="quiz"><p class="q">Why do the import tests never call the real Chess.com?</p><button type="button">Show answer</button><div class="a"><p>Because the import talks to Chess.com through the <code>ChessComClient</code> interface (#16). The service's tests hand it <code>StubChessComClient</code>, and the client's own tests point it at <code>MockRestServiceServer</code>, which answers with saved JSON files. Tests stay fast, work offline, and never depend on or bother a real website.</p></div></div>
 </section>

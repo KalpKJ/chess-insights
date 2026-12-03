@@ -27,6 +27,7 @@
 ├── <span class="f">.gitattributes</span><span class="tag2 t-cfg">config</span>               <span class="why">keeps downloaded data files byte-for-byte</span>
 ├── <span class="f">.gitignore</span><span class="tag2 t-cfg">config</span>                   <span class="why">files Git must never track (build output, secrets)</span>
 ├── <span class="f">CONTRIBUTING.md</span><span class="tag2 t-doc">docs</span>              <span class="why">the rules: workflow, Definition of Done, testing, branches, commits</span>
+├── <span class="f">THIRD_PARTY_NOTICES.md</span><span class="tag2 t-doc">docs</span>       <span class="why">the libraries and data we use, and their licences</span>
 ├── <span class="f">pom.xml</span><span class="tag2 t-cfg">config</span>                      <span class="why">Maven's build file: Java version and every library</span>
 ├── <span class="f">local.properties</span><span class="tag2 t-secret">secret</span>           <span class="why">your DB password. Git ignores it</span>
 ├── <span class="f">local.properties.example</span><span class="tag2 t-cfg">config</span>     <span class="why">shows what local.properties must contain, without the password</span>
@@ -40,23 +41,45 @@
 │   ├── <span class="f">architecture.md</span><span class="tag2 t-doc">docs</span>          <span class="why">the C4 diagrams + testing table</span>
 │   ├── <span class="f">database.md</span><span class="tag2 t-doc">docs</span>              <span class="why">every table and column, the ER diagram</span>
 │   ├── <span class="d">guide/</span>                       <span class="why">this booklet (HTML and PDF)</span>
-│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 6, one per step</span>
+│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 12, one per step</span>
 │   └── <span class="d">sprints/</span>
 │       ├── <span class="f">sprint-0.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 0 review and retro</span>
-│       └── <span class="f">sprint-1.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 1 review and retro</span>
+│       ├── <span class="f">sprint-1.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 1 review and retro</span>
+│       └── <span class="f">sprint-2.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 2 review and retro</span>
 ├── <span class="d">scripts/</span>
 │   └── <span class="f">generate_openings_migration.py</span>  <span class="why">writes V9 from the opening list</span>
 └── <span class="d">src/</span>
     ├── <span class="d">main/</span>                        <span class="why">the app itself</span>
     │   ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
     │   │   ├── <span class="f">ChessInsightsApplication.java</span><span class="tag2 t-java">Java</span>  <span class="why">main(): starts everything</span>
-    │   │   └── <span class="d">home/</span>                  <span class="why">the home page feature</span>
-    │   │       ├── <span class="f">HomeController.java</span><span class="tag2 t-java">Java</span>           <span class="why">answers GET /</span>
-    │   │       ├── <span class="f">DatabaseInfo.java</span><span class="tag2 t-java">Java</span>             <span class="why">record: the data the page shows</span>
-    │   │       ├── <span class="f">DatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span>   <span class="why">interface: "fetch DatabaseInfo"</span>
-    │   │       └── <span class="f">JdbcDatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">the SQL behind it</span>
+    │   │   ├── <span class="d">chesscom/</span>              <span class="why">talking to Chess.com (lesson 7)</span>
+    │   │   │   ├── <span class="f">ChessComClient.java</span><span class="tag2 t-java">Java</span>           <span class="why">interface: "a player's months, a month's games"</span>
+    │   │   │   ├── <span class="f">HttpChessComClient.java</span><span class="tag2 t-java">Java</span>       <span class="why">the real one: HTTPS, retries when asked to slow down</span>
+    │   │   │   ├── <span class="f">ChessComGame.java</span>, <span class="f">ChessComPlayer.java</span><span class="tag2 t-java">Java</span> <span class="why">records: a game as Chess.com describes it</span>
+    │   │   │   ├── <span class="f">ChessComJson.java</span><span class="tag2 t-java">Java</span>             <span class="why">the JSON's exact shape, kept private</span>
+    │   │   │   ├── <span class="f">ChessComPlayerNotFoundException.java</span>, <span class="f">ChessComUnavailableException.java</span><span class="tag2 t-java">Java</span>
+    │   │   │   └── <span class="f">Sleeper.java</span>, <span class="f">ThreadSleeper.java</span><span class="tag2 t-java">Java</span> <span class="why">waiting, behind an interface so tests don't wait</span>
+    │   │   ├── <span class="d">games/</span>                 <span class="why">storing games (lessons 9 and 12)</span>
+    │   │   │   ├── <span class="f">GameRepository.java</span><span class="tag2 t-java">Java</span>           <span class="why">interface: "save this game"</span>
+    │   │   │   ├── <span class="f">JdbcGameRepository.java</span><span class="tag2 t-java">Java</span>       <span class="why">the SQL: one transaction per game</span>
+    │   │   │   ├── <span class="f">NewGame.java</span>, <span class="f">NewPlayer.java</span>, <span class="f">PlayedMove.java</span><span class="tag2 t-java">Java</span> <span class="why">records: a game ready to save</span>
+    │   │   │   ├── <span class="f">GameTotals.java</span>, <span class="f">GameTotalsRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">"how many games, latest when"</span>
+    │   │   │   └── <span class="f">JdbcGameTotalsRepository.java</span><span class="tag2 t-java">Java</span>  <span class="why">count(*) and max(ended_at)</span>
+    │   │   ├── <span class="d">home/</span>                  <span class="why">the home page feature</span>
+    │   │   │   ├── <span class="f">HomeController.java</span><span class="tag2 t-java">Java</span>           <span class="why">answers GET /</span>
+    │   │   │   ├── <span class="f">DatabaseInfo.java</span><span class="tag2 t-java">Java</span>             <span class="why">record: the database facts the page shows</span>
+    │   │   │   ├── <span class="f">DatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span>   <span class="why">interface: "fetch DatabaseInfo"</span>
+    │   │   │   └── <span class="f">JdbcDatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">the SQL behind it</span>
+    │   │   └── <span class="d">importing/</span>             <span class="why">the import feature (lessons 8, 10, 11)</span>
+    │   │       ├── <span class="f">ImportController.java</span><span class="tag2 t-java">Java</span>         <span class="why">answers GET and POST /import</span>
+    │   │       ├── <span class="f">GameImporter.java</span><span class="tag2 t-java">Java</span>             <span class="why">interface: "import this player's games"</span>
+    │   │       ├── <span class="f">GameImportService.java</span><span class="tag2 t-java">Java</span>        <span class="why">the import, month by month, game by game</span>
+    │   │       ├── <span class="f">ChessComGames.java</span><span class="tag2 t-java">Java</span>            <span class="why">the rules: what to skip, how to read results</span>
+    │   │       ├── <span class="f">ImportSummary.java</span><span class="tag2 t-java">Java</span>            <span class="why">record: what one import did</span>
+    │   │       ├── <span class="f">PgnReader.java</span>, <span class="f">ChesslibPgnReader.java</span><span class="tag2 t-java">Java</span> <span class="why">a game's text → moves and positions</span>
+    │   │       └── <span class="f">UnreadablePgnException.java</span><span class="tag2 t-java">Java</span>
     │   └── <span class="d">resources/</span>               <span class="why">non-Java files the app needs while running</span>
-    │       ├── <span class="f">application.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">settings: which database</span>
+    │       ├── <span class="f">application.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">settings: which database, Chess.com's address</span>
     │       ├── <span class="d">db/migration/</span>         <span class="why">Flyway builds the database from these</span>
     │       │   ├── <span class="f">README.md</span><span class="tag2 t-doc">docs</span>                  <span class="why">naming rules for migrations</span>
     │       │   ├── <span class="f">V1__create_players.sql</span><span class="tag2 t-sql">SQL</span>
@@ -71,18 +94,33 @@
     │       ├── <span class="d">static/css/</span>
     │       │   └── <span class="f">app.css</span><span class="tag2 t-web">web</span>       <span class="why">how pages look; served as-is at /css/app.css</span>
     │       └── <span class="d">templates/</span>
-    │           └── <span class="f">home.html</span><span class="tag2 t-web">web</span>     <span class="why">the home page, with gaps Java fills</span>
+    │           ├── <span class="f">home.html</span><span class="tag2 t-web">web</span>     <span class="why">the home page, with gaps Java fills</span>
+    │           └── <span class="f">import.html</span><span class="tag2 t-web">web</span>   <span class="why">the import form and its summary</span>
     └── <span class="d">test/</span>                        <span class="why">the tests: never part of the running app</span>
         ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
         │   ├── <span class="f">ChessInsightsApplicationTest.java</span><span class="tag2 t-test">test</span>  <span class="why">smoke test: the app starts</span>
         │   ├── <span class="f">DatabaseMigrationsTest.java</span><span class="tag2 t-test">test</span>        <span class="why">Flyway ran every migration</span>
+        │   ├── <span class="f">SessionTrackingTest.java</span><span class="tag2 t-test">test</span>           <span class="why">the real server keeps session ids out of addresses</span>
+        │   ├── <span class="d">chesscom/</span>
+        │   │   ├── <span class="f">HttpChessComClientTest.java</span><span class="tag2 t-test">test</span>    <span class="why">9 tests against a pretend Chess.com</span>
+        │   │   └── <span class="f">SleeperSpy.java</span><span class="tag2 t-test">test</span>                <span class="why">a spy: records waits instead of waiting</span>
         │   ├── <span class="d">home/</span>
         │   │   ├── <span class="f">HomeControllerTest.java</span><span class="tag2 t-test">test</span>        <span class="why">unit test with a stub</span>
         │   │   ├── <span class="f">HomePageTest.java</span><span class="tag2 t-test">test</span>              <span class="why">the real HTML, pretend browser</span>
         │   │   ├── <span class="f">JdbcDatabaseInfoRepositoryTest.java</span><span class="tag2 t-test">test</span> <span class="why">the real SQL, test database</span>
-        │   │   └── <span class="f">StubDatabaseInfoRepository.java</span><span class="tag2 t-test">test</span> <span class="why">a test double (stub)</span>
+        │   │   ├── <span class="f">StubDatabaseInfoRepository.java</span><span class="tag2 t-test">test</span> <span class="why">a test double (stub)</span>
+        │   │   └── <span class="f">StubGameTotalsRepository.java</span><span class="tag2 t-test">test</span>  <span class="why">another stub, whose answer a test can change</span>
         │   ├── <span class="d">games/</span>
-        │   │   └── <span class="f">GamesSchemaTest.java</span><span class="tag2 t-test">test</span>           <span class="why">14 tests: players, games, the view</span>
+        │   │   ├── <span class="f">GamesSchemaTest.java</span><span class="tag2 t-test">test</span>           <span class="why">14 tests: players, games, the view</span>
+        │   │   ├── <span class="f">JdbcGameRepositoryTest.java</span><span class="tag2 t-test">test</span>    <span class="why">9 tests: saving games, all or nothing</span>
+        │   │   └── <span class="f">JdbcGameTotalsRepositoryTest.java</span><span class="tag2 t-test">test</span> <span class="why">3 tests: count and latest</span>
+        │   ├── <span class="d">importing/</span>
+        │   │   ├── <span class="f">ChesslibPgnReaderTest.java</span><span class="tag2 t-test">test</span>     <span class="why">12 tests: reading PGN</span>
+        │   │   ├── <span class="f">GameImportServiceTest.java</span><span class="tag2 t-test">test</span>     <span class="why">21 tests: the import's rules</span>
+        │   │   ├── <span class="f">ImportPageTest.java</span><span class="tag2 t-test">test</span>            <span class="why">16 tests: the import page</span>
+        │   │   ├── <span class="f">StubChessComClient.java</span>, <span class="f">StubGameImporter.java</span><span class="tag2 t-test">test</span> <span class="why">stubs</span>
+        │   │   ├── <span class="f">FakeGameRepository.java</span><span class="tag2 t-test">test</span>        <span class="why">a fake: stores games in a Map</span>
+        │   │   └── <span class="f">TestMoves.java</span><span class="tag2 t-test">test</span>                 <span class="why">turns "1. e4 e5" into moves for tests</span>
         │   ├── <span class="d">openings/</span>
         │   │   └── <span class="f">OpeningsSchemaTest.java</span><span class="tag2 t-test">test</span>        <span class="why">14 tests: the opening list and its table</span>
         │   ├── <span class="d">positions/</span>
@@ -90,6 +128,7 @@
         │   └── <span class="d">testsupport/</span>
         │       └── <span class="f">TestData.java</span><span class="tag2 t-test">test</span>                   <span class="why">shared helpers that insert test rows</span>
         └── <span class="d">resources/</span>
+            ├── <span class="d">chesscom/</span>                <span class="why">saved Chess.com answers (JSON) for the client's tests</span>
             └── <span class="f">application-test.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">"test" profile: use chess_insights_test</span>
   </div>
   <p>Plus a folder you'll see on your disk but not on GitHub: <code>target/</code>. Maven puts compiled classes, the packaged app and the test reports there. It's rebuilt from scratch whenever needed, so it's ignored by Git.</p>
@@ -100,7 +139,7 @@
 
   <h3>Why the folders are named io/github/kalpkj/chessinsights</h3>
   <p>Java code lives in <b>packages</b>, and a package name is written into the folder structure. <code>io.github.kalpkj.chessinsights.home</code> is the folder <code>io/github/kalpkj/chessinsights/home</code>. The convention is to start package names with a web address you control, written backwards, so two people's code can never have clashing names. You own <code>kalpkj.github.io</code>, so the packages start <code>io.github.kalpkj</code>.</p>
-  <p>Below that, there's one package per <b>feature</b>: <code>home</code>, later <code>games</code>, <code>openings</code>, <code>drills</code>. Files that change together sit together. The tests mirror the same packages, so <code>HomeControllerTest</code> sits in <code>home</code> next to (well, opposite) <code>HomeController</code>, and can see its package-private parts.</p>
+  <p>Below that, there's one package per <b>feature</b>: <code>home</code>, <code>importing</code>, <code>games</code> and <code>chesscom</code> so far, later <code>insights</code> and <code>drills</code>. Dependencies only go one way: <code>importing</code> uses <code>games</code> and <code>chesscom</code>, never the reverse. Files that change together sit together. The tests mirror the same packages, so <code>HomeControllerTest</code> sits in <code>home</code> next to (well, opposite) <code>HomeController</code>, and can see its package-private parts.</p>
 
   <h3>pom.xml, line by line</h3>
   <p><code>pom.xml</code> ("Project Object Model") is Maven's instruction file. It's XML: a format of nested <code>&lt;tags&gt;</code>. Here's what each block says.</p>
@@ -130,10 +169,13 @@
     <tr><td><code>spring-boot-starter-thymeleaf</code></td><td>normal</td><td>The HTML template engine</td></tr>
     <tr><td><code>spring-boot-starter-flyway</code></td><td>normal</td><td>Flyway, run automatically at start-up</td></tr>
     <tr><td><code>flyway-database-postgresql</code></td><td>normal</td><td>Flyway's PostgreSQL support (a separate module since Flyway 10)</td></tr>
+    <tr><td><code>spring-boot-starter-restclient</code></td><td>normal</td><td><code>RestClient</code>: calling another website's API (Chess.com) and reading its JSON</td></tr>
+    <tr><td><code>chesslib</code></td><td>normal</td><td>The rules of chess: plays the moves of a game and writes each position's FEN. From <b>JitPack</b>, a second library store listed in <code>&lt;repositories&gt;</code>, since chesslib isn't on Maven Central. Licence: Apache 2.0</td></tr>
     <tr><td><code>postgresql</code></td><td>runtime</td><td>The driver. "runtime" = our code never mentions it; only needed when running</td></tr>
     <tr><td><code>spring-boot-starter-webmvc-test</code></td><td>test</td><td>JUnit, AssertJ, Mockito, MockMvc, <code>@WebMvcTest</code></td></tr>
     <tr><td><code>spring-boot-starter-thymeleaf-test</code></td><td>test</td><td>Lets <code>@WebMvcTest</code> render real templates</td></tr>
     <tr><td><code>spring-boot-starter-jdbc-test</code></td><td>test</td><td><code>@JdbcTest</code>: start only the database part of the app</td></tr>
+    <tr><td><code>spring-boot-starter-restclient-test</code></td><td>test</td><td><code>@RestClientTest</code> and <code>MockRestServiceServer</code>: a pretend Chess.com for the client's tests</td></tr>
   </table></div>
   <p><b>Scope</b> says when a library is on the classpath (the list of places Java looks for classes). <i>test</i> libraries exist only while running tests and are never shipped with the app.</p>
   <p>Finally, three <b>plugins</b> (tools Maven runs during a build):</p>
@@ -146,11 +188,18 @@
   <pre data-label="src/main/resources/application.properties"><code>spring.application.name=chess-insights
 spring.datasource.url=jdbc:postgresql://localhost:5432/chess_insights
 spring.datasource.username=chess_insights
-spring.config.import=optional:file:./local.properties</code></pre>
+spring.config.import=optional:file:./local.properties
+
+chess-com.base-url=https://api.chess.com/pub
+chess-com.user-agent=chess-insights/0.1
+
+server.servlet.session.tracking-modes=cookie</code></pre>
   <ul>
     <li><code>spring.datasource.url</code>: a <b>JDBC URL</b>: "PostgreSQL, on this computer, port 5432, database chess_insights".</li>
     <li><code>spring.datasource.username</code>: log in as the app's own account, <code>chess_insights</code>, not the all-powerful <code>postgres</code> account (least privilege, chapter 11).</li>
     <li><code>spring.config.import</code>: also read <code>local.properties</code> from the project folder, if it exists. That's where the password is. "optional" means: don't crash if it's missing (on CI it is missing; CI gets the password another way).</li>
+    <li><code>chess-com.base-url</code> and <code>chess-com.user-agent</code>: our own settings, read by <code>HttpChessComClient</code> with <code>@Value</code>. The User-Agent names the program to Chess.com, as their API asks. It's left generic on purpose: no name or email.</li>
+    <li><code>server.servlet.session.tracking-modes=cookie</code>: keep session ids in cookies only, never in an address (lesson 11).</li>
   </ul>
   <pre data-label="local.properties (NOT in Git; your copy has a real password)" data-nocopy><code># Local secrets. Git ignores this file; never commit it.
 spring.datasource.password=••••••••••••••••••••••••</code></pre>

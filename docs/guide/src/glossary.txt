@@ -142,3 +142,20 @@ Generated file|A file written by a script rather than by hand, like <code>V9__lo
 Public domain|Not owned by anyone: free for anyone to use. Collections of facts, like opening names, often are.
 Reference data|A fixed list the app looks things up in, the same for everyone, like a dictionary. Our <code>openings</code> table.
 Sub-issue|A smaller GitHub issue listed under a bigger one, each closed by its own pull request. #17 has four.
+Aggregate function|A function that turns many rows into one value: <code>count(*)</code>, <code>max(...)</code>, <code>sum(...)</code>. Without <code>GROUP BY</code> it always returns exactly one row, even on an empty table.
+Allow list|A list of what's permitted, refusing everything else. Safer than a block list, which misses whatever nobody thought of. The import page only links addresses starting <code>https://www.chess.com/</code>.
+Cookie|A small value a website asks the browser to keep and send back with every request. Our session id travels in one.
+Empty state|What a page shows when there's nothing yet. A good one says what to do next: the home page's "No games yet" links to the import page.
+Flash attribute|A value kept for exactly one more request, so it survives a redirect: the import page's summary and messages.
+JitPack|A library store that builds Java libraries straight from GitHub. chesslib comes from there, listed under <code>&lt;repositories&gt;</code> in <code>pom.xml</code>.
+Library|Code someone else wrote and published for others to use, added as a dependency. Check its licence first, as was done for chesslib (Apache 2.0).
+Mutation check|Breaking finished code on purpose, one small change, to see which tests notice. Exactly the test you'd expect should fail.
+Post/Redirect/Get|After a form's POST, answer with a redirect to a page fetched by GET, so reloading shows the page again instead of resending the form.
+Rate limit|A limit on how many requests a website accepts. Chess.com answers <code>429 Too Many Requests</code>, sometimes with a <code>Retry-After</code> header saying how long to wait.
+RestClient|Spring's tool for calling another website's API and turning its JSON into Java records.
+Session|A small storage area on the server for one browser, found again through a session id the browser sends back, in a cookie.
+Spy|A test double that records how it was called. <code>SleeperSpy</code> writes down each wait instead of waiting.
+unnest|A PostgreSQL function that turns an array into rows. With it, one <code>INSERT</code> stores all of a game's positions at once.
+Upsert|Insert a row, or update it if it already exists: <code>INSERT ... ON CONFLICT ... DO UPDATE</code>.
+User-Agent|A request header naming the program making the request. Chess.com asks API users to set one; ours is <code>chess-insights/0.1</code>.
+@Transactional|A Spring annotation that runs a whole method in one database transaction: all of it happens, or none of it.

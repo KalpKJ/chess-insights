@@ -13,7 +13,7 @@
   <h4>S: Single responsibility</h4>
   <p><b>A class should have one reason to change.</b></p>
   <div class="box example"><span class="tag">In the code</span>
-    <p><code>HomeController</code> changes only if the web side changes (URL, template). <code>JdbcDatabaseInfoRepository</code> changes only if the SQL changes. In the very first version, one class did both, and it was split on the second day. The rule that SQL lives only in repositories applies this project-wide.</p>
+    <p><code>HomeController</code> changes only if the web side changes (URL, template). <code>JdbcDatabaseInfoRepository</code> changes only if the SQL changes. In the very first version, one class did both, and it was split on the second day. The rule that SQL lives only in repositories applies this project-wide. In Sprint 2 the import's rules got a class of their own too: <code>ChessComGames</code> only knows how to read Chess.com's codes, while <code>GameImportService</code> only runs the import.</p>
   </div>
 
   <h4>O: Open/closed</h4>
@@ -31,13 +31,13 @@
   <h4>I: Interface segregation</h4>
   <p><b>Keep interfaces small and specific</b>; don't force a class to depend on methods it doesn't use.</p>
   <div class="box example"><span class="tag">In the code</span>
-    <p><code>DatabaseInfoRepository</code> has one method. Later repositories will be per need (<code>GameRepository</code>, <code>OpeningStatsRepository</code>, <code>DrillRepository</code>), not one giant "Database" interface with 40 methods that every class drags around.</p>
+    <p><code>DatabaseInfoRepository</code> has one method. So do <code>GameRepository</code> (save a game) and <code>GameTotalsRepository</code> (count them), which arrived in Sprint 2 as separate interfaces rather than one giant "Database" interface with 40 methods that every class drags around. Later ones (<code>OpeningStatsRepository</code>, <code>DrillRepository</code>) will be per need too.</p>
   </div>
 
   <h4>D: Dependency inversion</h4>
   <p><b>Depend on abstractions (interfaces), not concrete classes</b>; let something else supply the concrete one.</p>
   <div class="box example"><span class="tag">In the code</span>
-    <p><code>HomeController</code>'s constructor asks for <code>DatabaseInfoRepository</code> (an interface), and Spring passes in the JDBC implementation (chapter 4, dependency injection). The controller doesn't know SQL exists.</p>
+    <p><code>HomeController</code>'s constructor asks for <code>DatabaseInfoRepository</code> (an interface), and Spring passes in the JDBC implementation (chapter 4, dependency injection). The controller doesn't know SQL exists. Sprint 2 did the same one level up: <code>ImportController</code> asks for a <code>GameImporter</code>, and <code>GameImportService</code> asks for a <code>ChessComClient</code>, a <code>PgnReader</code> and a <code>GameRepository</code>. Every one is an interface, which is why each could be tested with a stand-in.</p>
   </div>
 
   <h3>PoLA: the principle of least astonishment</h3>

@@ -97,7 +97,7 @@
     <tr><td><code>ON DELETE CASCADE</code></td><td>When the referenced row is deleted, delete this row too.</td><td>game_moves rows go with their game</td></tr>
   </table></div>
   <div class="box plain"><span class="tag">Why rules belong in the database</span>
-    <p>The Java import will also check its data. So why repeat the rules in the tables? Because the database is the <b>last line of defence</b>. Code has bugs, and later there may be more code writing to these tables. A constraint holds for every insert from anywhere, forever. If a bug ever tries to store a draw "ended by checkmate", the database refuses it and the bug is found immediately, instead of quietly corrupting your statistics.</p>
+    <p>The Java import also checks its data. So why repeat the rules in the tables? Because the database is the <b>last line of defence</b>. Code has bugs, and later there may be more code writing to these tables. A constraint holds for every insert from anywhere, forever. If a bug ever tries to store a draw "ended by checkmate", the database refuses it and the bug is found immediately, instead of quietly corrupting your statistics.</p>
   </div>
 
   <h3>The tables, one by one</h3>
@@ -461,6 +461,30 @@ WHERE m.to_position_id = ?;      -- T's id. Answer: 2</code></pre>
 
   <h3>How big will it get?</h3>
   <p>Roughly: one game is about 80 half-moves. The game row plus its PGN is 1–2 KB; its 80 <code>game_moves</code> rows are small; and positions and moves are shared, so popular openings cost almost nothing extra. With indexes, expect about 10–20 KB per game. 5,000 games ≈ 50–100 MB. Your drive has tens of GB free, so storage won't be a concern.</p>
+
+  <h3>How the import fills the tables</h3>
+  <p>Sprint 2 put real data in. Saving one game takes about seven SQL statements, all inside <b>one transaction</b> (<code>@Transactional</code>): if any of them fails, every one is undone, so the database never holds half a game.</p>
+  <div class="tw"><table>
+    <tr><th>Step</th><th>SQL</th><th>Why written this way</th></tr>
+    <tr><td>1. Both players</td><td><code>INSERT INTO players ... ON CONFLICT (chess_com_uuid) DO UPDATE SET username = EXCLUDED.username RETURNING id</code></td><td>An <b>upsert</b>: insert a new player, or update the existing one (usernames can change on Chess.com; the id can't). Either way <code>RETURNING id</code> hands back the row's id</td></tr>
+    <tr><td>2. The game</td><td><code>INSERT INTO games ... ON CONFLICT DO NOTHING RETURNING id</code></td><td>Already stored? Then no row is inserted and <code>RETURNING</code> gives back <b>nothing</b>, which is how the code knows to stop and count it as "already stored"</td></tr>
+    <tr><td>3. Its positions</td><td><code>INSERT INTO positions (fen) SELECT unnest(?::text[]) ON CONFLICT (fen) DO NOTHING</code></td><td>All the game's positions in <b>one</b> statement: the FENs go in as one array, and <code>unnest</code> turns the array into rows. Positions seen in earlier games are skipped</td></tr>
+    <tr><td>4. Their ids</td><td><code>SELECT id, fen FROM positions WHERE fen = ANY (?::text[])</code></td><td>The ids are needed for the moves; <code>= ANY (array)</code> is "is in this list"</td></tr>
+    <tr><td>5. The moves</td><td><code>INSERT INTO moves ... SELECT * FROM unnest(?::bigint[], ?::bigint[], ?::text[], ?::text[]) ON CONFLICT (from_position_id, uci) DO NOTHING</code></td><td>Four arrays side by side become rows of four columns: <b>set-based</b>, one statement instead of one per move</td></tr>
+    <tr><td>6. Their ids</td><td><code>SELECT ... FROM moves m JOIN unnest(...) AS wanted (from_position_id, uci) ON ...</code></td><td>Joining to an unnested array finds exactly the moves this game used</td></tr>
+    <tr><td>7. The game's moves, in order</td><td><code>INSERT INTO game_moves (game_id, ply, move_id) SELECT ?, ply, move_id FROM unnest(...)</code></td><td>Ply 1, 2, 3… linking the game to each shared move</td></tr>
+  </table></div>
+  <p>After importing your history, the real database holds:</p>
+  <div class="tw"><table>
+    <tr><th>Table</th><th>Rows</th><th>What it says</th></tr>
+    <tr><td><code>players</code></td><td>2,783</td><td>you and every opponent you've met</td></tr>
+    <tr><td><code>games</code></td><td>3,130</td><td>your games (10 more were skipped: aborted or variants)</td></tr>
+    <tr><td><code>positions</code></td><td>159,800</td><td>distinct positions, each stored once</td></tr>
+    <tr><td><code>moves</code></td><td>160,962</td><td>distinct (position, move) pairs</td></tr>
+    <tr><td><code>game_moves</code></td><td>185,702</td><td>every move of every game, in order</td></tr>
+    <tr><td><code>openings</code></td><td>3,865</td><td>the named openings; 372 of them occur in your games</td></tr>
+  </table></div>
+  <p><code>game_moves</code> has more rows than <code>moves</code>: the gap is moves you played <i>again</i> in a later game, stored once and shared. That's the position graph from #14 at work, and it's what Sprint 3's opening tree and leak finder will walk.</p>
 
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">You import the same month of games twice. What stops every game being stored twice?</p><button type="button">Show answer</button><div class="a"><p>The <code>UNIQUE</code> constraints on <code>games.chess_com_uuid</code> and <code>games.url</code>. The second insert of the same game is refused (the import will use <code>ON CONFLICT DO NOTHING</code> to skip it quietly).</p></div></div>
