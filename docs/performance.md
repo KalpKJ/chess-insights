@@ -35,6 +35,7 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Games reaching a position](../scripts/queries/games-reaching-a-position.sql) | #22, #23 | 3.1 ms | indexes all the way |
 | [Moves from a position](../scripts/queries/moves-from-a-position.sql) | #22 | 2.5 ms | indexes all the way |
 | [Imported players](../scripts/queries/imported-players.sql) | #54: home page, player page | 7.7 ms | whole `games`, `players` (2,783 rows) and `imported_players` (1 row) tables: all small |
+| [Results by colour and time control](../scripts/queries/results-by-colour-and-time-control.sql) | #19 | 15.3 ms | whole `games` table, read for both colours (the view is a `UNION ALL`) |
 
 ## Indexes, and the timings that justified them
 
