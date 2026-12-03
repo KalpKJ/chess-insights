@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Player not found · Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="page">
+    <p><a href="/">Chess Insights</a></p>
+    <h1>Player not found</h1>
+    <p th:text="|${username} hasn’t been imported.|">bob hasn’t been imported.</p>
+    <p><a href="/import">Import their games</a> to see their insights.</p>
+  </main>
+</body>
+</html>

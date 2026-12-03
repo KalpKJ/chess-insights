@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${player.username()} · Chess Insights|">Alice · Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="page">
+    <p><a href="/">Chess Insights</a></p>
+    <h1 th:text="${player.username()}">Alice_Test</h1>
+
+    <p class="total" th:text="${player.games() == 1 ? '1 game' : #numbers.formatInteger(player.games(), 1, 'COMMA') + ' games'}">3,130 games</p>
+
+    <dl class="facts">
+      <dt>Latest game</dt>
+      <dd th:text="${player.latestEndedAt() == null ? 'none yet' : #temporals.format(player.latestEndedAt(), 'd MMMM yyyy')}">15 November 2026</dd>
+      <dt>First imported</dt>
+      <dd th:text="${#temporals.format(player.firstImportedAt(), 'd MMMM yyyy')}">30 November 2026</dd>
+      <dt>Last imported</dt>
+      <dd th:text="${#temporals.format(player.lastImportedAt(), 'd MMMM yyyy')}">2 December 2026</dd>
+    </dl>
+
+    <p><a href="/import">Import again</a> to add newer games.</p>
+  </main>
+</body>
+</html>
