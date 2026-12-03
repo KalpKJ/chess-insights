@@ -80,11 +80,11 @@ class ImportPageTest {
 
     @Test
     void showsWhatHappenedToEveryGame() throws Exception {
-        importer.willReturn(new ImportSummary(12, 571, 4, List.of()));
+        importer.willReturn(new ImportSummary(12, 3130, 4, List.of()));
 
         submitAndFollow("alice_test")
                 .andExpect(content().string(containsString("Already stored")))
-                .andExpect(content().string(containsString("571")))
+                .andExpect(content().string(containsString("3,130")))
                 .andExpect(content().string(containsString("Skipped")))
                 .andExpect(content().string(containsString("aborted games and chess variants")))
                 .andExpect(content().string(containsString("Failed")))
