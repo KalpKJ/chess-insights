@@ -86,6 +86,14 @@ class OpeningsPageTest {
     }
 
     @Test
+    void marksOpeningsWithFewerThanTwentyGamesButStillListsThem() throws Exception {
+        // Pirc 10 games, Italian 8: both shown, both marked.
+        mvc.perform(get("/players/Alice_Test/openings").param("sort", "score"))
+                .andExpect(content().string(stringContainsInOrder(
+                        "Italian Game", "few-label\">few games</span>", "Pirc Defense", "few-label\">few games</span>")));
+    }
+
+    @Test
     void answersNotFoundForSomeoneNeverImported() throws Exception {
         mvc.perform(get("/players/bob_test/openings"))
                 .andExpect(status().isNotFound())

@@ -14,6 +14,14 @@ class LeakTest {
     private static final Leak LEAK = new Leak("white", new Line(3, Line.START, null, List.of()), 20, 6.0, 0.5, null);
 
     @Test
+    void callsFewerThanTwentyGamesFewLikeEveryOtherScore() {
+        Line start = new Line(3, Line.START, null, java.util.List.of());
+
+        assertThat(new Leak("white", start, Tally.FEW_GAMES - 1, 1.0, 0.5, null).fewGames()).isTrue();
+        assertThat(new Leak("white", start, Tally.FEW_GAMES, 1.0, 0.5, null).fewGames()).isFalse();
+    }
+
+    @Test
     void scoresAsAPercentage() {
         assertThat(LEAK.score()).isCloseTo(30.0, within(0.001));
         assertThat(LEAK.overallScore()).isCloseTo(50.0, within(0.001));

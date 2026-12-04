@@ -1,6 +1,8 @@
 package io.github.kalpkj.chessinsights.insights;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -54,6 +56,25 @@ class ResultsPageTest {
                 .andExpect(content().string(containsString("40.0%"))) // score: (3 + 1) / 10
                 .andExpect(content().string(containsString("34%")))   // a third, rounded to add up
                 .andExpect(content().string(containsString("50.0%"))); // score: (1 + 0.5) / 3
+    }
+
+    @Test
+    void marksAScoreFromFewerThanTwentyGames() throws Exception {
+        results.willReturn(List.of(
+                new ResultRow("white", "blitz", 25, 10, 5, 10),
+                new ResultRow("black", "rapid", 3, 1, 1, 1)));
+
+        mvc.perform(get("/players/Alice_Test/results"))
+                .andExpect(content().string(stringContainsInOrder("Blitz", "50.0%</td>", "Rapid", "50.0%", "few-label\">few games</span>")))
+                .andExpect(content().string(containsString("fewer than 20 games")));
+    }
+
+    @Test
+    void doesNotMarkAScoreFromTwentyGamesOrMore() throws Exception {
+        results.willReturn(List.of(new ResultRow("white", "blitz", 25, 10, 5, 10)));
+
+        mvc.perform(get("/players/Alice_Test/results"))
+                .andExpect(content().string(not(containsString("few-label\">few games</span>"))));
     }
 
     @Test

@@ -17,6 +17,12 @@ class ResultRowTest {
     }
 
     @Test
+    void callsFewerThanTwentyGamesFew() {
+        assertThat(new ResultRow("white", "blitz", 19, 10, 0, 9).fewGames()).isTrue();
+        assertThat(new ResultRow("white", "blitz", 20, 10, 0, 10).fewGames()).isFalse();
+    }
+
+    @Test
     void givesEachOutcomesShareInWholePercentages() {
         ResultRow row = new ResultRow("black", "rapid", 3, 1, 1, 1);
 
