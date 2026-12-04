@@ -100,6 +100,15 @@ class JdbcOpeningResultsRepositoryTest {
         assertThat(repository.openingResultsOf("bob_test")).isEmpty();
     }
 
+    @Test
+    void keepsOnlyTheChosenColour() {
+        game(alice, bob, "1-0", RUY_LOPEZ);
+        game(bob, alice, "1-0", RUY_LOPEZ);
+
+        assertThat(repository.openingResultsOf("Alice_Test", new Filters(null, "black", null, null)))
+                .containsExactly(new OpeningRow("Ruy Lopez", "black", 1, 0, 0, 1));
+    }
+
     private void game(long white, long black, String result, String moves) {
         Map<String, Object> game = TestData.aGame(white, black);
         game.put("result", result);

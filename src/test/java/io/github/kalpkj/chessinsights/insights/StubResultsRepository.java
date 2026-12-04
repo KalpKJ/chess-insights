@@ -7,12 +7,15 @@ class StubResultsRepository implements ResultsRepository {
 
     private List<ResultRow> rows = List.of();
 
+    Filters askedFilters;
+
     void willReturn(List<ResultRow> rows) {
         this.rows = rows;
     }
 
     @Override
-    public List<ResultRow> resultsOf(String username) {
+    public List<ResultRow> resultsOf(String username, Filters filters) {
+        askedFilters = filters;
         return rows;
     }
 }
