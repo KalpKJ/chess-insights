@@ -11,7 +11,20 @@
     <td class="num" th:text="|${shares[0]}%|">30%</td>
     <td class="num" th:text="|${shares[1]}%|">20%</td>
     <td class="num" th:text="|${shares[2]}%|">50%</td>
-    <td class="num" th:text="|${#numbers.formatDecimal(tally.score(), 1, 1)}%|">40.0%</td>
+    <td th:replace="~{fragments/tally :: score(${tally.score()}, ${tally.fewGames()})}"></td>
   </th:block>
+
+  <!--/* A score cell. From few games (see Tally.FEW_GAMES) it's faded and says
+         "few games" in words, so the warning doesn't rely on colour alone. */-->
+  <th:block th:fragment="score(value, few)">
+    <td class="num" th:unless="${few}" th:text="|${#numbers.formatDecimal(value, 1, 1)}%|">40.0%</td>
+    <td class="num few" th:if="${few}"><th:block th:text="|${#numbers.formatDecimal(value, 1, 1)}%|">40.0%</th:block> <span class="few-label">few games</span></td>
+  </th:block>
+
+  <!--/* The sentence that explains the mark, once per page. */-->
+  <p th:fragment="note" class="few-note"
+     th:text="|A score from fewer than ${fewGames} games is marked “few games”: with so few, luck decides more than the moves do.|">
+    A score from fewer than 20 games is marked “few games”.
+  </p>
 </body>
 </html>

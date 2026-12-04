@@ -13,6 +13,8 @@
     <h1>Results by colour and time control</h1>
     <p>Score counts a win as 1 and a draw as ½. Won, drawn and lost are rounded so each row adds up to 100%.</p>
 
+    <p th:replace="~{fragments/tally :: note}"></p>
+
     <p th:if="${#lists.isEmpty(rows)}">No games yet.</p>
 
     <div class="table-wrap" th:unless="${#lists.isEmpty(rows)}">
