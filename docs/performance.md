@@ -45,6 +45,9 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Games behind a position](../scripts/queries/games-behind-a-position.sql) | #23 | 18 ms | after 1.e4 as Black, the busiest Black position (1,143 games): V10 and V11 indexes backwards |
 | [Results, filtered](../scripts/queries/results-filtered.sql) | #27 | 4.5 ms | every filter on (blitz, White, 2025); each filter is "off, or matches", so one query serves every combination |
 | [Results by opening, filtered](../scripts/queries/results-by-opening-filtered.sql) | #27 | 27 ms | the same filters inside `mine`; finding each game's deepest named position is unchanged (V13) |
+| [Daily ratings, filtered](../scripts/queries/daily-ratings-filtered.sql) | #27 | 8 ms | blitz during 2025; colour never applies to a rating |
+| [Opening tree, filtered](../scripts/queries/opening-tree-moves-filtered.sql) | #27 | 12–18 ms | the starting position as White, blitz during 2025 |
+| [Games behind a position, filtered](../scripts/queries/games-behind-a-position-filtered.sql) | #27 | 18–22 ms | after 1.e4 as Black, blitz during 2025 |
 
 ## Indexes, and the timings that justified them
 
