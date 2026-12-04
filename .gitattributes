@@ -1,2 +1,5 @@
 # Keep downloaded data byte-for-byte as published, so its checksum stays valid.
 data/**/*.tsv -text
+
+# Third-party files kept exactly as published (see THIRD_PARTY_NOTICES.md).
+src/main/resources/static/js/*.min.js -text

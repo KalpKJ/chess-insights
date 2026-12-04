@@ -7,6 +7,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -240,6 +242,32 @@ class GameImportServiceTest {
         service(chessCom).importGames("alice_test");  // the same game again
 
         assertThat(events.published()).isEmpty();
+    }
+
+    @Test
+    void tellsItsListenerEachMonthAndEachGameAsItGoes() {
+        StubChessComClient chessCom = new StubChessComClient("alice_test")
+                .with(SEPTEMBER, game(1, "win", "resigned"))
+                .with(OCTOBER, game(2, "resigned", "win"));
+        service(chessCom).importGames("alice_test");          // both stored now
+        chessCom.with(OCTOBER, game(3, "agreed", "agreed"));  // one new game in October
+        List<String> heard = new ArrayList<>();
+
+        service(chessCom).importGames("alice_test", new ImportListener() {
+            @Override
+            public void monthStarted(YearMonth month, int number, int of) {
+                heard.add(month + " " + number + "/" + of);
+            }
+
+            @Override
+            public void gameSaved(boolean added) {
+                heard.add(added ? "added" : "already stored");
+            }
+        });
+
+        assertThat(heard).containsExactly(
+                "2026-09 1/2", "already stored",
+                "2026-10 2/2", "already stored", "added");
     }
 
     @Test

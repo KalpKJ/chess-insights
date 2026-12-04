@@ -275,3 +275,10 @@ details summary {
 .few-note {
   color: var(--muted);
 }
+
+/* Import progress (#52). */
+.import-progress progress {
+  width: 100%;
+  max-width: 28rem;
+  accent-color: var(--series-1);
+}

@@ -53,14 +53,17 @@ public class GameImportService implements GameImporter {
     }
 
     @Override
-    public ImportSummary importGames(String username) {
+    public ImportSummary importGames(String username, ImportListener listener) {
         int added = 0;
         int alreadyStored = 0;
         int skipped = 0;
         List<FailedGame> failures = new ArrayList<>();
         UUID player = null;
 
-        for (YearMonth month : chessCom.archiveMonths(username)) {
+        List<YearMonth> months = chessCom.archiveMonths(username);
+        for (int m = 0; m < months.size(); m++) {
+            YearMonth month = months.get(m);
+            listener.monthStarted(month, m + 1, months.size());
             for (ChessComGame game : chessCom.games(username, month)) {
                 if (player == null) {
                     player = idOf(username, game);
@@ -71,11 +74,13 @@ public class GameImportService implements GameImporter {
                 }
                 try {
                     NewGame newGame = ChessComGames.toNewGame(game, pgnReader.movesOf(game.pgn()));
-                    if (games.save(newGame)) {
+                    boolean isNew = games.save(newGame);
+                    if (isNew) {
                         added++;
                     } else {
                         alreadyStored++;
                     }
+                    listener.gameSaved(isNew);
                 } catch (UnreadablePgnException | ChessComGames.UnknownResultException e) {
                     failures.add(new FailedGame(game.url(), e.getMessage()));
                 }

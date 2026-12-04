@@ -60,6 +60,7 @@ flowchart TB
     end
 
     subgraph logic ["Service layer: rules, only where there are rules"]
+        importJobs["ImportJobs<br/>(runs imports in the background, keeps their progress)"]
         importS["GameImportService"]
         drillS["DrillScheduler"]:::planned
     end
@@ -89,7 +90,8 @@ flowchart TB
     homeC --> totalsR
     homeC --> playersR
     playerC --> playersR
-    importC -- "GameImporter" --> importS
+    importC --> importJobs
+    importJobs -- "GameImporter, on a background thread" --> importS
     importS --> client
     importS --> pgn
     importS --> gamesR

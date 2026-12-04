@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Import games · Chess Insights</title>
   <link rel="stylesheet" href="/css/app.css">
+  <!-- htmx (THIRD_PARTY_NOTICES.md): lets the progress below ask the server for
+       itself again every couple of seconds. Served by this app, not a CDN. -->
+  <script src="/js/htmx.min.js" defer></script>
 </head>
 <body>
   <main class="page">
@@ -22,47 +25,85 @@
                autocomplete="off" spellcheck="false" th:value="${username}">
         <button type="submit">Import</button>
       </div>
-      <p class="hint">A long history can take a few minutes. Keep this page open.</p>
+      <p class="hint">A long history can take a few minutes. It carries on if you leave this page; come back to see how it went.</p>
     </form>
 
-    <!-- th:if shows an element only when its condition is true. -->
-    <p class="message error" role="alert" th:if="${error}" th:text="${error}">
-      Chess.com has no player called nobody.
+    <p class="message" role="status" th:if="${notice}" th:text="${notice}">
+      An import for alice is already running.
     </p>
 
-    <section class="message" role="status" th:if="${summary}">
-      <p th:text="|Imported ${username}: ${summary.added() == 1 ? '1 new game' : #numbers.formatInteger(summary.added(), 1, 'COMMA') + ' new games'} added.|">
-        Imported alice: 583 new games added.
+    <!--/* The progress, and later the result. th:fragment names it, so
+           GET /import/progress can send just this part (for HTMX).
+           While the import runs, hx-get + hx-trigger make the browser ask
+           for it again every 2 seconds, and hx-swap="outerHTML" puts the new
+           copy in its place. Once it's done, the copy sent has no hx-get,
+           so the asking stops by itself. th:hx-get="null" leaves the
+           attribute out. */-->
+    <section id="import-progress" class="import-progress" th:fragment="progress"
+             th:hx-get="${progress != null and progress.running()} ? @{/import/progress(username=${username})} : null"
+             th:hx-trigger="${progress != null and progress.running()} ? 'every 2s' : null"
+             th:hx-swap="${progress != null and progress.running()} ? 'outerHTML' : null">
+
+      <!-- th:if shows an element only when its condition is true. -->
+      <p class="message error" role="alert" th:if="${error}" th:text="${error}">
+        Chess.com has no player called nobody.
       </p>
 
-      <dl class="facts">
-        <dt>Added</dt>
-        <dd th:text="${#numbers.formatInteger(summary.added(), 1, 'COMMA')}">583</dd>
-        <dt>Already stored</dt>
-        <dd th:text="${#numbers.formatInteger(summary.alreadyStored(), 1, 'COMMA')}">0</dd>
-        <dt>Skipped</dt>
-        <dd th:text="|${#numbers.formatInteger(summary.skipped(), 1, 'COMMA')} (aborted games and chess variants)|">4 (aborted games and chess variants)</dd>
-        <dt>Failed</dt>
-        <dd th:text="${#numbers.formatInteger(summary.failed(), 1, 'COMMA')}">0</dd>
-      </dl>
+      <p class="message" role="status" th:if="${noImport}"
+         th:text="|No import is running for ${username}. If one was running when the app restarted, it stopped there: import again to carry on, and games already stored are skipped.|">
+        No import is running for alice.
+      </p>
 
-      <!-- th:each repeats the <li> once per failed game. -->
-      <th:block th:if="${summary.failed() > 0}">
-        <h2 th:text="${summary.failed() == 1 ? '1 game couldn’t be imported' : summary.failed() + ' games couldn’t be imported'}">
-          2 games couldn’t be imported
-        </h2>
-        <ul class="failures">
-          <li th:each="failure : ${summary.failures()}">
-            <!-- Only a chess.com address becomes a link: one from anywhere else
-                 (javascript:..., say) could run script when clicked. -->
-            <a th:if="${#strings.startsWith(failure.url(), 'https://www.chess.com/')}"
-               th:href="${failure.url()}" th:text="${failure.url()}">https://www.chess.com/game/live/2</a>
-            <code th:unless="${#strings.startsWith(failure.url(), 'https://www.chess.com/')}"
-                  th:text="${failure.url()}">address</code>
-            <span th:text="${failure.reason()}">Illegal move</span>
-          </li>
-        </ul>
-      </th:block>
+      <div class="message" role="status" th:if="${progress != null and progress.running()}">
+        <p th:if="${progress.month() == null}" th:text="|Starting the import of ${progress.username()}…|">Starting the import of alice…</p>
+        <th:block th:if="${progress.month() != null}">
+          <p th:text="|Importing ${progress.username()}: month ${progress.monthNumber()} of ${progress.months()} (${#temporals.format(progress.month(), 'MMMM yyyy')}).|">
+            Importing alice: month 3 of 50 (October 2026).
+          </p>
+          <progress th:max="${progress.months()}" th:value="${progress.monthNumber()}" max="50" value="3"
+                    th:attr="aria-label=|Month ${progress.monthNumber()} of ${progress.months()}|"
+                    th:text="|month ${progress.monthNumber()} of ${progress.months()}|">month 3 of 50</progress>
+          <p th:text="|${progress.added() == 1 ? '1 new game' : #numbers.formatInteger(progress.added(), 1, 'COMMA') + ' new games'} so far, ${#numbers.formatInteger(progress.alreadyStored(), 1, 'COMMA')} already stored.|">
+            340 new games so far, 1,200 already stored.
+          </p>
+        </th:block>
+        <noscript><p><a th:href="@{/import(username=${username})}">Reload to see how far it has got</a></p></noscript>
+      </div>
+
+      <section class="message" role="status" th:if="${summary}">
+        <p th:text="|Imported ${username}: ${summary.added() == 1 ? '1 new game' : #numbers.formatInteger(summary.added(), 1, 'COMMA') + ' new games'} added.|">
+          Imported alice: 583 new games added.
+        </p>
+
+        <dl class="facts">
+          <dt>Added</dt>
+          <dd th:text="${#numbers.formatInteger(summary.added(), 1, 'COMMA')}">583</dd>
+          <dt>Already stored</dt>
+          <dd th:text="${#numbers.formatInteger(summary.alreadyStored(), 1, 'COMMA')}">0</dd>
+          <dt>Skipped</dt>
+          <dd th:text="|${#numbers.formatInteger(summary.skipped(), 1, 'COMMA')} (aborted games and chess variants)|">4 (aborted games and chess variants)</dd>
+          <dt>Failed</dt>
+          <dd th:text="${#numbers.formatInteger(summary.failed(), 1, 'COMMA')}">0</dd>
+        </dl>
+
+        <!-- th:each repeats the <li> once per failed game. -->
+        <th:block th:if="${summary.failed() > 0}">
+          <h2 th:text="${summary.failed() == 1 ? '1 game couldn’t be imported' : summary.failed() + ' games couldn’t be imported'}">
+            2 games couldn’t be imported
+          </h2>
+          <ul class="failures">
+            <li th:each="failure : ${summary.failures()}">
+              <!-- Only a chess.com address becomes a link: one from anywhere else
+                   (javascript:..., say) could run script when clicked. -->
+              <a th:if="${#strings.startsWith(failure.url(), 'https://www.chess.com/')}"
+                 th:href="${failure.url()}" th:text="${failure.url()}">https://www.chess.com/game/live/2</a>
+              <code th:unless="${#strings.startsWith(failure.url(), 'https://www.chess.com/')}"
+                    th:text="${failure.url()}">address</code>
+              <span th:text="${failure.reason()}">Illegal move</span>
+            </li>
+          </ul>
+        </th:block>
+      </section>
     </section>
   </main>
 </body>
