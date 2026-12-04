@@ -20,9 +20,10 @@ class ResultsController {
     }
 
     @GetMapping("/players/{username}/results")
-    ModelAndView results(@PathVariable String username) {
+    ModelAndView results(@PathVariable String username, Filters filters) {
         return new ModelAndView("results")
                 .addObject("player", players.require(username))
-                .addObject("rows", results.resultsOf(username));
+                .addObject("filters", filters)
+                .addObject("rows", results.resultsOf(username, filters));
     }
 }

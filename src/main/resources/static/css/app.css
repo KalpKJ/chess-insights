@@ -282,3 +282,30 @@ details summary {
   max-width: 28rem;
   accent-color: var(--series-1);
 }
+
+/* The filter bar (#27): labelled fields in a row that wraps on a phone. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: end;
+  margin: 1rem 0;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.filters select,
+.filters input {
+  font: inherit;
+  color: var(--ink);
+}
+
+.filters-showing {
+  font-weight: 600;
+}

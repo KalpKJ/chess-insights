@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="|Openings · ${player.username()} · Chess Insights|">Openings · Chess Insights</title>
   <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/htmx.min.js" defer></script>
 </head>
 <body>
   <main class="page" th:with="byScore=${table.sort().name() == 'SCORE'},
@@ -17,7 +18,12 @@
 
     <p th:replace="~{fragments/tally :: note}"></p>
 
-    <p th:if="${noGames}">No games yet.</p>
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/openings(username=${player.username()})}, ${filters}, ${keep})}"></form>
+
+    <!--/* Everything the filters change; htmx swaps just this part. */-->
+    <div id="results">
+    <p th:replace="~{fragments/filters :: showing(${filters})}"></p>
+    <p th:if="${noGames}" th:text="${filters.any()} ? 'No games match these filters.' : 'No games yet.'">No games yet.</p>
 
     <div class="table-wrap" th:unless="${#lists.isEmpty(table.shown())}">
       <table class="results">
@@ -27,12 +33,12 @@
             <th scope="col">Colour</th>
             <!-- The column the rows are sorted by says so (aria-sort); the other is a link to sort by it. -->
             <th scope="col" class="num" th:unless="${byScore}" aria-sort="descending">Games</th>
-            <th scope="col" class="num" th:if="${byScore}"><a th:href="@{/players/{username}/openings(username=${player.username()},sort='games')}">Games</a></th>
+            <th scope="col" class="num" th:if="${byScore}"><a th:href="@{/players/{username}/openings(username=${player.username()},sort='games')} + ${filters.and()}">Games</a></th>
             <th scope="col" class="num">Won</th>
             <th scope="col" class="num">Drawn</th>
             <th scope="col" class="num">Lost</th>
             <th scope="col" class="num" th:if="${byScore}" aria-sort="descending">Score</th>
-            <th scope="col" class="num" th:unless="${byScore}"><a th:href="@{/players/{username}/openings(username=${player.username()},sort='score')}">Score</a></th>
+            <th scope="col" class="num" th:unless="${byScore}"><a th:href="@{/players/{username}/openings(username=${player.username()},sort='score')} + ${filters.and()}">Score</a></th>
           </tr>
         </thead>
         <tbody>
@@ -52,6 +58,7 @@
                 : |${#numbers.formatInteger(table.hiddenOpenings(), 1, 'COMMA')} openings with fewer than ${table.minGames()} games are hidden (${#numbers.formatInteger(table.hiddenGames(), 1, 'COMMA')} games).|">
       2 openings with fewer than 5 games are hidden (3 games).
     </p>
+    </div>
   </main>
 </body>
 </html>
