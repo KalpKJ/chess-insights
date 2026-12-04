@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,12 +30,9 @@ class RatingsController {
 
     @GetMapping("/players/{username}/ratings")
     ModelAndView ratings(@PathVariable String username) {
-        return players.findByUsername(username)
-                .map(player -> new ModelAndView("ratings")
-                        .addObject("player", player)
-                        .addObject("panels", panels(username)))
-                .orElseGet(() -> new ModelAndView("player-not-found", HttpStatus.NOT_FOUND)
-                        .addObject("username", username));
+        return new ModelAndView("ratings")
+                .addObject("player", players.require(username))
+                .addObject("panels", panels(username));
     }
 
     /** One panel per time control, in the order the repository gave them (fastest first). */

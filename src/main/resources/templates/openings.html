@@ -34,14 +34,11 @@
           </tr>
         </thead>
         <tbody>
-          <tr th:each="row : ${table.shown()}" th:with="shares=${row.percentages()}">
+          <tr th:each="row : ${table.shown()}">
             <td th:text="${row.opening()}">Ruy Lopez</td>
             <td th:text="${#strings.capitalize(row.color())}">White</td>
-            <td class="num" th:text="${#numbers.formatInteger(row.games(), 1, 'COMMA')}">10</td>
-            <td class="num" th:text="|${shares[0]}%|">30%</td>
-            <td class="num" th:text="|${shares[1]}%|">20%</td>
-            <td class="num" th:text="|${shares[2]}%|">50%</td>
-            <td class="num" th:text="|${#numbers.formatDecimal(row.score(), 1, 1)}%|">40.0%</td>
+            <!--/* Games, won, drawn, lost and score: one fragment for every table of results. */-->
+            <td th:replace="~{fragments/tally :: cells(${row})}"></td>
           </tr>
         </tbody>
       </table>

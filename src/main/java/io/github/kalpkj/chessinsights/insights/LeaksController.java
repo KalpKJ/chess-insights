@@ -1,6 +1,5 @@
 package io.github.kalpkj.chessinsights.insights;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,12 +24,9 @@ class LeaksController {
 
     @GetMapping("/players/{username}/leaks")
     ModelAndView leaks(@PathVariable String username) {
-        return players.findByUsername(username)
-                .map(player -> new ModelAndView("leaks")
-                        .addObject("player", player)
-                        .addObject("leaks", leaks.leaksOf(username, SHOWN))
-                        .addObject("minGames", LeaksRepository.MIN_GAMES))
-                .orElseGet(() -> new ModelAndView("player-not-found", HttpStatus.NOT_FOUND)
-                        .addObject("username", username));
+        return new ModelAndView("leaks")
+                .addObject("player", players.require(username))
+                .addObject("leaks", leaks.leaksOf(username, SHOWN))
+                .addObject("minGames", LeaksRepository.MIN_GAMES);
     }
 }

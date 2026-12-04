@@ -56,14 +56,11 @@
           </tr>
         </thead>
         <tbody>
-          <tr th:each="move : ${moves}" th:with="shares=${move.percentages()}">
+          <tr th:each="move : ${moves}">
             <td><a th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.movesThen(move.uci())})}"
                    th:text="${move.san()}">e4</a></td>
-            <td class="num" th:text="${#numbers.formatInteger(move.games(), 1, 'COMMA')}">10</td>
-            <td class="num" th:text="|${shares[0]}%|">30%</td>
-            <td class="num" th:text="|${shares[1]}%|">20%</td>
-            <td class="num" th:text="|${shares[2]}%|">50%</td>
-            <td class="num" th:text="|${#numbers.formatDecimal(move.score(), 1, 1)}%|">40.0%</td>
+            <!--/* Games, won, drawn, lost and score: one fragment for every table of results. */-->
+            <td th:replace="~{fragments/tally :: cells(${move})}"></td>
           </tr>
         </tbody>
       </table>

@@ -1,6 +1,5 @@
 package io.github.kalpkj.chessinsights.players;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,12 +21,8 @@ class PlayerController {
     // {username} in the address becomes the method's username parameter.
     @GetMapping("/players/{username}")
     ModelAndView player(@PathVariable String username) {
-        return players.findByUsername(username)
-                .map(player -> new ModelAndView("player").addObject("player", player))
-                // Never imported: say so, with the right status code, so the
-                // address isn't treated as a real page (by a browser's
-                // history, a search engine, or a test).
-                .orElseGet(() -> new ModelAndView("player-not-found", HttpStatus.NOT_FOUND)
-                        .addObject("username", username));
+        // require() throws if they were never imported; PlayerNotImportedHandler
+        // turns that into the 404 page, for every player page at once.
+        return new ModelAndView("player").addObject("player", players.require(username));
     }
 }

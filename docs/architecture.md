@@ -55,6 +55,7 @@ flowchart TB
         openingsC["OpeningsController<br/>+ OpeningTable"]
         treeC["OpeningTreeController"]
         leaksC["LeaksController"]
+        notImported["PlayerNotImportedHandler<br/>(one 404 for every player page)"]
         drillsC["DrillsController"]:::planned
     end
 

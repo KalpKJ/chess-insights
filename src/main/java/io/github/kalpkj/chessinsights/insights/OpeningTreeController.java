@@ -31,19 +31,16 @@ class OpeningTreeController {
     ModelAndView tree(@PathVariable String username,
                       @RequestParam(required = false) String color,
                       @RequestParam(defaultValue = "") String moves) {
-        Optional<ImportedPlayer> player = players.findByUsername(username);
-        if (player.isEmpty()) {
-            return new ModelAndView("player-not-found", HttpStatus.NOT_FOUND).addObject("username", username);
-        }
+        ImportedPlayer player = players.require(username);
         String side = MovesParam.color(color);
         Optional<Line> line = MovesParam.parse(moves).flatMap(tree::line);
         if (line.isEmpty()) {
             return new ModelAndView("tree-not-found", HttpStatus.NOT_FOUND)
-                    .addObject("player", player.get())
+                    .addObject("player", player)
                     .addObject("color", side);
         }
         return new ModelAndView("tree")
-                .addObject("player", player.get())
+                .addObject("player", player)
                 .addObject("color", side)
                 .addObject("line", line.get())
                 .addObject("moves", tree.movesFrom(username, side, line.get().positionId()));
