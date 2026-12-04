@@ -4,12 +4,12 @@
   <p class="lead">What we're building, why, and how every piece works: the app, the database, the tests, Git, GitHub and the way we plan work. Written in plain words, with your own code and your own history as the examples.</p>
   <div class="pieces" aria-hidden="true">♔ ♕ ♖ ♗ ♘ ♙</div>
   <div class="meta">
-    <span class="chip">📅 Updated 2 December 2026, end of Sprint 2</span>
-    <span class="chip">✅ 146 tests passing</span>
-    <span class="chip">🗄️ 9 database migrations</span>
-    <span class="chip">🔀 18 pull requests merged</span>
+    <span class="chip">📅 Updated 3 December 2026, end of Sprint 3</span>
+    <span class="chip">✅ 295 tests passing</span>
+    <span class="chip">🗄️ 15 database migrations</span>
+    <span class="chip">🔀 27 pull requests merged</span>
     <span class="chip">♟️ 3,130 of your games imported</span>
-    <span class="chip">🏁 Sprint 3 of 7 next</span>
+    <span class="chip">🏁 Sprint 4 of 7 next</span>
   </div>
   <p class="print-only" style="margin-top:2rem;color:var(--muted)">This is the printed edition. The web edition (<code>docs/guide/chess-insights-guide.html</code>) has the same text plus a chapter menu, copy buttons, quiz answers you reveal yourself, and a searchable glossary.</p>
 </header>
@@ -98,23 +98,23 @@
       <div class="row"><span><b>Sprint 0</b>: foundations</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 1</b>: database design</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 2</b>: import your games</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
-      <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
-      <div class="row"><span><b>Sprint 4</b>: pages and look</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
+      <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
+      <div class="row"><span><b>Sprint 4</b>: pages and look</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
       <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
       <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
     </div>
-    <figcaption>Progress on 2 December 2026. Sprints 1 and 2 both closed early; Sprint 3 is next.</figcaption>
+    <figcaption>Progress on 3 December 2026. Sprints 1, 2 and 3 all closed early; Sprint 4 is next.</figcaption>
   </figure>
   <p>What exists today, concretely:</p>
   <ul>
-    <li>A Java web app with two pages: a home page showing how many games are stored and when the latest one ended, and an <b>import page</b> where you type a Chess.com username and get every game of that player stored.</li>
-    <li>A database with six tables, one view and one domain: <code>players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code> and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest hold your own games: 3,130 of them, with every position and move.</li>
-    <li>146 automated tests, all passing, that check the pages, the import's rules, the Chess.com client and every rule of the database.</li>
-    <li>A GitHub repository with the full history, 34 work items (issues), a project board, and a robot that runs every test on every change.</li>
-    <li>Twelve lessons in <code>docs/learning/</code>, plus this booklet.</li>
+    <li>A Java web app with an <b>import page</b> (type a Chess.com username, get every game of that player stored), a home page listing the imported players, and a page per player with six <b>insights</b>: results by colour and time control, rating over time, results by opening, the opening tree, your leaks, and the games behind any position.</li>
+    <li>A database with seven tables, one view, one materialized view and one domain: <code>players</code>, <code>imported_players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code>, <code>position_results</code> (the materialized view) and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest hold your own games: 3,130 of them, with every position and move. Every insight query runs in under 100 ms, measured.</li>
+    <li>295 automated tests, all passing, that check the pages, the import's rules, the Chess.com client, every insight query and every rule of the database.</li>
+    <li>A GitHub repository with the full history, 36 work items (issues), a project board, and a robot that runs every test on every change.</li>
+    <li>Nineteen lessons in <code>docs/learning/</code>, plus this booklet.</li>
   </ul>
-  <div class="box warn"><span class="tag">Watch out</span>
-    <p>The app doesn't <i>tell</i> you anything about your chess yet: it collects. Sprints 0 and 1 built the <b>foundations</b> (structure, database design, safety nets), and Sprint 2 filled the database with your games. That's the slow, invisible part of every serious project. Sprint 3 is the first to answer questions: the SQL insights.</p>
+  <div class="box plain"><span class="tag">Where it stands</span>
+    <p>The insights work, but they look plain: tables and one chart on a bare page. That was on purpose. Sprint 3 got the answers right and fast; Sprint 4 makes them pleasant to use (a dashboard, filters, a design pass, and progress while an import runs).</p>
   </div>
 
   <h3>How we work, in one picture</h3>
@@ -144,7 +144,7 @@
   <div class="grid2">
     <div class="card" style="--cc: var(--amber)"><h5>You (Kalp)</h5><p>The product owner and reviewer. You choose between designs when there's a real trade-off, review every pull request, merge it, run the commands only you can run (like anything that needs your PostgreSQL password), and do the exercises.</p></div>
     <div class="card" style="--cc: var(--cyan)"><h5>Claude</h5><p>The developer and teacher, in the "you write, I study" mode you picked: writes each piece, explains it line by line in a lesson, opens the pull request, and keeps the board and docs up to date.</p></div>
-    <div class="card" style="--cc: var(--green)"><h5>GitHub Actions</h5><p>The robot. It never gets tired of running all 146 tests on a fresh computer every time something changes, and it puts a green tick or red cross on every pull request.</p></div>
+    <div class="card" style="--cc: var(--green)"><h5>GitHub Actions</h5><p>The robot. It never gets tired of running all 295 tests on a fresh computer every time something changes, and it puts a green tick or red cross on every pull request.</p></div>
   </div>
 
   <h3>Check yourself</h3>

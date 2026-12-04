@@ -276,10 +276,31 @@ JOIN openings o ON o.fen = p.fen
 WHERE p.id = ?;</code></pre>
   <div class="box example"><span class="tag">Example</span><p>The transposition position from the graph below (1.Nf3 d5 2.d4 or 1.d4 d5 2.Nf3) is <b>Queen's Pawn Game: Zukertort Variation, D02</b>. Because the name belongs to the position, both games get it, whichever move order they used.</p></div>
 
+  <h4>imported_players (V12)</h4>
+  <p>Which players' games were imported, and when: "me", for every insight. 2,783 players are stored, but only one of them is you; the rest are opponents.</p>
+  <div class="tw"><table>
+    <tr><th>Column</th><th>Type</th><th>Rule</th></tr>
+    <tr><td><code>player_id</code></td><td>bigint</td><td>Primary key <b>and</b> foreign key to <code>players</code>: each player at most once. Deleting the player deletes this row</td></tr>
+    <tr><td><code>first_imported_at</code>, <code>last_imported_at</code></td><td>timestamptz</td><td>Required; the last can't be before the first</td></tr>
+  </table></div>
+  <p>A primary key that's also a foreign key makes a <b>one-to-zero-or-one</b> relationship: every imported player is a player, most players aren't imported. A separate table keeps these dates off the 2,782 opponents' rows (lesson 14).</p>
+
+  <h4>positions.opening_id (V13, V14)</h4>
+  <p>Which opening names a position, as a number. It says the same thing as "an opening has this position's FEN", but a number can be indexed and found instantly, where matching text meant reading all 159,800 positions (lesson 17). Two <b>triggers</b> keep it right whichever table is written first: one names a position as it's stored, the other names an already-stored position when an opening is added. A <b>partial index</b> holds only the 372 named positions. V14 runs <code>ANALYZE</code> so the planner knows how few there are.</p>
+
+  <h4>position_results: a materialized view (V15)</h4>
+  <p>For each imported player, colour and position with that player to move: how many games reached it, and the points scored there. A <b>materialized view</b> is a query whose result is saved like a table. Reading it is instant; the price is that it's only as fresh as its last <code>REFRESH</code>, which the app runs after every import that adds games (lesson 19). The leaks page reads it.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>View (<code>player_games</code>)</th><th>Materialized view (<code>position_results</code>)</th></tr>
+    <tr><td>Stores</td><td>only the query</td><td>the query and its result</td></tr>
+    <tr><td>Reading it</td><td>runs the query every time</td><td>reads the saved rows</td></tr>
+    <tr><td>Up to date</td><td>always</td><td>as of the last refresh</td></tr>
+  </table></div>
+
   <h3>The ER diagram</h3>
   <p>An <b>entity-relationship (ER) diagram</b> shows the tables (entities) and how they're linked (relationships). <code>1</code> and <code>*</code> mean "one" and "many": one player plays many games.</p>
   <figure class="fig">
-    <svg viewBox="0 0 740 490" role="img" aria-label="ER diagram: players, games, game_moves, moves, positions" style="width:100%;max-width:760px;display:block;margin:0 auto;height:auto">
+    <svg viewBox="0 0 740 505" role="img" aria-label="ER diagram: players, imported_players, games, game_moves, moves, positions, openings" style="width:100%;max-width:760px;display:block;margin:0 auto;height:auto">
       <defs>
         <style>
           .tb { fill: #1a2130; stroke: #3a4763; stroke-width: 1.5; }
@@ -296,6 +317,13 @@ WHERE p.id = ?;</code></pre>
       <text class="col" x="24" y="92"><tspan class="pk">PK</tspan> id</text>
       <text class="col" x="24" y="112"><tspan class="uk">UK</tspan> chess_com_uuid</text>
       <text class="col" x="24" y="132">username</text>
+
+      <rect class="tb" x="10" y="200" width="175" height="105" rx="10"/>
+      <text class="th" x="24" y="226">imported_players</text>
+      <text class="col" x="24" y="252"><tspan class="pk">PK</tspan> <tspan class="fk">FK</tspan> player_id</text>
+      <text class="col" x="24" y="272">first_imported_at</text>
+      <text class="col" x="24" y="292">last_imported_at</text>
+      <path class="ln" d="M97 145 V200"/><text class="card" x="103" y="160">1</text><text class="card" x="103" y="194">0..1</text>
 
       <rect class="tb" x="235" y="10" width="220" height="335" rx="10"/>
       <text class="th" x="249" y="36">games</text>
@@ -328,9 +356,10 @@ WHERE p.id = ?;</code></pre>
       <text class="col" x="539" y="307">uci</text>
       <text class="col" x="539" y="327">san</text>
 
-      <rect class="tb" x="525" y="400" width="205" height="70" rx="10"/>
+      <rect class="tb" x="525" y="400" width="205" height="95" rx="10"/>
       <text class="th" x="539" y="426">positions</text>
       <text class="col" x="539" y="452"><tspan class="pk">PK</tspan> id   <tspan class="uk">UK</tspan> fen</text>
+      <text class="col" x="539" y="476"><tspan class="fk">FK</tspan> opening_id <tspan class="lbl">(V13)</tspan></text>
 
       <path class="ln" d="M185 75 H235"/><text class="card" x="190" y="69">1</text><text class="card" x="224" y="69">*</text>
       <text class="lbl" x="188" y="92">White</text>
@@ -344,9 +373,9 @@ WHERE p.id = ?;</code></pre>
       <text class="th" x="264" y="401">openings</text>
       <text class="col" x="264" y="425"><tspan class="pk">PK</tspan> id   eco   name   pgn</text>
       <text class="col" x="264" y="447"><tspan class="uk">UK</tspan> fen <tspan class="lbl">(chess_fen)</tspan></text>
-      <path class="ln" d="M455 435 H525" stroke-dasharray="5 4"/><text class="lbl" x="462" y="428">same fen</text>
+      <path class="ln" d="M455 435 H525"/><text class="lbl" x="466" y="428">names</text>
     </svg>
-    <figcaption>PK primary key · FK foreign key · UK unique. Read "1 ── *" as "one ... has many ...". The dashed line is a match by FEN text, not a foreign key. The same diagram, drawn by GitHub, is in <code>docs/database.md</code>.</figcaption>
+    <figcaption>PK primary key · FK foreign key · UK unique. Read "1 ── *" as "one ... has many ..."; "0..1" is "none or one": most players were never imported. Since V13 a position points to the opening that names it (<code>opening_id</code>), kept right by triggers. Not drawn: the <code>player_games</code> view and the <code>position_results</code> materialized view, which are saved queries, not tables. The same diagram, drawn by GitHub, is in <code>docs/database.md</code>.</figcaption>
   </figure>
 
   <h3>Positions and moves form a graph</h3>
@@ -436,7 +465,7 @@ WHERE m.to_position_id = ?;      -- T's id. Answer: 2</code></pre>
   <h3>What the database deliberately doesn't check</h3>
   <ul>
     <li><b>That moves are legal</b>, and <b>that each move starts where the previous one ended.</b> Both need real chess knowledge. The import uses a chess library, which can't produce illegal moves or broken paths.</li>
-    <li><b>Indexes</b> beyond the automatic ones. PostgreSQL automatically indexes primary keys and UNIQUE columns, but not foreign keys. Queries like "all games of player 1" will scan the whole table. That's fine for now: in #24 (Sprint 3) we'll measure slow queries with <code>EXPLAIN ANALYZE</code>, add indexes, and measure again. The before-and-after is a better lesson than guessing.</li>
+    <li><b>Indexes nobody measured a need for.</b> PostgreSQL automatically indexes primary keys and UNIQUE columns, but not foreign keys. Sprint 3 added indexes only where a timing showed one was needed (V10, V11, V13's partial index); a player's 3,130 games are still read whole, because at that size reading them all is cheaper than an index. See "Making it fast" below.</li>
     <li><b>Aborted games and variants</b> (Chess960, bughouse). The import skips them, so there are no columns for them (YAGNI).</li>
   </ul>
 
@@ -484,11 +513,42 @@ WHERE m.to_position_id = ?;      -- T's id. Answer: 2</code></pre>
     <tr><td><code>game_moves</code></td><td>185,702</td><td>every move of every game, in order</td></tr>
     <tr><td><code>openings</code></td><td>3,865</td><td>the named openings; 372 of them occur in your games</td></tr>
   </table></div>
-  <p><code>game_moves</code> has more rows than <code>moves</code>: the gap is moves you played <i>again</i> in a later game, stored once and shared. That's the position graph from #14 at work, and it's what Sprint 3's opening tree and leak finder will walk.</p>
+  <p><code>game_moves</code> has more rows than <code>moves</code>: the gap is moves you played <i>again</i> in a later game, stored once and shared. That's the position graph from #14 at work, and it's what Sprint 3's opening tree and leak finder walk.</p>
+
+  <h3>Asking questions: the SQL of Sprint 3</h3>
+  <p>Each insight brought a piece of SQL your course may only touch on. All of them are in the lessons, with your own data as the example.</p>
+  <div class="tw"><table>
+    <tr><th>SQL</th><th>What it does</th><th>Used for</th></tr>
+    <tr><td><code>count(*) FILTER (WHERE outcome = 'win')</code></td><td>Counts only the rows that pass, inside one <code>GROUP BY</code>: wins, draws and losses in one pass</td><td>Results (lesson 15)</td></tr>
+    <tr><td><code>array_position(ARRAY['bullet','blitz',...], time_class)</code></td><td>Sorts by a list's order instead of A to Z</td><td>Results, ratings</td></tr>
+    <tr><td><code>ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)</code></td><td>A <b>window function</b>: numbers the rows of each group but keeps every row (unlike <code>GROUP BY</code>)</td><td>Each day's closing rating (lesson 16)</td></tr>
+    <tr><td><code>lag(rating) OVER (...)</code>, <code>lead(...)</code></td><td>The previous / next row's value</td><td>Checking what the stored rating means</td></tr>
+    <tr><td><code>DISTINCT ON (game_id) ... ORDER BY game_id, ply DESC</code></td><td>The first row of each group, in <code>ORDER BY</code>'s order (PostgreSQL only)</td><td>Best rating; a game's deepest named opening (lesson 17)</td></tr>
+    <tr><td><code>ended_at AT TIME ZONE 'America/Winnipeg'</code></td><td>A moment as a local clock time, so "a day" is your day</td><td>Daily ratings</td></tr>
+    <tr><td><code>WITH RECURSIVE walk AS (... UNION ALL ...)</code></td><td>A query that repeats, each round building on the last, until a round finds nothing</td><td>Walking a line of moves (lesson 18)</td></tr>
+    <tr><td><code>count(DISTINCT game_id)</code></td><td>Counts each game once, even if it reached a position twice</td><td>The tree, the leaks</td></tr>
+    <tr><td><code>count(*) OVER ()</code></td><td>The number of rows in the whole result, on every row, worked out before <code>LIMIT</code></td><td>"The 20 most costly of 268 leaks" (lesson 19)</td></tr>
+    <tr><td><code>JOIN LATERAL (...)</code></td><td>A subquery that runs once per row and can use that row's columns</td><td>Each leak's usual move</td></tr>
+    <tr><td><code>HAVING count(*) >= 5</code></td><td><code>WHERE</code> for groups, after <code>GROUP BY</code></td><td>Your exercise in lesson 17</td></tr>
+  </table></div>
+
+  <h3>Making it fast: measure, then decide</h3>
+  <p>Every insight had to answer in under 100 ms on your real database. <code>scripts/measure.py</code> runs a query with <b><code>EXPLAIN ANALYZE</code></b> (PostgreSQL runs it and reports how, and how long each step took), throws the first run away as a warm-up, and reports the median of the rest. The results are in <code>docs/performance.md</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Problem</th><th>Before</th><th>Fix</th><th>After</th></tr>
+    <tr><td>Finding the games that reached a position read all of <code>moves</code> and <code>game_moves</code></td><td>78 ms</td><td>An <b>index</b> on each column the graph is walked backwards by (V10, V11)</td><td>3.1 ms</td></tr>
+    <tr><td>Results by opening matched FEN text against every position</td><td>281 ms</td><td>Store the match as <code>opening_id</code>, with a <b>partial index</b> (V13)</td><td>33 ms</td></tr>
+    <tr><td>Straight after V13, the planner ignored the new index</td><td>270 ms</td><td><code>ANALYZE</code>: a new column has no <b>statistics</b> until then (V14)</td><td>33 ms</td></tr>
+    <tr><td>Leaks re-derived 92,828 positions on every visit</td><td>450 ms – 1 s</td><td>Save the answer in a <b>materialized view</b>, refreshed after imports (V15)</td><td>35 ms</td></tr>
+  </table></div>
+  <p>Every fix has a cost, measured too: each index makes saving a game a little slower (about 10 ms for V10 and V11, about 8 ms for V13's trigger), and the materialized view takes about a second to refresh after an import. Imports are rare and reading is constant, so each trade was worth it, and the numbers say so rather than a guess.</p>
 
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">You import the same month of games twice. What stops every game being stored twice?</p><button type="button">Show answer</button><div class="a"><p>The <code>UNIQUE</code> constraints on <code>games.chess_com_uuid</code> and <code>games.url</code>. The second insert of the same game is refused (the import will use <code>ON CONFLICT DO NOTHING</code> to skip it quietly).</p></div></div>
   <div class="quiz"><p class="q">Why is <code>outcome</code> (win/loss/draw) not a column in <code>games</code>?</p><button type="button">Show answer</button><div class="a"><p>Because it can be worked out from <code>result</code> and the player's colour. Storing it would make two copies of one fact that could disagree, breaking third normal form. The <code>player_games</code> view computes it when you read it.</p></div></div>
-  <div class="quiz"><p class="q">You need to add a <code>country</code> column to <code>players</code>. What do you do?</p><button type="button">Show answer</button><div class="a"><p>Write a new migration, <code>V7__add_country_to_players.sql</code>, containing <code>ALTER TABLE players ADD COLUMN country text;</code>. Never edit V1: it has already run, and Flyway would refuse to start because its checksum changed.</p></div></div>
+  <div class="quiz"><p class="q">You need to add a <code>country</code> column to <code>players</code>. What do you do?</p><button type="button">Show answer</button><div class="a"><p>Write a new migration, <code>V16__add_country_to_players.sql</code> (the next free number), containing <code>ALTER TABLE players ADD COLUMN country text;</code>. Never edit V1: it has already run, and Flyway would refuse to start because its checksum changed.</p></div></div>
+  <div class="quiz"><p class="q">What's the difference between <code>GROUP BY day</code> and <code>ROW_NUMBER() OVER (PARTITION BY day ...)</code>?</p><button type="button">Show answer</button><div class="a"><p><code>GROUP BY</code> squashes each day's games into one row. The window function keeps every game and adds a number to each, counting within its day; the outer query then keeps the rows numbered 1.</p></div></div>
+  <div class="quiz"><p class="q">The leaks page reads a materialized view. You import ten new games. When do they show up in the leaks?</p><button type="button">Show answer</button><div class="a"><p>Right after the import: it announces that games were added, and <code>PositionResultsRefresher</code> runs <code>REFRESH MATERIALIZED VIEW CONCURRENTLY</code>. Before that refresh, the view still holds the old answer.</p></div></div>
+  <div class="quiz"><p class="q">A query is slow. What do you do before adding an index?</p><button type="button">Show answer</button><div class="a"><p>Measure it with <code>EXPLAIN ANALYZE</code> (or <code>scripts/measure.py</code>) and read where the time goes. Sometimes it's a full read an index would fix; sometimes the planner guessed wrong (missing statistics); sometimes the work itself is too big and the answer should be saved. Then measure again after the change.</p></div></div>
   <div class="quiz"><p class="q">What would go wrong if <code>positions.fen</code> kept the move counters?</p><button type="button">Show answer</button><div class="a"><p>The same position reached at different move numbers would have different text, so it would be stored as several rows. Transpositions would be invisible, and statistics per position would be split across duplicates.</p></div></div>
 </section>

@@ -39,15 +39,19 @@
   <div class="box example"><span class="tag">In the code</span>
     <p><code>HomeController</code>'s constructor asks for <code>DatabaseInfoRepository</code> (an interface), and Spring passes in the JDBC implementation (chapter 4, dependency injection). The controller doesn't know SQL exists. Sprint 2 did the same one level up: <code>ImportController</code> asks for a <code>GameImporter</code>, and <code>GameImportService</code> asks for a <code>ChessComClient</code>, a <code>PgnReader</code> and a <code>GameRepository</code>. Every one is an interface, which is why each could be tested with a stand-in.</p>
   </div>
+  <div class="box example"><span class="tag">In the code: an announcement instead of a call</span>
+    <p>After an import, the leaks' saved summary must be refreshed. If <code>GameImportService</code> called the refresher, the import (package <code>importing</code>) would depend on the insights. Instead it publishes <code>GamesImported</code>, a small record in its own package, and the insights' <code>PositionResultsRefresher</code> listens for it. The arrow now points from insights to the import, never back: the import doesn't know who reacts, and the next thing that needs to react won't change it (lesson 19).</p>
+  </div>
 
   <h3>PoLA: the principle of least astonishment</h3>
   <p><b>Things should behave the way people expect them to.</b> Surprise is a bug, even when the code is "correct".</p>
   <ul>
-    <li>Names say what things do: <code>refusesADrawEndedByCheckmate</code>, <code>player_games</code>, <code>findLeaks()</code> (coming) will find leaks and change nothing.</li>
+    <li>Names say what things do: <code>refusesADrawEndedByCheckmate</code>, <code>player_games</code>, <code>leaksOf(username, limit)</code> finds leaks and changes nothing.</li>
     <li>Importing twice never duplicates games (the UNIQUE constraints).</li>
     <li><code>ended_by</code> uses chess words (<code>resignation</code>, <code>agreement</code>), not one website's codes (<code>resigned</code>, <code>agreed</code>).</li>
     <li><code>GENERATED ALWAYS</code> refuses hand-picked ids, so nobody is surprised by a clash with a generated one.</li>
-    <li>The page shows local time, not UTC: a fix made because 04:08 at 23:08 astonished everyone.</li>
+    <li>The page shows local time, not UTC: a fix made because 04:08 at 23:08 astonished everyone. The rating chart's days are local days for the same reason.</li>
+    <li>A mistyped <code>?sort=</code> shows the page sorted the default way, not an error page; a made-up position answers a friendly 404.</li>
   </ul>
 
   <h3>PoLK: the principle of least knowledge (Law of Demeter)</h3>
@@ -64,6 +68,7 @@ service.getRepository().getJdbc().query(...);       // ✘ reaching through two 
     <li>The FEN rule is written once, as the <code>chess_fen</code> domain, and used by both <code>positions</code> and <code>openings</code>.</li>
     <li>The <code>CASE</code> that turns <code>1-0</code> into win/loss is written once, in the <code>player_games</code> view, not in every insight query.</li>
     <li>Test data is built by <code>TestData</code>, shared by both schema test classes (that's why #38 started with a refactor).</li>
+    <li>The chess score is worked out once, in <code>Score.of</code>, used by every table of results; reading <code>?moves=</code> from an address lives in <code>MovesParam</code>, used by the tree and the games page.</li>
     <li>The Definition of Done lives in <code>CONTRIBUTING.md</code>; the PR template repeats it as a checklist on purpose, so it's in front of the reviewer.</li>
     <li>There's no <code>ROADMAP.md</code>: the milestones and issues <i>are</i> the roadmap, and a second copy would drift out of date.</li>
   </ul>
@@ -85,7 +90,7 @@ service.getRepository().getJdbc().query(...);       // ✘ reaching through two 
   <ul>
     <li>No service class for the home page: it has no rules.</li>
     <li>No columns for aborted games or chess variants: the import skips them.</li>
-    <li>No indexes yet beyond the automatic ones: they'll be added in #24 when measurements show which queries need them.</li>
+    <li>No index without a measurement: #24 timed the queries first and added the two that made a difference (78 ms → 3 ms). A player's 3,130 games are still read whole, because at that size an index wouldn't help.</li>
   </ul>
 
   <h3>Least privilege</h3>
@@ -97,7 +102,11 @@ service.getRepository().getJdbc().query(...);       // ✘ reaching through two 
     <p>An interface (<code>DatabaseInfoRepository</code>) for a single query, with one real implementation, is borderline over-engineering: KISS says skip it. It stays because a test needs to swap in a stub, which only works with an interface. <b>"This abstraction exists because a test needs it"</b> is a good, honest reason, and a good thing to say in an interview.</p>
   </div>
 
+  <h3>When the rules bend: storing a fact twice</h3>
+  <p>Normalisation says each fact is stored once. Sprint 3 broke that rule twice, on purpose, after measuring: <code>positions.opening_id</code> repeats what the FEN already says (V13), and <code>position_results</code> saves an answer that could always be worked out again (V15). That's <b>denormalisation</b>: a second copy, for speed. The price is keeping the copies in step, so each one has exactly one keeper: triggers in the database for <code>opening_id</code>, a refresh after every import for the view. A copy without a keeper drifts; that's when denormalisation turns into a bug.</p>
+
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">Which principle does putting win/loss/draw in a view (not a column) follow?</p><button type="button">Show answer</button><div class="a"><p>DRY, and normalisation (3NF): the fact "who won" is stored once, in <code>result</code>; the view derives win/loss/draw from it instead of keeping a second copy.</p></div></div>
+  <div class="quiz"><p class="q">Why does the import publish an event instead of calling <code>PositionResultsRefresher</code> directly?</p><button type="button">Show answer</button><div class="a"><p>Dependency inversion: the import shouldn't depend on the insights. It announces what happened; whatever needs to react listens. Adding another saved summary later means adding a listener, not changing the import (open/closed too).</p></div></div>
   <div class="quiz"><p class="q">A teammate writes <code>controller.getRepository().getJdbc().update(...)</code> in a test. Which principle does it break?</p><button type="button">Show answer</button><div class="a"><p>The principle of least knowledge (Law of Demeter): it reaches through the controller and the repository into their internals. The test should go through the controller's own methods, or test the repository directly.</p></div></div>
 </section>

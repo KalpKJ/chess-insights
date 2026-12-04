@@ -45,7 +45,7 @@ HAVING|Like WHERE, but filters groups after GROUP BY, e.g. "only openings with a
 HTMX|A small library that lets HTML request a piece of a page from the server without a full reload. Coming in Sprint 4.
 HTTP|The protocol browsers and web servers use: requests (GET, POST) and responses with status codes.
 Identity column|A column whose value PostgreSQL generates automatically (1, 2, 3...). Ours use <code>GENERATED ALWAYS AS IDENTITY</code>.
-Index|A data structure that makes finding rows fast, like a book's index. Primary keys and UNIQUE columns get one automatically. More come in #24.
+Index|A data structure that makes finding rows fast, like a book's index. Primary keys and UNIQUE columns get one automatically; foreign keys don't. Ours were added only where a timing showed the need (V10, V11, V13).
 Integration test|A test that uses real parts together, like our SQL tests against real PostgreSQL.
 Interface|A Java type that lists methods without implementing them; classes implement it. Lets code depend on "what", not "how".
 Issue|A written-down piece of work on GitHub: a story, a task, a bug.
@@ -130,7 +130,7 @@ Unit test|A test of one piece in isolation, with stand-ins for its collaborators
 User story|"As a &lt;who&gt;, I want &lt;what&gt;, so that &lt;why&gt;": a feature from the user's point of view.
 uuid|A 128-bit identifier that's unique without a central counter; Chess.com uses them for players and games.
 View|A saved query you can select from like a table. Ours: <code>player_games</code>.
-Window function|SQL that computes across related rows without grouping them away, e.g. <code>ROW_NUMBER() OVER (...)</code>. Coming in Sprint 3.
+Window function|SQL that computes across related rows without grouping them away, e.g. <code>ROW_NUMBER() OVER (PARTITION BY day ORDER BY ended_at DESC)</code>, which picks each day's closing rating (lesson 16).
 Workflow (GitHub Actions)|A YAML file in <code>.github/workflows</code> that says when to run jobs and what steps they take.
 YAGNI|You aren't gonna need it: don't build things before they're needed.
 YAML|A settings format of indented <code>key: value</code> lines; used by GitHub Actions and issue forms.
@@ -159,3 +159,23 @@ unnest|A PostgreSQL function that turns an array into rows. With it, one <code>I
 Upsert|Insert a row, or update it if it already exists: <code>INSERT ... ON CONFLICT ... DO UPDATE</code>.
 User-Agent|A request header naming the program making the request. Chess.com asks API users to set one; ours is <code>chess-insights/0.1</code>.
 @Transactional|A Spring annotation that runs a whole method in one database transaction: all of it happens, or none of it.
+ANALYZE|A PostgreSQL command that reads a sample of a table and records statistics about each column, which the planner uses to choose how to run queries. A new column has none until it runs (V14).
+B-tree index|PostgreSQL's usual kind of index: a sorted structure that finds rows by a column's value quickly. It helps queries that filter on its first column.
+count(*) OVER ()|A window over the whole result: every row gets the total number of rows, worked out before <code>LIMIT</code>. "The 20 most costly of 268 leaks".
+Denormalisation|Storing a fact a second time, on purpose, to make reading faster. It needs one keeper that keeps the copies in step, like V13's triggers.
+DISTINCT ON|PostgreSQL's way to keep the first row of each group, in <code>ORDER BY</code>'s order. Used for each game's deepest named opening.
+Event (Spring)|An object one part of the app publishes and others receive with <code>@EventListener</code>, without the publisher knowing who listens. <code>GamesImported</code> is ours.
+EXPLAIN ANALYZE|Runs a query and shows how PostgreSQL did it (which scans, joins and sorts) and how long each step took. <code>scripts/measure.py</code> uses it.
+FILTER (SQL)|Limits one aggregate to the rows that pass a condition: <code>count(*) FILTER (WHERE outcome = 'win')</code>. Several counts in one pass.
+LATERAL|A subquery in <code>FROM</code> that runs once per row and can use that row's columns. Used for each leak's usual move.
+Largest remainder method|Rounding shares down, then giving the missing points to the shares that lost most by rounding, so whole percentages always add up to 100.
+Materialized view|A query whose result PostgreSQL saves as a table. Fast to read, but only as fresh as its last <code>REFRESH MATERIALIZED VIEW</code>. Ours: <code>position_results</code>.
+Median|The middle value when results are sorted. Used for timings, because one slow run doesn't move it the way it moves an average.
+Observer pattern|One object announces that something happened; any number of others react, without the announcer knowing them. Spring events are an example.
+Parallel workers|Extra PostgreSQL processes that split a big read between them. Starting them costs time, which on Windows made one query's timings swing from 65 to 490 ms.
+Partial index|An index that holds only the rows passing a condition, like <code>WHERE opening_id IS NOT NULL</code>: 372 entries instead of 159,800.
+Path variable|Part of an address that becomes a method parameter: <code>/players/{username}</code> with <code>@PathVariable</code>.
+Query planner|The part of PostgreSQL that decides how to run a query (which index, which join), from its statistics about the data. It can only be as good as those statistics.
+Recursive query|<code>WITH RECURSIVE</code>: a query that runs again and again, each round building on the last, until a round finds nothing. Used to walk a line of moves.
+SVG|Scalable Vector Graphics: pictures written as HTML-like elements (lines, circles, text), which the rating chart uses. No JavaScript needed.
+Trigger|A function PostgreSQL runs by itself when rows are inserted, updated or deleted. V13's keep <code>positions.opening_id</code> right.

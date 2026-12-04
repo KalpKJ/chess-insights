@@ -14,8 +14,8 @@
       <div class="node" style="--nc: var(--green)"><b>Sprint 0</b>foundations<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 1</b>database design<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 2</b>import<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--amber)"><b>Sprint 3</b>insights<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--blue)"><b>Sprint 4</b>pages</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 3</b>insights<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>Sprint 4</b>pages<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 5</b>drills</div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 6</b>ship</div>
     </div>
@@ -80,21 +80,27 @@
   <p><b>The review and retro</b> (<code>docs/sprints/sprint-2.md</code>): 7 issues done, tests up from 69 to 146, every CI run green (32 so far). Went well: six small pull requests instead of one huge one (the Sprint 1 action); interfaces let every piece be tested on its own; real data caught what tests didn't (the aborted-game trap, the session id in the address, a missing thousands separator), and each catch became a failing test first. To improve: a long import gives no feedback while it runs (now story #52); saving is slow, about 0.1 s a game (measurements on #24); #11 slipped again. Actions: start Sprint 3 with #24 (measure, then index); keep pull requests small; decide where #52 goes at sprint planning.</p>
   <p><b>You learned:</b> HTTP clients and JSON, being polite to an API (User-Agent, 429 and <code>Retry-After</code>), PGN and FEN in practice, choosing and licence-checking a library, transactions and <code>@Transactional</code>, upserts, <code>RETURNING</code>, set-based inserts with arrays and <code>unnest</code>, services, stubs, fakes and spies, parameterised tests, mutation checks, forms and POST, Post/Redirect/Get, sessions and cookies, aggregates and <code>NULL</code>, allow lists. <b>Lessons 7 to 12.</b></p>
 
-  <h3>Sprint 3: Insights <span class="pill p-amber">next</span></h3>
-  <p><b>Goal:</b> the SQL that answers your questions, now over your own 3,130 games. This is where your database course shines brightest. Planned to start with #24: measure, then add indexes.</p>
+  <h3>Sprint 3: Insights (2 – 3 December) <span class="pill p-green">closed</span></h3>
+  <p><b>Goal:</b> answer your first questions with SQL, over your own 3,130 games. <b>Met:</b> six insight pages, every query under 100 ms on the real database, measured. Finished six days before the due date.</p>
   <div class="tw"><table>
-    <tr><th>Issue</th><th>The SQL behind it</th></tr>
-    <tr><td>#19 Results by colour and time control</td><td><code>GROUP BY</code>, conditional counts (<code>count(*) FILTER (WHERE outcome = 'win')</code>), percentages</td></tr>
-    <tr><td>#20 Results by opening</td><td>Joins to the opening names, <code>GROUP BY</code>, <code>HAVING</code> to hide openings with too few games</td></tr>
-    <tr><td>#21 Rating over time</td><td><b>Window functions</b>: <code>ROW_NUMBER() OVER (PARTITION BY day ORDER BY ended_at DESC)</code> for the last rating each day, a running <code>max()</code> for your best</td></tr>
-    <tr><td>#22 Opening tree</td><td>From a position, the moves you played, how often, and how they scored. Joins over <code>moves</code> and <code>game_moves</code>; maybe a <b>recursive CTE</b></td></tr>
-    <tr><td>#23 Find my leaks</td><td><b>CTEs</b> (<code>WITH ... AS</code>), <code>HAVING</code> for a minimum number of games, comparing your move's score against the average from that position, ordered by how much it costs you</td></tr>
-    <tr><td>#24 Fast queries with indexes</td><td><code>EXPLAIN ANALYZE</code> before, <code>CREATE INDEX</code>, <code>EXPLAIN ANALYZE</code> after, written up with timings</td></tr>
+    <tr><th>Issue</th><th>What, and the SQL behind it</th><th>PR</th></tr>
+    <tr><td>#24</td><td>Measuring set up (<code>scripts/measure.py</code>: <code>EXPLAIN ANALYZE</code>, warm-up, median) and two indexes, each justified by a before-and-after timing: 78 ms → 3.1 ms</td><td>#56</td></tr>
+    <tr><td>#54</td><td>Whose games were imported: <code>imported_players</code> (your choice, design A), a page per player at <code>/players/{username}</code>, and a 404 for anyone else</td><td>#57</td></tr>
+    <tr><td>#19</td><td>Results by colour and time control: <code>GROUP BY</code> with <code>count(*) FILTER (...)</code>, and percentages that always add up to 100 (largest remainder)</td><td>#58</td></tr>
+    <tr><td>#21</td><td>Rating over time: <b>window functions</b> (<code>ROW_NUMBER</code>, <code>lag</code>, <code>lead</code>), <code>DISTINCT ON</code>, local days with <code>AT TIME ZONE</code>; a chart per time control in SVG, no JavaScript</td><td>#59</td></tr>
+    <tr><td>#20</td><td>Results by opening: each game named after its deepest named position. Made fast by storing which opening names each position (V13, kept right by triggers) and refreshing the planner's statistics (V14): 281 → 33 ms</td><td>#60</td></tr>
+    <tr><td>#22</td><td>The opening tree: walk a line of moves with a <b>recursive query</b> (<code>WITH RECURSIVE</code>); the moves played from any position, with the position in the address</td><td>#61</td></tr>
+    <tr><td>#23</td><td>Leaks, most costly first, from a <b>materialized view</b> (V15) refreshed after every import through an event: 450 ms → 35 ms. Plus a page of the games behind any position</td><td>#62</td></tr>
   </table></div>
+  <p><b>Found on real data:</b> your stored rating is the one <i>after</i> each game (the issue had guessed before); bullet's best rating sat above its own chart; one query's timings swung from 65 to 490 ms (parallel workers starting slowly on Windows); a new column had no statistics, so PostgreSQL guessed 159,001 rows instead of 372.</p>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-3.md</code>): 7 issues done, tests up from 146 to 295, migrations from 9 to 15, every CI run green (50 so far). Went well: measuring first, so every slow query was caught with numbers; changing the data, not just the query, when tuning couldn't help; a test first and a mutation check in every story; looking at the real pages. To improve: pull requests grew again (up to 1,872 lines); a games page nobody had planned surfaced mid-story; seven controllers repeat the same player lookup; a new column's missing statistics cost an extra migration; scores from a handful of games look like answers. Actions: #63 (one place to find the player) first in Sprint 4; one pull request per job; check each story for pages or data it assumes; end migrations that add filtered data with <code>ANALYZE</code>; decide how pages show how sure a number is.</p>
+  <p><b>You learned:</b> <code>EXPLAIN ANALYZE</code> and reading a plan, B-tree indexes and the first-column rule, partial indexes, planner statistics and <code>ANALYZE</code>, parallel workers, <code>FILTER</code>, the largest remainder method, window functions, <code>DISTINCT ON</code>, time zones, SVG, recursive CTEs, triggers, denormalisation kept in step, materialized views and <code>REFRESH CONCURRENTLY</code>, <code>LATERAL</code>, <code>count(*) OVER ()</code>, events and the observer pattern, path variables and 404 pages, a clock you can stop. <b>Lessons 13 to 19.</b></p>
 
-  <h3>Sprint 4: Pages and look <span class="pill p-gray">later</span></h3>
-  <p><b>Goal:</b> real pages worth showing people.</p>
+  <h3>Sprint 4: Pages and look <span class="pill p-amber">next</span></h3>
+  <p><b>Goal:</b> real pages worth showing people. The insights already work; this sprint makes them pleasant to use.</p>
   <ul>
+    <li><b>#63 One place to find the imported player</b> (from the Sprint 3 retro, if planning agrees): before more pages arrive.</li>
+    <li><b>#52 Import progress</b>: see the import's progress while it runs, instead of a silent five-minute wait.</li>
     <li><b>#25 Dashboard</b>: game count, results, rating trend and top leaks on one page.</li>
     <li><b>#26 Replay a game on a board</b>: step through any game with buttons and arrow keys, using a small open-source board library (licence checked). The one place JavaScript is needed; it'll be explained line by line.</li>
     <li><b>#27 Filters</b>: time control, colour and date range, updating without a full reload (with <b>HTMX</b>, a small library that lets HTML ask the server for a piece of a page), kept in the URL so a filtered page can be bookmarked.</li>
@@ -118,6 +124,7 @@
   </ul>
 
   <h3>Check yourself</h3>
-  <div class="quiz"><p class="q">Which sprint will use window functions, and for what?</p><button type="button">Show answer</button><div class="a"><p>Sprint 3, issue #21: picking the last rating of each day (<code>ROW_NUMBER() OVER (...)</code>) and tracking your best rating so far (a running <code>max</code>).</p></div></div>
+  <div class="quiz"><p class="q">Which sprint used window functions, and for what?</p><button type="button">Show answer</button><div class="a"><p>Sprint 3, issue #21: <code>ROW_NUMBER() OVER (PARTITION BY time_class, day ORDER BY ended_at DESC)</code> numbers each day's games, latest first, and keeps number 1, each day's closing rating. <code>lag</code> and <code>lead</code> checked what the stored rating means.</p></div></div>
+  <div class="quiz"><p class="q">Two Sprint 3 queries were too slow even with indexes. What was done instead?</p><button type="button">Show answer</button><div class="a"><p>The answer was stored. Results by opening got <code>positions.opening_id</code> (V13), kept right by triggers, so named positions are found through an index instead of by matching text. Leaks got a materialized view (V15) that saves each player's results per position and is refreshed after every import.</p></div></div>
   <div class="quiz"><p class="q">Why do the import tests never call the real Chess.com?</p><button type="button">Show answer</button><div class="a"><p>Because the import talks to Chess.com through the <code>ChessComClient</code> interface (#16). The service's tests hand it <code>StubChessComClient</code>, and the client's own tests point it at <code>MockRestServiceServer</code>, which answers with saved JSON files. Tests stay fast, work offline, and never depend on or bother a real website.</p></div></div>
 </section>

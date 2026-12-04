@@ -41,17 +41,22 @@
 │   ├── <span class="f">architecture.md</span><span class="tag2 t-doc">docs</span>          <span class="why">the C4 diagrams + testing table</span>
 │   ├── <span class="f">database.md</span><span class="tag2 t-doc">docs</span>              <span class="why">every table and column, the ER diagram</span>
 │   ├── <span class="d">guide/</span>                       <span class="why">this booklet (HTML and PDF)</span>
-│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 12, one per step</span>
+│   ├── <span class="d">learning/</span>                    <span class="why">lessons 1 to 19, one per step</span>
+│   ├── <span class="f">performance.md</span><span class="tag2 t-doc">docs</span>           <span class="why">every query's timing, and why each index and saved answer exists</span>
 │   └── <span class="d">sprints/</span>
 │       ├── <span class="f">sprint-0.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 0 review and retro</span>
 │       ├── <span class="f">sprint-1.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 1 review and retro</span>
-│       └── <span class="f">sprint-2.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 2 review and retro</span>
+│       ├── <span class="f">sprint-2.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 2 review and retro</span>
+│       └── <span class="f">sprint-3.md</span><span class="tag2 t-doc">docs</span>          <span class="why">Sprint 3 plan, review and retro</span>
 ├── <span class="d">scripts/</span>
-│   └── <span class="f">generate_openings_migration.py</span>  <span class="why">writes V9 from the opening list</span>
+│   ├── <span class="f">generate_openings_migration.py</span>  <span class="why">writes V9 from the opening list</span>
+│   ├── <span class="f">measure.py</span>                   <span class="why">times a query: EXPLAIN ANALYZE, warm-up, median (lesson 13)</span>
+│   └── <span class="d">queries/</span>                     <span class="why">each insight's SQL, ready to time; stand-ins, never your username</span>
 └── <span class="d">src/</span>
     ├── <span class="d">main/</span>                        <span class="why">the app itself</span>
     │   ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
     │   │   ├── <span class="f">ChessInsightsApplication.java</span><span class="tag2 t-java">Java</span>  <span class="why">main(): starts everything</span>
+    │   │   ├── <span class="f">ClockConfiguration.java</span><span class="tag2 t-java">Java</span>       <span class="why">hands out the real clock; tests use a stopped one (lesson 14)</span>
     │   │   ├── <span class="d">chesscom/</span>              <span class="why">talking to Chess.com (lesson 7)</span>
     │   │   │   ├── <span class="f">ChessComClient.java</span><span class="tag2 t-java">Java</span>           <span class="why">interface: "a player's months, a month's games"</span>
     │   │   │   ├── <span class="f">HttpChessComClient.java</span><span class="tag2 t-java">Java</span>       <span class="why">the real one: HTTPS, retries when asked to slow down</span>
@@ -70,14 +75,28 @@
     │   │   │   ├── <span class="f">DatabaseInfo.java</span><span class="tag2 t-java">Java</span>             <span class="why">record: the database facts the page shows</span>
     │   │   │   ├── <span class="f">DatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span>   <span class="why">interface: "fetch DatabaseInfo"</span>
     │   │   │   └── <span class="f">JdbcDatabaseInfoRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">the SQL behind it</span>
-    │   │   └── <span class="d">importing/</span>             <span class="why">the import feature (lessons 8, 10, 11)</span>
-    │   │       ├── <span class="f">ImportController.java</span><span class="tag2 t-java">Java</span>         <span class="why">answers GET and POST /import</span>
-    │   │       ├── <span class="f">GameImporter.java</span><span class="tag2 t-java">Java</span>             <span class="why">interface: "import this player's games"</span>
-    │   │       ├── <span class="f">GameImportService.java</span><span class="tag2 t-java">Java</span>        <span class="why">the import, month by month, game by game</span>
-    │   │       ├── <span class="f">ChessComGames.java</span><span class="tag2 t-java">Java</span>            <span class="why">the rules: what to skip, how to read results</span>
-    │   │       ├── <span class="f">ImportSummary.java</span><span class="tag2 t-java">Java</span>            <span class="why">record: what one import did</span>
-    │   │       ├── <span class="f">PgnReader.java</span>, <span class="f">ChesslibPgnReader.java</span><span class="tag2 t-java">Java</span> <span class="why">a game's text → moves and positions</span>
-    │   │       └── <span class="f">UnreadablePgnException.java</span><span class="tag2 t-java">Java</span>
+    │   │   ├── <span class="d">importing/</span>             <span class="why">the import feature (lessons 8, 10, 11, 19)</span>
+    │   │   │   ├── <span class="f">ImportController.java</span><span class="tag2 t-java">Java</span>         <span class="why">answers GET and POST /import</span>
+    │   │   │   ├── <span class="f">GameImporter.java</span><span class="tag2 t-java">Java</span>             <span class="why">interface: "import this player's games"</span>
+    │   │   │   ├── <span class="f">GameImportService.java</span><span class="tag2 t-java">Java</span>        <span class="why">the import, month by month, game by game</span>
+    │   │   │   ├── <span class="f">ChessComGames.java</span><span class="tag2 t-java">Java</span>            <span class="why">the rules: what to skip, how to read results</span>
+    │   │   │   ├── <span class="f">ImportSummary.java</span><span class="tag2 t-java">Java</span>            <span class="why">record: what one import did</span>
+    │   │   │   ├── <span class="f">GamesImported.java</span><span class="tag2 t-java">Java</span>            <span class="why">the announcement after an import adds games (an event)</span>
+    │   │   │   ├── <span class="f">PgnReader.java</span>, <span class="f">ChesslibPgnReader.java</span><span class="tag2 t-java">Java</span> <span class="why">a game's text → moves and positions</span>
+    │   │   │   └── <span class="f">UnreadablePgnException.java</span><span class="tag2 t-java">Java</span>
+    │   │   ├── <span class="d">insights/</span>              <span class="why">every insight page (lessons 15 to 19)</span>
+    │   │   │   ├── <span class="f">…Controller.java</span><span class="tag2 t-java">Java</span>               <span class="why">one per page: Results, Ratings, Openings, OpeningTree, Leaks, Games</span>
+    │   │   │   ├── <span class="f">…Repository.java</span>, <span class="f">Jdbc…Repository.java</span><span class="tag2 t-java">Java</span> <span class="why">one question each; the Jdbc class holds the SQL</span>
+    │   │   │   ├── <span class="f">ResultRow</span>, <span class="f">OpeningRow</span>, <span class="f">TreeMove</span>, <span class="f">Leak</span>, <span class="f">GameSummary</span>…<span class="tag2 t-java">Java</span> <span class="why">records: one row of an answer</span>
+    │   │   │   ├── <span class="f">Score.java</span>, <span class="f">Percentages.java</span><span class="tag2 t-java">Java</span>   <span class="why">the chess score; shares that add up to 100</span>
+    │   │   │   ├── <span class="f">RatingChart.java</span><span class="tag2 t-java">Java</span>               <span class="why">where every point of a chart goes, worked out in Java</span>
+    │   │   │   ├── <span class="f">OpeningTable.java</span>, <span class="f">OpeningSort.java</span><span class="tag2 t-java">Java</span> <span class="why">which openings show, in what order</span>
+    │   │   │   ├── <span class="f">Line.java</span>, <span class="f">TreeStep.java</span>, <span class="f">MovesParam.java</span><span class="tag2 t-java">Java</span> <span class="why">a line of moves, and reading it from the address</span>
+    │   │   │   └── <span class="f">PositionResultsRefresher.java</span><span class="tag2 t-java">Java</span> <span class="why">refreshes the saved summary after an import</span>
+    │   │   └── <span class="d">players/</span>               <span class="why">whose games were imported (lesson 14)</span>
+    │   │       ├── <span class="f">ImportedPlayer.java</span>, <span class="f">ImportedPlayerRepository.java</span><span class="tag2 t-java">Java</span>
+    │   │       ├── <span class="f">JdbcImportedPlayerRepository.java</span><span class="tag2 t-java">Java</span> <span class="why">record an import; list and find players</span>
+    │   │       └── <span class="f">PlayerController.java</span><span class="tag2 t-java">Java</span>         <span class="why">answers /players/{username}, or 404</span>
     │   └── <span class="d">resources/</span>               <span class="why">non-Java files the app needs while running</span>
     │       ├── <span class="f">application.properties</span><span class="tag2 t-cfg">config</span>  <span class="why">settings: which database, Chess.com's address</span>
     │       ├── <span class="d">db/migration/</span>         <span class="why">Flyway builds the database from these</span>
@@ -90,12 +109,21 @@
     │       │   ├── <span class="f">V6__create_game_moves.sql</span><span class="tag2 t-sql">SQL</span>
     │       │   ├── <span class="f">V7__create_chess_fen_domain.sql</span><span class="tag2 t-sql">SQL</span>
     │       │   ├── <span class="f">V8__create_openings.sql</span><span class="tag2 t-sql">SQL</span>
-    │       │   └── <span class="f">V9__load_openings.sql</span><span class="tag2 t-sql">SQL</span>  <span class="why">generated: don't edit</span>
+    │       │   ├── <span class="f">V9__load_openings.sql</span><span class="tag2 t-sql">SQL</span>  <span class="why">generated: don't edit</span>
+    │       │   ├── <span class="f">V10__index_moves_by_destination.sql</span>, <span class="f">V11__index_game_moves_by_move.sql</span><span class="tag2 t-sql">SQL</span> <span class="why">indexes, each justified by a timing</span>
+    │       │   ├── <span class="f">V12__create_imported_players.sql</span><span class="tag2 t-sql">SQL</span>
+    │       │   ├── <span class="f">V13__name_positions.sql</span><span class="tag2 t-sql">SQL</span>  <span class="why">positions.opening_id, kept right by triggers</span>
+    │       │   ├── <span class="f">V14__analyze_positions.sql</span><span class="tag2 t-sql">SQL</span>  <span class="why">fresh statistics for the planner</span>
+    │       │   └── <span class="f">V15__create_position_results.sql</span><span class="tag2 t-sql">SQL</span>  <span class="why">a materialized view: results per position, saved</span>
     │       ├── <span class="d">static/css/</span>
     │       │   └── <span class="f">app.css</span><span class="tag2 t-web">web</span>       <span class="why">how pages look; served as-is at /css/app.css</span>
     │       └── <span class="d">templates/</span>
     │           ├── <span class="f">home.html</span><span class="tag2 t-web">web</span>     <span class="why">the home page, with gaps Java fills</span>
-    │           └── <span class="f">import.html</span><span class="tag2 t-web">web</span>   <span class="why">the import form and its summary</span>
+    │           ├── <span class="f">import.html</span><span class="tag2 t-web">web</span>   <span class="why">the import form and its summary</span>
+    │           ├── <span class="f">player.html</span>, <span class="f">player-not-found.html</span><span class="tag2 t-web">web</span> <span class="why">a player's page, and the 404 for anyone else</span>
+    │           ├── <span class="f">results.html</span>, <span class="f">ratings.html</span>, <span class="f">openings.html</span><span class="tag2 t-web">web</span>
+    │           ├── <span class="f">tree.html</span>, <span class="f">tree-not-found.html</span><span class="tag2 t-web">web</span>
+    │           └── <span class="f">leaks.html</span>, <span class="f">games.html</span><span class="tag2 t-web">web</span>
     └── <span class="d">test/</span>                        <span class="why">the tests: never part of the running app</span>
         ├── <span class="d">java/io/github/kalpkj/chessinsights/</span>
         │   ├── <span class="f">ChessInsightsApplicationTest.java</span><span class="tag2 t-test">test</span>  <span class="why">smoke test: the app starts</span>
@@ -119,12 +147,23 @@
         │   │   ├── <span class="f">GameImportServiceTest.java</span><span class="tag2 t-test">test</span>     <span class="why">21 tests: the import's rules</span>
         │   │   ├── <span class="f">ImportPageTest.java</span><span class="tag2 t-test">test</span>            <span class="why">16 tests: the import page</span>
         │   │   ├── <span class="f">StubChessComClient.java</span>, <span class="f">StubGameImporter.java</span><span class="tag2 t-test">test</span> <span class="why">stubs</span>
-        │   │   ├── <span class="f">FakeGameRepository.java</span><span class="tag2 t-test">test</span>        <span class="why">a fake: stores games in a Map</span>
+        │   │   ├── <span class="f">FakeGameRepository.java</span>, <span class="f">FakeImportedPlayerRepository.java</span><span class="tag2 t-test">test</span> <span class="why">fakes: store in a Map</span>
+        │   │   ├── <span class="f">RecordingEventPublisher.java</span><span class="tag2 t-test">test</span>   <span class="why">a spy: keeps every announcement</span>
         │   │   └── <span class="f">TestMoves.java</span><span class="tag2 t-test">test</span>                 <span class="why">turns "1. e4 e5" into moves for tests</span>
+        │   ├── <span class="d">insights/</span>                <span class="why">every insight: Jdbc…Test (real SQL), …PageTest (stubs), plain unit tests</span>
+        │   │   ├── <span class="f">Jdbc…RepositoryTest.java</span><span class="tag2 t-test">test</span>    <span class="why">each query against the test database</span>
+        │   │   ├── <span class="f">…PageTest.java</span>, <span class="f">Stub…Repository.java</span><span class="tag2 t-test">test</span> <span class="why">each page, with stubs behind it</span>
+        │   │   ├── <span class="f">PositionResultsTest.java</span><span class="tag2 t-test">test</span>       <span class="why">the materialized view, and its refresh</span>
+        │   │   └── <span class="f">PositionResultsRefreshWiringTest.java</span><span class="tag2 t-test">test</span> <span class="why">the whole app: the event reaches the refresher</span>
         │   ├── <span class="d">openings/</span>
         │   │   └── <span class="f">OpeningsSchemaTest.java</span><span class="tag2 t-test">test</span>        <span class="why">14 tests: the opening list and its table</span>
         │   ├── <span class="d">positions/</span>
-        │   │   └── <span class="f">PositionsSchemaTest.java</span><span class="tag2 t-test">test</span>       <span class="why">34 tests: positions, moves, game_moves</span>
+        │   │   ├── <span class="f">PositionsSchemaTest.java</span><span class="tag2 t-test">test</span>       <span class="why">34 tests: positions, moves, game_moves</span>
+        │   │   ├── <span class="f">PositionGraphIndexesTest.java</span><span class="tag2 t-test">test</span>  <span class="why">every column the graph is walked by has an index</span>
+        │   │   └── <span class="f">NamedPositionsTest.java</span><span class="tag2 t-test">test</span>        <span class="why">opening_id stays right, whichever is written first</span>
+        │   ├── <span class="d">players/</span>
+        │   │   ├── <span class="f">JdbcImportedPlayerRepositoryTest.java</span>, <span class="f">PlayerPageTest.java</span><span class="tag2 t-test">test</span>
+        │   │   └── <span class="f">StubImportedPlayerRepository.java</span><span class="tag2 t-test">test</span>
         │   └── <span class="d">testsupport/</span>
         │       └── <span class="f">TestData.java</span><span class="tag2 t-test">test</span>                   <span class="why">shared helpers that insert test rows</span>
         └── <span class="d">resources/</span>
@@ -139,7 +178,7 @@
 
   <h3>Why the folders are named io/github/kalpkj/chessinsights</h3>
   <p>Java code lives in <b>packages</b>, and a package name is written into the folder structure. <code>io.github.kalpkj.chessinsights.home</code> is the folder <code>io/github/kalpkj/chessinsights/home</code>. The convention is to start package names with a web address you control, written backwards, so two people's code can never have clashing names. You own <code>kalpkj.github.io</code>, so the packages start <code>io.github.kalpkj</code>.</p>
-  <p>Below that, there's one package per <b>feature</b>: <code>home</code>, <code>importing</code>, <code>games</code> and <code>chesscom</code> so far, later <code>insights</code> and <code>drills</code>. Dependencies only go one way: <code>importing</code> uses <code>games</code> and <code>chesscom</code>, never the reverse. Files that change together sit together. The tests mirror the same packages, so <code>HomeControllerTest</code> sits in <code>home</code> next to (well, opposite) <code>HomeController</code>, and can see its package-private parts.</p>
+  <p>Below that, there's one package per <b>feature</b>: <code>home</code>, <code>importing</code>, <code>games</code>, <code>chesscom</code>, <code>players</code> and <code>insights</code> so far, later <code>drills</code>. Dependencies only go one way: <code>importing</code> uses <code>games</code> and <code>chesscom</code>, never the reverse. Files that change together sit together. The tests mirror the same packages, so <code>HomeControllerTest</code> sits in <code>home</code> next to (well, opposite) <code>HomeController</code>, and can see its package-private parts.</p>
 
   <h3>pom.xml, line by line</h3>
   <p><code>pom.xml</code> ("Project Object Model") is Maven's instruction file. It's XML: a format of nested <code>&lt;tags&gt;</code>. Here's what each block says.</p>
