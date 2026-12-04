@@ -2,6 +2,7 @@ package io.github.kalpkj.chessinsights.insights;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -132,6 +133,17 @@ class OpeningTreePageTest {
                 .andExpect(status().isNotFound());
 
         assertThat(tree.askedForLine).isNull();  // never reached the database
+    }
+
+    @Test
+    void marksMovesPlayedInFewerThanTwentyGames() throws Exception {
+        tree.willReturn(Optional.of(START), List.of(
+                new TreeMove("e4", "e2e4", 40, 20, 0, 20),
+                new TreeMove("d4", "d2d4", 4, 3, 0, 1)));
+
+        mvc.perform(get("/players/Alice_Test/tree"))
+                .andExpect(content().string(stringContainsInOrder("d4", "few-label\">few games</span>")))
+                .andExpect(content().string(not(stringContainsInOrder("e4", "few-label\">few games</span>", "d4"))));
     }
 
     @Test

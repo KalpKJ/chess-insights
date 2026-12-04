@@ -1,6 +1,7 @@
 package io.github.kalpkj.chessinsights.insights;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -92,6 +93,16 @@ class LeaksPageTest {
         mvc.perform(get("/players/Alice_Test/leaks"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("No leaks")));
+    }
+
+    @Test
+    void marksALeakFromFewerThanTwentyGames() throws Exception {
+        leaks.willReturn(new Leaks(2, List.of(
+                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, null),
+                new Leak("black", AFTER_E4_E5, 8, 2.0, 0.5, null))));
+
+        mvc.perform(get("/players/Alice_Test/leaks"))
+                .andExpect(content().string(stringContainsInOrder("White", "30.0%</td>", "Black", "25.0%", "few-label\">few games</span>")));
     }
 
     @Test

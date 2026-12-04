@@ -17,6 +17,11 @@ public record Leak(String color, Line line, int games, double points, double ove
         return points * 100 / games;
     }
 
+    /** True if the score here comes from fewer than {@link Tally#FEW_GAMES} games. */
+    public boolean fewGames() {
+        return games < Tally.FEW_GAMES;
+    }
+
     /** The overall score with this colour, as a percentage. */
     public double overallScore() {
         return overall * 100;

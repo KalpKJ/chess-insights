@@ -7,6 +7,13 @@ package io.github.kalpkj.chessinsights.insights;
  */
 public interface Tally {
 
+    /**
+     * Below this many games a score says more about luck than about the
+     * player: it's marked "few games" wherever it's shown (#65). Written once,
+     * here, for every score on every page.
+     */
+    int FEW_GAMES = 20;
+
     int games();
 
     int wins();
@@ -18,6 +25,11 @@ public interface Tally {
     /** The chess score as a percentage: a win counts 1, a draw ½. */
     default double score() {
         return (wins() + draws() / 2.0) * 100 / games();
+    }
+
+    /** True if the score comes from fewer than {@link #FEW_GAMES} games. */
+    default boolean fewGames() {
+        return games() < FEW_GAMES;
     }
 
     /** Wins, draws and losses as whole percentages adding up to 100. */

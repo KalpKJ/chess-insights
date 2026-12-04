@@ -258,3 +258,20 @@ details summary {
 .leak-links a + a {
   margin-left: 0.75rem;
 }
+
+/* A score from few games (#65): faded, and labelled in words. --muted on
+   --paper is 5.1:1 contrast (AA needs 4.5:1), so it stays readable. */
+.results .few {
+  color: var(--muted);
+}
+
+/* On its own line under the score, so a narrow cell never splits it. */
+.few-label {
+  display: block;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.few-note {
+  color: var(--muted);
+}

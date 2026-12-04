@@ -15,6 +15,8 @@
       Positions where it was your move...
     </p>
 
+    <p th:replace="~{fragments/tally :: note}"></p>
+
     <p th:if="${#lists.isEmpty(leaks.shown())}">No leaks: nowhere you reach often do you score below your usual.</p>
 
     <th:block th:unless="${#lists.isEmpty(leaks.shown())}">
@@ -43,7 +45,7 @@
               </td>
               <td th:text="${#strings.capitalize(leak.color())}">White</td>
               <td class="num" th:text="${#numbers.formatInteger(leak.games(), 1, 'COMMA')}">20</td>
-              <td class="num" th:text="|${#numbers.formatDecimal(leak.score(), 1, 1)}%|">30.0%</td>
+              <td th:replace="~{fragments/tally :: score(${leak.score()}, ${leak.fewGames()})}"></td>
               <td class="num" th:text="|${#numbers.formatDecimal(leak.overallScore(), 1, 1)}%|">50.0%</td>
               <td class="num" th:text="${#numbers.formatDecimal(leak.cost(), 1, 1)}">4.0</td>
               <td th:if="${leak.usualMove() != null}"
