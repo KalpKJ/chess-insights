@@ -20,4 +20,13 @@ public interface ImportedPlayerRepository {
 
     /** The imported player with this username, in any case; empty if they were never imported. */
     Optional<ImportedPlayer> findByUsername(String username);
+
+    /**
+     * The imported player with this username, for a page about them. Throws
+     * {@link PlayerNotImportedException} if they were never imported, which
+     * every page answers the same way: 404 (see PlayerNotImportedHandler).
+     */
+    default ImportedPlayer require(String username) {
+        return findByUsername(username).orElseThrow(() -> new PlayerNotImportedException(username));
+    }
 }

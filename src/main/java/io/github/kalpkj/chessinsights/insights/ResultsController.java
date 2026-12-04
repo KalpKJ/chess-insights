@@ -1,6 +1,5 @@
 package io.github.kalpkj.chessinsights.insights;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,11 +21,8 @@ class ResultsController {
 
     @GetMapping("/players/{username}/results")
     ModelAndView results(@PathVariable String username) {
-        return players.findByUsername(username)
-                .map(player -> new ModelAndView("results")
-                        .addObject("player", player)
-                        .addObject("rows", results.resultsOf(username)))
-                .orElseGet(() -> new ModelAndView("player-not-found", HttpStatus.NOT_FOUND)
-                        .addObject("username", username));
+        return new ModelAndView("results")
+                .addObject("player", players.require(username))
+                .addObject("rows", results.resultsOf(username));
     }
 }
