@@ -29,18 +29,21 @@ class RatingsController {
     }
 
     @GetMapping("/players/{username}/ratings")
-    ModelAndView ratings(@PathVariable String username) {
+    ModelAndView ratings(@PathVariable String username, Filters filters) {
+        // A rating is the player's whichever colour they had: colour doesn't apply here.
+        Filters applied = filters.withoutColour();
         return new ModelAndView("ratings")
                 .addObject("player", players.require(username))
-                .addObject("panels", panels(username));
+                .addObject("filters", applied)
+                .addObject("panels", panels(username, applied));
     }
 
     /** One panel per time control, in the order the repository gave them (fastest first). */
-    private List<Panel> panels(String username) {
-        Map<String, BestRating> best = ratings.bestRatingsOf(username, zone).stream()
+    private List<Panel> panels(String username, Filters filters) {
+        Map<String, BestRating> best = ratings.bestRatingsOf(username, zone, filters).stream()
                 .collect(Collectors.toMap(BestRating::timeClass, b -> b));
         // LinkedHashMap keeps the time controls in the order they first appear.
-        Map<String, List<RatingPoint>> byTimeClass = ratings.dailyRatingsOf(username, zone).stream()
+        Map<String, List<RatingPoint>> byTimeClass = ratings.dailyRatingsOf(username, zone, filters).stream()
                 .collect(Collectors.groupingBy(RatingPoint::timeClass, LinkedHashMap::new, Collectors.toList()));
         return byTimeClass.entrySet().stream()
                 .map(e -> new Panel(e.getKey(), best.get(e.getKey()), RatingChart.of(e.getKey(), e.getValue())))

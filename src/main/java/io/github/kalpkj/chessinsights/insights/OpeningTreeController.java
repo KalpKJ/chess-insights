@@ -1,5 +1,7 @@
 package io.github.kalpkj.chessinsights.insights;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
@@ -30,7 +32,8 @@ class OpeningTreeController {
     @GetMapping("/players/{username}/tree")
     ModelAndView tree(@PathVariable String username,
                       @RequestParam(required = false) String color,
-                      @RequestParam(defaultValue = "") String moves) {
+                      @RequestParam(defaultValue = "") String moves,
+                      Filters filters) {
         ImportedPlayer player = players.require(username);
         String side = MovesParam.color(color);
         Optional<Line> line = MovesParam.parse(moves).flatMap(tree::line);
@@ -43,6 +46,17 @@ class OpeningTreeController {
                 .addObject("player", player)
                 .addObject("color", side)
                 .addObject("line", line.get())
-                .addObject("moves", tree.movesFrom(username, side, line.get().positionId()));
+                // The page's own ?color= picks the colour; the filters add the rest.
+                .addObject("filters", filters.withoutColour())
+                .addObject("keep", keep(side, line.get()))
+                .addObject("moves", tree.movesFrom(username, side, line.get().positionId(), filters.withoutColour()));
+    }
+
+    /** What the filter bar must send along: the colour and the position. */
+    private static Map<String, String> keep(String side, Line line) {
+        Map<String, String> keep = new LinkedHashMap<>();
+        keep.put("color", side);
+        keep.put("moves", line.moves());
+        return keep;
     }
 }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="|Opening tree · ${player.username()} · Chess Insights|">Opening tree · Chess Insights</title>
   <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/htmx.min.js" defer></script>
 </head>
 <body>
   <main class="page" th:with="name=${player.username()}, other=${color == 'white' ? 'black' : 'white'},
@@ -13,28 +14,33 @@
        <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
     <h1>Opening tree</h1>
 
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/tree(username=${name})}, ${filters}, ${keep}, false)}"></form>
+
+    <!--/* Everything the filters change; htmx swaps just this part. */-->
+    <div id="results">
+    <p th:replace="~{fragments/filters :: showing(${filters})}"></p>
     <!-- The same position, from the other side's games. -->
     <p class="tree-sides">
       <span th:text="|Your games as ${#strings.capitalize(color)}.|">Your games as White.</span>
-      <a th:href="@{/players/{username}/tree(username=${name},color=${other},moves=${line.moves()})}"
+      <a th:href="@{/players/{username}/tree(username=${name},color=${other},moves=${line.moves()})} + ${filters.and()}"
          th:text="|Switch to ${#strings.capitalize(other)}|">Switch to Black</a>
     </p>
 
     <!-- The moves so far; each earlier step links back to its position. -->
     <nav class="tree-path" aria-label="Moves so far">
       <a th:unless="${#lists.isEmpty(line.steps())}"
-         th:href="@{/players/{username}/tree(username=${name},color=${color},moves='')}">Start</a>
+         th:href="@{/players/{username}/tree(username=${name},color=${color},moves='')} + ${filters.and()}">Start</a>
       <span th:if="${#lists.isEmpty(line.steps())}" aria-current="page">Start</span>
       <th:block th:each="step, at : ${line.steps()}">
         <a th:unless="${at.last}"
-           th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.movesThrough(step)})}"
+           th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.movesThrough(step)})} + ${filters.and()}"
            th:text="${step.label()}">1. e4</a>
         <span th:if="${at.last}" aria-current="page" th:text="${step.label()}">e5</span>
       </th:block>
     </nav>
     <p class="tree-opening" th:if="${line.opening() != null}" th:text="${line.opening()}">King's Pawn Game</p>
     <p th:unless="${#lists.isEmpty(line.steps())}">
-      <a th:href="@{/players/{username}/games(username=${name},color=${color},moves=${line.moves()})}">Show the games that reached this position</a>
+      <a th:href="@{/players/{username}/games(username=${name},color=${color},moves=${line.moves()})} + ${filters.and()}">Show the games that reached this position</a>
     </p>
 
     <h2 th:text="${mine} ? 'Your moves' : 'Their replies'">Your moves</h2>
@@ -57,7 +63,7 @@
         </thead>
         <tbody>
           <tr th:each="move : ${moves}">
-            <td><a th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.movesThen(move.uci())})}"
+            <td><a th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.movesThen(move.uci())})} + ${filters.and()}"
                    th:text="${move.san()}">e4</a></td>
             <!--/* Games, won, drawn, lost and score: one fragment for every table of results. */-->
             <td th:replace="~{fragments/tally :: cells(${move})}"></td>
@@ -67,6 +73,7 @@
     </div>
     <p>Won, drawn, lost and score are from your side, whoever made the move.</p>
     <p th:replace="~{fragments/tally :: note}"></p>
+    </div>
   </main>
 </body>
 </html>

@@ -5,19 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="|Games · ${player.username()} · Chess Insights|">Games · Chess Insights</title>
   <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/htmx.min.js" defer></script>
 </head>
 <body>
   <main class="page" th:with="name=${player.username()}">
     <p><a href="/">Chess Insights</a> ›
        <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
     <h1 th:text="${#lists.isEmpty(line.steps())} ? 'Your games' : |Your games after ${line.text()}|">Your games after 1. e4 e5</h1>
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/games(username=${name})}, ${filters}, ${keep}, false)}"></form>
+
+    <!--/* Everything the filters change; htmx swaps just this part. */-->
+    <div id="results">
+    <p th:replace="~{fragments/filters :: showing(${filters})}"></p>
     <p>
       <span th:text="|As ${#strings.capitalize(color)}.|">As White.</span>
       <span th:if="${line.opening() != null}" th:text="|${line.opening()}.|">King's Pawn Game.</span>
-      <a th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.moves()})}">See it in the opening tree</a>
+      <a th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.moves()})} + ${filters.and()}">See it in the opening tree</a>
     </p>
 
-    <p th:if="${#lists.isEmpty(list.games())}">None of your games with this colour reached this position.</p>
+    <p th:if="${#lists.isEmpty(list.games())}" th:text="${filters.any()} ? 'None of your games with this colour and these filters reached this position.' : 'None of your games with this colour reached this position.'">None of your games with this colour reached this position.</p>
 
     <th:block th:unless="${#lists.isEmpty(list.games())}">
       <p th:text="|The ${list.games().size()} most recent of ${#numbers.formatInteger(list.total(), 1, 'COMMA')} games.|">
@@ -50,6 +56,7 @@
         </table>
       </div>
     </th:block>
+    </div>
   </main>
 </body>
 </html>
