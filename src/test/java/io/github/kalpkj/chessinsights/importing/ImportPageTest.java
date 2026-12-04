@@ -47,9 +47,11 @@ class ImportPageTest {
 
     @BeforeEach
     void startClean() {
-        // Spring keeps one of each for all the tests in this class, so empty them first.
+        // Spring keeps one of each for all the tests in this class. Finish any
+        // import a test left waiting, so no player is still "running", then
+        // empty the stub.
+        background.runAll();
         importer.reset();
-        background.reset();
     }
 
     // --- the form ---

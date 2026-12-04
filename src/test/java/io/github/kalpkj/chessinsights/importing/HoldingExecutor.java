@@ -38,9 +38,4 @@ class HoldingExecutor implements Executor {
     int waiting() {
         return waiting.size();
     }
-
-    void reset() {
-        waiting.clear();
-        holding = false;
-    }
 }
