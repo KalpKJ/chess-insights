@@ -55,13 +55,14 @@
       </p>
 
       <div class="message" role="status" th:if="${progress != null and progress.running()}">
-        <p th:if="${progress.month() == null}" th:text="|Starting the import of ${username}…|">Starting the import of alice…</p>
+        <p th:if="${progress.month() == null}" th:text="|Starting the import of ${progress.username()}…|">Starting the import of alice…</p>
         <th:block th:if="${progress.month() != null}">
-          <p th:text="|Importing ${username}: month ${progress.monthNumber()} of ${progress.months()} (${#temporals.format(progress.month(), 'MMMM yyyy')}).|">
+          <p th:text="|Importing ${progress.username()}: month ${progress.monthNumber()} of ${progress.months()} (${#temporals.format(progress.month(), 'MMMM yyyy')}).|">
             Importing alice: month 3 of 50 (October 2026).
           </p>
           <progress th:max="${progress.months()}" th:value="${progress.monthNumber()}" max="50" value="3"
-                    th:attr="aria-label=|Month ${progress.monthNumber()} of ${progress.months()}|">month 3 of 50</progress>
+                    th:attr="aria-label=|Month ${progress.monthNumber()} of ${progress.months()}|"
+                    th:text="|month ${progress.monthNumber()} of ${progress.months()}|">month 3 of 50</progress>
           <p th:text="|${progress.added() == 1 ? '1 new game' : #numbers.formatInteger(progress.added(), 1, 'COMMA') + ' new games'} so far, ${#numbers.formatInteger(progress.alreadyStored(), 1, 'COMMA')} already stored.|">
             340 new games so far, 1,200 already stored.
           </p>
