@@ -42,10 +42,14 @@ class ImportPageTest {
     @Autowired
     private StubGameImporter importer;
 
+    @Autowired
+    private HoldingExecutor background;
+
     @BeforeEach
     void startClean() {
-        // Spring keeps one stub for all the tests in this class, so empty it first.
+        // Spring keeps one of each for all the tests in this class, so empty them first.
         importer.reset();
+        background.reset();
     }
 
     // --- the form ---
@@ -62,12 +66,89 @@ class ImportPageTest {
     // --- importing ---
 
     @Test
-    void importsThePlayersGamesThenGoesBackToThePage() throws Exception {
+    void startsTheImportThenGoesToItsProgress() throws Exception {
         mvc.perform(post("/import").param("username", "alice_test"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/import"));
+                .andExpect(redirectedUrl("/import?username=alice_test"));
 
         assertThat(importer.usernames()).containsExactly("alice_test");
+    }
+
+    @Test
+    void answersAtOnceAndImportsInTheBackground() throws Exception {
+        background.hold();
+
+        mvc.perform(post("/import").param("username", "alice_test"))
+                .andExpect(redirectedUrl("/import?username=alice_test"));
+        assertThat(importer.usernames()).as("nothing imported yet").isEmpty();
+
+        background.runAll();
+        assertThat(importer.usernames()).containsExactly("alice_test");
+    }
+
+    @Test
+    void showsTheMonthAndTheGamesWhileTheImportRuns() throws Exception {
+        String[] page = new String[1];
+        importer.whileRunning(() -> page[0] = pageAt("/import?username=alice_test"));
+
+        mvc.perform(post("/import").param("username", "alice_test"));
+
+        assertThat(page[0])
+                .contains("October 2026")
+                .contains("month 3 of 4")
+                .contains("2 new games")
+                .contains("1 already stored")
+                // HTMX asks for the progress again every 2 seconds, by itself.
+                .contains("hx-get=\"/import/progress?username=alice_test\"")
+                .contains("hx-trigger=\"every 2s\"");
+    }
+
+    @Test
+    void sendsJustTheProgressToHtmx() throws Exception {
+        String[] fragment = new String[1];
+        importer.whileRunning(() -> fragment[0] = pageAt("/import/progress?username=alice_test"));
+
+        mvc.perform(post("/import").param("username", "alice_test"));
+
+        assertThat(fragment[0]).contains("month 3 of 4").doesNotContain("<form").doesNotContain("<html");
+    }
+
+    @Test
+    void stopsAskingForProgressOnceTheImportIsDone() throws Exception {
+        importer.willReturn(new ImportSummary(583, 0, 4, List.of()));
+        mvc.perform(post("/import").param("username", "alice_test"));
+
+        mvc.perform(get("/import/progress").param("username", "alice_test"))
+                .andExpect(content().string(containsString("583 new games")))
+                .andExpect(content().string(not(containsString("hx-trigger"))));
+    }
+
+    @Test
+    void loadsHtmxFromTheAppItself() throws Exception {
+        mvc.perform(get("/import"))
+                .andExpect(content().string(containsString("<script src=\"/js/htmx.min.js\"")));
+    }
+
+    @Test
+    void startsNothingNewWhileAnImportForThePlayerRuns() throws Exception {
+        background.hold();
+        mvc.perform(post("/import").param("username", "alice_test"));
+
+        MvcResult again = mvc.perform(post("/import").param("username", "Alice_Test"))
+                .andExpect(redirectedUrl("/import?username=Alice_Test"))
+                .andReturn();
+
+        mvc.perform(get("/import").param("username", "Alice_Test").flashAttrs(again.getFlashMap()))
+                .andExpect(content().string(containsString("already running")));
+        assertThat(background.waiting()).isEqualTo(1);
+    }
+
+    @Test
+    void saysSoWhenThereIsNoImportToShow() throws Exception {
+        // As after the app restarts: whatever was running is gone.
+        mvc.perform(get("/import").param("username", "bob_test"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("No import is running for bob_test")));
     }
 
     @Test
@@ -169,19 +250,38 @@ class ImportPageTest {
      */
     private ResultActions submitAndFollow(String username) throws Exception {
         MvcResult posted = mvc.perform(post("/import").param("username", username))
-                .andExpect(redirectedUrl("/import"))
+                .andExpect(status().is3xxRedirection())
                 .andReturn();
-        return mvc.perform(get("/import").flashAttrs(posted.getFlashMap()))
+        return mvc.perform(get(posted.getResponse().getRedirectedUrl()).flashAttrs(posted.getFlashMap()))
                 .andExpect(status().isOk());
     }
 
-    /** Hands Spring the stub, in place of the real import service. */
+    /** The page's HTML, for a test to look at while an import is still running. */
+    private String pageAt(String address) {
+        try {
+            return mvc.perform(get(address)).andReturn().getResponse().getContentAsString();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Hands Spring the stub and a background runner the test controls, in place of the real ones. */
     @TestConfiguration
     static class Stubs {
 
         @Bean
         StubGameImporter gameImporter() {
             return new StubGameImporter();
+        }
+
+        @Bean
+        HoldingExecutor background() {
+            return new HoldingExecutor();
+        }
+
+        @Bean
+        ImportJobs importJobs(StubGameImporter importer, HoldingExecutor background) {
+            return new ImportJobs(importer, background);
         }
     }
 }
