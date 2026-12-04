@@ -1,5 +1,6 @@
 package io.github.kalpkj.chessinsights.insights;
 
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -31,9 +32,10 @@ class JdbcGamesRepository implements GamesRepository {
             JOIN games g             ON g.id = pg.game_id
             WHERE lower(p.username) = lower(?)
               AND pg.color = ?
+            %s
             ORDER BY pg.ended_at DESC, pg.game_id DESC
             LIMIT ?
-            """;
+            """.formatted(Filters.SQL);
 
     private final JdbcTemplate jdbc;
 
@@ -42,14 +44,15 @@ class JdbcGamesRepository implements GamesRepository {
     }
 
     @Override
-    public GamesList gamesReaching(String username, String color, long positionId, int limit) {
+    public GamesList gamesReaching(String username, String color, long positionId, int limit, Filters filters) {
         List<Counted> rows = jdbc.query(SQL, (row, rowNumber) -> new Counted(new GameSummary(
                 row.getString("url"),
                 row.getTimestamp("ended_at").toInstant(),
                 row.getString("time_class"),
                 row.getString("opponent"),
                 row.getInt("opponent_rating"),
-                row.getString("outcome")), row.getInt("total")), positionId, username, color, limit);
+                row.getString("outcome")), row.getInt("total")), Filters.join(positionId, username, color,
+                        filters.withoutColour().sqlArgs(ZoneId.systemDefault()), limit));
         int total = rows.isEmpty() ? 0 : rows.get(0).total();
         return new GamesList(total, rows.stream().map(Counted::game).toList());
     }

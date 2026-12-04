@@ -1,5 +1,6 @@
 package io.github.kalpkj.chessinsights.insights;
 
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,6 +46,7 @@ class JdbcOpeningTreeRepository implements OpeningTreeRepository {
                 JOIN players p           ON p.id = ip.player_id
                 WHERE lower(p.username) = lower(?)
                   AND pg.color = ?
+                %s
             )
             SELECT m.san,
                    m.uci,
@@ -58,7 +60,7 @@ class JdbcOpeningTreeRepository implements OpeningTreeRepository {
             WHERE m.from_position_id = ?
             GROUP BY m.id, m.san, m.uci
             ORDER BY games DESC, m.san
-            """;
+            """.formatted(Filters.SQL);
 
     private final JdbcTemplate jdbc;
 
@@ -84,14 +86,15 @@ class JdbcOpeningTreeRepository implements OpeningTreeRepository {
     }
 
     @Override
-    public List<TreeMove> movesFrom(String username, String color, long positionId) {
+    public List<TreeMove> movesFrom(String username, String color, long positionId, Filters filters) {
         return jdbc.query(MOVES, (row, rowNumber) -> new TreeMove(
                 row.getString("san"),
                 row.getString("uci"),
                 row.getInt("games"),
                 row.getInt("wins"),
                 row.getInt("draws"),
-                row.getInt("losses")), username, color, positionId);
+                row.getInt("losses")), Filters.join(username, color,
+                        filters.withoutColour().sqlArgs(ZoneId.systemDefault()), positionId));
     }
 
     /** One row of the walk. */

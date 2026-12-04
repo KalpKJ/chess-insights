@@ -11,8 +11,18 @@ import java.util.List;
 public interface RatingsRepository {
 
     /** One point per time control per day played, fastest time control first, then by day. */
-    List<RatingPoint> dailyRatingsOf(String username, ZoneId zone);
+    List<RatingPoint> dailyRatingsOf(String username, ZoneId zone, Filters filters);
+
+    /** The same, with no filters. */
+    default List<RatingPoint> dailyRatingsOf(String username, ZoneId zone) {
+        return dailyRatingsOf(username, zone, Filters.NONE);
+    }
 
     /** The best rating per time control, fastest first. */
-    List<BestRating> bestRatingsOf(String username, ZoneId zone);
+    List<BestRating> bestRatingsOf(String username, ZoneId zone, Filters filters);
+
+    /** The same, with no filters. */
+    default List<BestRating> bestRatingsOf(String username, ZoneId zone) {
+        return bestRatingsOf(username, zone, Filters.NONE);
+    }
 }
