@@ -1,5 +1,6 @@
 package io.github.kalpkj.chessinsights.insights;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
@@ -91,6 +92,24 @@ class OpeningsPageTest {
         mvc.perform(get("/players/Alice_Test/openings").param("sort", "score"))
                 .andExpect(content().string(stringContainsInOrder(
                         "Italian Game", "few-label\">few games</span>", "Pirc Defense", "few-label\">few games</span>")));
+    }
+
+    // --- filters (#27) ---
+
+    @Test
+    void passesTheFiltersInTheAddressToTheQuery() throws Exception {
+        mvc.perform(get("/players/Alice_Test/openings").param("time", "rapid").param("color", "black"));
+
+        assertThat(openings.askedFilters).isEqualTo(new Filters("rapid", "black", null, null));
+    }
+
+    @Test
+    void keepsTheFiltersWhenSortingAndTheSortWhenFiltering() throws Exception {
+        mvc.perform(get("/players/Alice_Test/openings").param("time", "blitz"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/openings?sort=score&amp;time=blitz\"")));
+
+        mvc.perform(get("/players/Alice_Test/openings").param("sort", "score"))
+                .andExpect(content().string(containsString("<input type=\"hidden\" name=\"sort\" value=\"score\">")));
     }
 
     @Test

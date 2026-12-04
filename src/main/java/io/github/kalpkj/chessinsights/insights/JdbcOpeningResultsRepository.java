@@ -1,5 +1,6 @@
 package io.github.kalpkj.chessinsights.insights;
 
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -23,6 +24,7 @@ class JdbcOpeningResultsRepository implements OpeningResultsRepository {
                 JOIN imported_players ip ON ip.player_id = pg.player_id
                 JOIN players p           ON p.id = ip.player_id
                 WHERE lower(p.username) = lower(?)
+                %s
             )
             , deepest AS (
                 SELECT DISTINCT ON (gm.game_id) gm.game_id, o.name
@@ -43,7 +45,7 @@ class JdbcOpeningResultsRepository implements OpeningResultsRepository {
             JOIN deepest d ON d.game_id = mine.game_id
             GROUP BY d.name, mine.color
             ORDER BY d.name, mine.color DESC
-            """;
+            """.formatted(Filters.SQL);
 
     private final JdbcTemplate jdbc;
 
@@ -52,13 +54,13 @@ class JdbcOpeningResultsRepository implements OpeningResultsRepository {
     }
 
     @Override
-    public List<OpeningRow> openingResultsOf(String username) {
+    public List<OpeningRow> openingResultsOf(String username, Filters filters) {
         return jdbc.query(SQL, (row, rowNumber) -> new OpeningRow(
                 row.getString("name"),
                 row.getString("color"),
                 row.getInt("games"),
                 row.getInt("wins"),
                 row.getInt("draws"),
-                row.getInt("losses")), username);
+                row.getInt("losses")), filters.sqlArgsAfter(ZoneId.systemDefault(), username));
     }
 }

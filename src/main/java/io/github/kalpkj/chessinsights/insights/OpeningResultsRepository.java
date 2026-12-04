@@ -11,5 +11,10 @@ public interface OpeningResultsRepository {
      * deepest named position it reached; a game that reached none is left
      * out. Empty for someone never imported.
      */
-    List<OpeningRow> openingResultsOf(String username);
+    List<OpeningRow> openingResultsOf(String username, Filters filters);
+
+    /** The same, with no filters. */
+    default List<OpeningRow> openingResultsOf(String username) {
+        return openingResultsOf(username, Filters.NONE);
+    }
 }

@@ -1,5 +1,6 @@
 package io.github.kalpkj.chessinsights.insights;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -75,6 +77,51 @@ class ResultsPageTest {
 
         mvc.perform(get("/players/Alice_Test/results"))
                 .andExpect(content().string(not(containsString("few-label\">few games</span>"))));
+    }
+
+    // --- filters (#27) ---
+
+    @Test
+    void passesTheFiltersInTheAddressToTheQuery() throws Exception {
+        mvc.perform(get("/players/Alice_Test/results")
+                .param("time", "blitz").param("color", "white").param("from", "2026-10-01").param("to", "2026-10-31"));
+
+        assertThat(results.askedFilters).isEqualTo(
+                new Filters("blitz", "white", LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31)));
+    }
+
+    @Test
+    void showsNoFiltersWhenTheAddressHasNone() throws Exception {
+        mvc.perform(get("/players/Alice_Test/results"))
+                .andExpect(content().string(not(containsString("Showing:"))));
+
+        assertThat(results.askedFilters).isEqualTo(Filters.NONE);
+    }
+
+    @Test
+    void showsTheFilterBarWithTheChosenValues() throws Exception {
+        mvc.perform(get("/players/Alice_Test/results").param("time", "blitz").param("from", "2026-10-01"))
+                .andExpect(content().string(containsString("<option value=\"blitz\" selected=\"selected\">")))
+                .andExpect(content().string(containsString("name=\"from\" value=\"2026-10-01\"")))
+                // htmx: on any change, fetch the page for the new filters, keep only
+                // its #results part, and put the new address in the address bar.
+                .andExpect(content().string(containsString("hx-trigger=\"change\"")))
+                .andExpect(content().string(containsString("hx-select=\"#results\"")))
+                .andExpect(content().string(containsString("hx-push-url=\"true\"")));
+    }
+
+    @Test
+    void saysWhichFiltersAreOn() throws Exception {
+        mvc.perform(get("/players/Alice_Test/results").param("time", "blitz").param("color", "white"))
+                .andExpect(content().string(containsString("Showing: Blitz games as White")));
+    }
+
+    @Test
+    void saysWhenNoGameMatchesTheFilters() throws Exception {
+        results.willReturn(List.of());
+
+        mvc.perform(get("/players/Alice_Test/results").param("time", "daily"))
+                .andExpect(content().string(containsString("No games match these filters")));
     }
 
     @Test

@@ -2,6 +2,7 @@ package io.github.kalpkj.chessinsights.insights;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDate;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -86,6 +87,36 @@ class JdbcResultsRepositoryTest {
         game(alice, bob, "1-0", "blitz");  // Bob played, but was never imported
 
         assertThat(repository.resultsOf("bob_test")).isEmpty();
+    }
+
+    // --- filters (#27) ---
+
+    @Test
+    void keepsOnlyTheChosenTimeControlAndColour() {
+        game(alice, bob, "1-0", "blitz");    // White, blitz
+        game(alice, bob, "1-0", "rapid");    // White, rapid
+        game(bob, alice, "1-0", "blitz");    // Black, blitz
+
+        assertThat(repository.resultsOf("Alice_Test", new Filters("blitz", "white", null, null))).containsExactly(
+                new ResultRow("white", "blitz", 1, 1, 0, 0));
+    }
+
+    @Test
+    void keepsOnlyGamesBetweenTheDatesBothDaysIncluded() {
+        gameOn("2026-09-30T12:00:00Z");
+        gameOn("2026-10-01T12:00:00Z");
+        gameOn("2026-10-31T12:00:00Z");
+        gameOn("2026-11-01T12:00:00Z");
+
+        Filters october = new Filters(null, null, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31));
+
+        assertThat(repository.resultsOf("Alice_Test", october)).extracting(ResultRow::games).containsExactly(2);
+    }
+
+    private void gameOn(String endedAt) {
+        Map<String, Object> game = TestData.aGame(alice, bob);
+        game.put("ended_at", java.time.OffsetDateTime.parse(endedAt));
+        data.insertGame(game);
     }
 
     private void game(long white, long black, String result, String timeClass) {

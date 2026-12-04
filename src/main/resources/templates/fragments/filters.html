@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!--/* The filter bar (#27). A plain GET form: with JavaScript off, "Apply"
+         loads the page for the chosen filters, and they're in the address.
+         With htmx, any change does the same without a full reload:
+           hx-get       fetch this address with the form's values,
+           hx-trigger   whenever a field changes,
+           hx-select    keep only the #results part of the answer,
+           hx-target    and put it in place of this page's #results,
+           hx-push-url  showing the new address, so it can be bookmarked.
+         "keep" carries other values the page needs (the openings' sort). */-->
+  <form th:fragment="bar(action, filters, keep)" class="filters" method="get" th:action="${action}"
+        th:hx-get="${action}" hx-trigger="change" hx-select="#results" hx-target="#results"
+        hx-swap="outerHTML" hx-push-url="true">
+    <input th:if="${keep != null}" th:each="entry : ${keep}" type="hidden" th:name="${entry.key}" th:value="${entry.value}">
+    <label>Time control
+      <select name="time">
+        <option value="" th:selected="${filters.timeClass() == null}">Any</option>
+        <option th:each="tc : ${ {'bullet', 'blitz', 'rapid', 'daily'} }" th:value="${tc}" th:selected="${tc == filters.timeClass()}" th:text="${#strings.capitalize(tc)}">Blitz</option>
+      </select>
+    </label>
+    <label>Colour
+      <select name="color">
+        <option value="" th:selected="${filters.color() == null}">Both</option>
+        <option value="white" th:selected="${filters.color() == 'white'}">White</option>
+        <option value="black" th:selected="${filters.color() == 'black'}">Black</option>
+      </select>
+    </label>
+    <label>From <input type="date" name="from" th:value="${filters.from()}"></label>
+    <label>To <input type="date" name="to" th:value="${filters.to()}"></label>
+    <button type="submit">Apply</button>
+    <a th:if="${filters.any()}" th:href="${action}">Clear filters</a>
+  </form>
+
+  <!--/* Says which filters are on, inside #results so it changes with them. */-->
+  <p th:fragment="showing(filters)" class="filters-showing" th:if="${filters.any()}"
+     th:text="|Showing: ${filters.describe()}.|">Showing: Blitz games as White.</p>
+</body>
+</html>
