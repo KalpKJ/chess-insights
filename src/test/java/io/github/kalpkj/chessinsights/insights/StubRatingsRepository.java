@@ -14,13 +14,16 @@ class StubRatingsRepository implements RatingsRepository {
         this.best = best;
     }
 
+    Filters askedFilters;
+
     @Override
-    public List<RatingPoint> dailyRatingsOf(String username, ZoneId zone) {
+    public List<RatingPoint> dailyRatingsOf(String username, ZoneId zone, Filters filters) {
+        askedFilters = filters;
         return daily;
     }
 
     @Override
-    public List<BestRating> bestRatingsOf(String username, ZoneId zone) {
+    public List<BestRating> bestRatingsOf(String username, ZoneId zone, Filters filters) {
         return best;
     }
 }

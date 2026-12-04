@@ -135,6 +135,19 @@ class JdbcOpeningTreeRepositoryTest {
         assertThat(repository.movesFrom("alice_test", "white", start())).hasSize(1);
     }
 
+    // --- filters (#27) ---
+
+    @Test
+    void countsOnlyGamesOfTheChosenTimeControl() {
+        game(alice, bob, "1-0", "1. e4");  // blitz, as every test game is
+        Map<String, Object> rapid = TestData.aGame(alice, bob);
+        rapid.put("time_class", "rapid");
+        data.insertMoves(data.insertGame(rapid), TestMoves.of("1. d4"));
+
+        assertThat(repository.movesFrom("Alice_Test", "white", start(), new Filters("rapid", null, null, null)))
+                .extracting(TreeMove::san).containsExactly("d4");
+    }
+
     private long start() {
         return repository.line(List.of()).orElseThrow().positionId();
     }

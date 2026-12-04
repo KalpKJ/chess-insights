@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,6 +88,16 @@ class GamesPageTest {
 
         mvc.perform(get("/players/Alice_Test/games").param("moves", "e2e4,e7e5"))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("javascript:"))));
+    }
+
+    // --- filters (#27) ---
+
+    @Test
+    void passesTheFiltersAndKeepsThemOnTheWayBackToTheTree() throws Exception {
+        mvc.perform(get("/players/Alice_Test/games").param("moves", "e2e4,e7e5").param("from", "2026-10-01"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/tree?color=white&amp;moves=e2e4,e7e5&amp;from=2026-10-01\"")));
+
+        assertThat(games.askedFilters).isEqualTo(new Filters(null, null, LocalDate.of(2026, 10, 1), null));
     }
 
     @Test

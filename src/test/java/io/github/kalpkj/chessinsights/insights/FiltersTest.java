@@ -67,6 +67,12 @@ class FiltersTest {
     }
 
     @Test
+    void dropsJustTheColourForPagesThatChooseItThemselves() {
+        assertThat(ALL_FOUR.withoutColour())
+                .isEqualTo(new Filters("blitz", null, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31)));
+    }
+
+    @Test
     void writesItselfIntoAnAddress() {
         assertThat(ALL_FOUR.query()).isEqualTo("?time=blitz&color=white&from=2026-10-01&to=2026-10-31");
         assertThat(new Filters("blitz", null, null, null).and()).isEqualTo("&time=blitz");
