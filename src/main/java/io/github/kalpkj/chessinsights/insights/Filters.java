@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -66,6 +67,31 @@ public record Filters(String timeClass, String color, LocalDate from, LocalDate 
         } catch (DateTimeParseException e) {
             return null;
         }
+    }
+
+    /**
+     * The same filters without the colour: for pages that choose the colour
+     * themselves (the tree, the games) or don't depend on it (ratings).
+     */
+    public Filters withoutColour() {
+        return new Filters(timeClass, null, from, to);
+    }
+
+    /**
+     * A query's parameters in order, with any Object[] among them (such as
+     * {@link #sqlArgs}) spread out in its place: join(username, color,
+     * filters.sqlArgs(zone), positionId) gives eleven values.
+     */
+    public static Object[] join(Object... parts) {
+        List<Object> all = new ArrayList<>();
+        for (Object part : parts) {
+            if (part instanceof Object[] many) {
+                all.addAll(Arrays.asList(many));
+            } else {
+                all.add(part);
+            }
+        }
+        return all.toArray();
     }
 
     /** True if any filter is on. */

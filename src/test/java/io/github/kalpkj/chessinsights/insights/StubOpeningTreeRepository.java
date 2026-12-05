@@ -10,6 +10,7 @@ class StubOpeningTreeRepository implements OpeningTreeRepository {
     private List<TreeMove> moves = List.of();
     List<String> askedForLine;
     String askedForColor;
+    Filters askedFilters;
 
     void willReturn(Optional<Line> line, List<TreeMove> moves) {
         this.line = line;
@@ -25,8 +26,9 @@ class StubOpeningTreeRepository implements OpeningTreeRepository {
     }
 
     @Override
-    public List<TreeMove> movesFrom(String username, String color, long positionId) {
+    public List<TreeMove> movesFrom(String username, String color, long positionId, Filters filters) {
         askedForColor = color;
+        askedFilters = filters;
         return moves;
     }
 }

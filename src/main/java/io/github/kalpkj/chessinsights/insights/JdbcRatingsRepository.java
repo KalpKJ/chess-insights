@@ -22,8 +22,9 @@ class JdbcRatingsRepository implements RatingsRepository {
                 JOIN imported_players ip ON ip.player_id = pg.player_id
                 JOIN players p           ON p.id = ip.player_id
                 WHERE lower(p.username) = lower(?)
+                %s
             )
-            """;
+            """.formatted(Filters.SQL);
 
     private static final String SPEED_ORDER = "array_position(ARRAY['bullet', 'blitz', 'rapid', 'daily'], time_class)";
 
@@ -65,18 +66,23 @@ class JdbcRatingsRepository implements RatingsRepository {
     }
 
     @Override
-    public List<RatingPoint> dailyRatingsOf(String username, ZoneId zone) {
+    public List<RatingPoint> dailyRatingsOf(String username, ZoneId zone, Filters filters) {
         return jdbc.query(DAILY, (row, n) -> new RatingPoint(
                 row.getString("time_class"),
                 row.getObject("day", LocalDate.class),
-                row.getInt("rating")), zone.getId(), username);
+                row.getInt("rating")), args(username, zone, filters));
     }
 
     @Override
-    public List<BestRating> bestRatingsOf(String username, ZoneId zone) {
+    public List<BestRating> bestRatingsOf(String username, ZoneId zone, Filters filters) {
         return jdbc.query(BEST, (row, n) -> new BestRating(
                 row.getString("time_class"),
                 row.getInt("rating"),
-                row.getObject("day", LocalDate.class)), zone.getId(), username);
+                row.getObject("day", LocalDate.class)), args(username, zone, filters));
+    }
+
+    // A rating is the player's, whichever colour they had, so colour never filters it.
+    private static Object[] args(String username, ZoneId zone, Filters filters) {
+        return Filters.join(zone.getId(), username, filters.withoutColour().sqlArgs(zone));
     }
 }

@@ -7,6 +7,7 @@ class StubGamesRepository implements GamesRepository {
 
     private GamesList games = new GamesList(0, List.of());
     String askedForColor;
+    Filters askedFilters;
 
     void willReturn(GamesList games) {
         this.games = games;
@@ -14,8 +15,9 @@ class StubGamesRepository implements GamesRepository {
     }
 
     @Override
-    public GamesList gamesReaching(String username, String color, long positionId, int limit) {
+    public GamesList gamesReaching(String username, String color, long positionId, int limit, Filters filters) {
         askedForColor = color;
+        askedFilters = filters;
         return games;
     }
 }

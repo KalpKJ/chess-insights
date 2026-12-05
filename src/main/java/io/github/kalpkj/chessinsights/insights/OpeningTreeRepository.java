@@ -18,5 +18,10 @@ public interface OpeningTreeRepository {
      * ("white" or "black"), most played first, then A to Z. Each game counts
      * once per move, even if it reached the position more than once.
      */
-    List<TreeMove> movesFrom(String username, String color, long positionId);
+    List<TreeMove> movesFrom(String username, String color, long positionId, Filters filters);
+
+    /** The same, with no filters. */
+    default List<TreeMove> movesFrom(String username, String color, long positionId) {
+        return movesFrom(username, color, positionId, Filters.NONE);
+    }
 }

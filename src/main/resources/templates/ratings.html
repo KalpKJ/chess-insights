@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="|Rating · ${player.username()} · Chess Insights|">Rating · Chess Insights</title>
   <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/htmx.min.js" defer></script>
 </head>
 <body>
   <main class="page">
@@ -14,7 +15,12 @@
     <p>One point per day you played: your rating after your last game of the day.
        Point at a day to see its rating.</p>
 
-    <p th:if="${#lists.isEmpty(panels)}">No games yet.</p>
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/ratings(username=${player.username()})}, ${filters}, null, false)}"></form>
+
+    <!--/* Everything the filters change; htmx swaps just this part. */-->
+    <div id="results">
+    <p th:replace="~{fragments/filters :: showing(${filters})}"></p>
+    <p th:if="${#lists.isEmpty(panels)}" th:text="${filters.any()} ? 'No games match these filters.' : 'No games yet.'">No games yet.</p>
 
     <section class="rating-panel" th:each="panel : ${panels}" th:with="chart=${panel.chart()}">
       <h2 th:text="${#strings.capitalize(panel.timeClass())}">Blitz</h2>
@@ -70,6 +76,7 @@
         </div>
       </details>
     </section>
+    </div>
   </main>
 </body>
 </html>

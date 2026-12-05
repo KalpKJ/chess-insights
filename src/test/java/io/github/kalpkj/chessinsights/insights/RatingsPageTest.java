@@ -1,6 +1,8 @@
 package io.github.kalpkj.chessinsights.insights;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -88,6 +90,19 @@ class RatingsPageTest {
 
         mvc.perform(get("/players/Alice_Test/ratings"))
                 .andExpect(content().string(containsString("No games yet")));
+    }
+
+    // --- filters (#27) ---
+
+    @Test
+    void passesTheTimeControlAndDaysButNotTheColour() throws Exception {
+        mvc.perform(get("/players/Alice_Test/ratings")
+                .param("time", "blitz").param("color", "white").param("from", "2026-11-01"))
+                .andExpect(content().string(containsString("name=\"time\"")))
+                // A rating is the player's, whichever colour they had: no colour filter here.
+                .andExpect(content().string(not(containsString("name=\"color\""))));
+
+        assertThat(ratings.askedFilters).isEqualTo(new Filters("blitz", null, LocalDate.of(2026, 11, 1), null));
     }
 
     /** Hands Spring the stubs, in place of the real repositories. */

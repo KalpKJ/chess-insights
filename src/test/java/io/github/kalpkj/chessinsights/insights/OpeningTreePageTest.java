@@ -126,6 +126,27 @@ class OpeningTreePageTest {
                 .andExpect(content().string(containsString("No game reached this position")));
     }
 
+    // --- filters (#27) ---
+
+    @Test
+    void passesTheFiltersButTakesTheColourFromThePage() throws Exception {
+        mvc.perform(get("/players/Alice_Test/tree").param("color", "black").param("time", "blitz"));
+
+        assertThat(tree.askedForColor).isEqualTo("black");
+        assertThat(tree.askedFilters).isEqualTo(new Filters("blitz", null, null, null));
+    }
+
+    @Test
+    void keepsTheFiltersAsItMovesThroughTheTree() throws Exception {
+        mvc.perform(get("/players/Alice_Test/tree").param("time", "blitz"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/tree?color=white&amp;moves=e2e4&amp;time=blitz\"")))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/tree?color=black&amp;moves=&amp;time=blitz\"")))
+                // The filter bar sends the colour and the position along, and offers no colour of its own.
+                .andExpect(content().string(containsString("<input type=\"hidden\" name=\"color\" value=\"white\">")))
+                .andExpect(content().string(containsString("<input type=\"hidden\" name=\"moves\" value=\"\">")))
+                .andExpect(content().string(not(containsString("<select name=\"color\">"))));
+    }
+
     @ParameterizedTest(name = "moves={0}")
     @ValueSource(strings = {"e4", "e2e4,,e7e5", "e2e4;DROP", "e2e9"})
     void answersNotFoundForMovesThatArentUci(String moves) throws Exception {

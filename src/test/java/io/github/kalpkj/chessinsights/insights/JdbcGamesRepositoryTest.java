@@ -3,6 +3,7 @@ package io.github.kalpkj.chessinsights.insights;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -94,6 +95,19 @@ class JdbcGamesRepositoryTest {
         game(alice, bob, "1-0", "1. e4 e5", "2026-10-01T10:00:00Z", "https://www.chess.com/game/live/1");
 
         assertThat(repository.gamesReaching("alice_test", "white", afterE4E5(), 50).total()).isEqualTo(1);
+    }
+
+    // --- filters (#27) ---
+
+    @Test
+    void listsOnlyGamesBetweenTheDates() {
+        game(alice, bob, "1-0", "1. e4 e5", "2026-09-15T10:00:00Z", "https://www.chess.com/game/live/1");
+        game(alice, bob, "1-0", "1. e4 e5", "2026-10-15T10:00:00Z", "https://www.chess.com/game/live/2");
+
+        Filters october = new Filters(null, null, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31));
+
+        assertThat(repository.gamesReaching("Alice_Test", "white", afterE4E5(), 50, october).games())
+                .extracting(GameSummary::url).containsExactly("https://www.chess.com/game/live/2");
     }
 
     private long afterE4E5() {

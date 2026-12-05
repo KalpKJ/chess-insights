@@ -97,6 +97,23 @@ class JdbcRatingsRepositoryTest {
         assertThat(repository.dailyRatingsOf("bob_test", UTC)).isEmpty();
     }
 
+    // --- filters (#27) ---
+
+    @Test
+    void keepsOnlyTheChosenTimeControlAndDays() {
+        game("blitz", "2026-10-31T12:00:00Z", 1490);
+        game("blitz", "2026-11-14T12:00:00Z", 1500);
+        game("rapid", "2026-11-14T12:00:00Z", 1600);
+        game("blitz", "2026-12-01T12:00:00Z", 1510);
+
+        Filters novemberBlitz = new Filters("blitz", null, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30));
+
+        assertThat(repository.dailyRatingsOf("Alice_Test", UTC, novemberBlitz)).containsExactly(
+                new RatingPoint("blitz", LocalDate.parse("2026-11-14"), 1500));
+        assertThat(repository.bestRatingsOf("Alice_Test", UTC, novemberBlitz)).containsExactly(
+                new BestRating("blitz", 1500, LocalDate.parse("2026-11-14")));
+    }
+
     /** A game Alice plays as White, ending at the given moment with the given rating afterwards. */
     private void game(String timeClass, String endedAt, int aliceRating) {
         Map<String, Object> game = TestData.aGame(alice, bob);

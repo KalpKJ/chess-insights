@@ -18,7 +18,7 @@
 
     <p th:replace="~{fragments/tally :: note}"></p>
 
-    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/openings(username=${player.username()})}, ${filters}, ${keep})}"></form>
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/openings(username=${player.username()})}, ${filters}, ${keep}, true)}"></form>
 
     <!--/* Everything the filters change; htmx swaps just this part. */-->
     <div id="results">

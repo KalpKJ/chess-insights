@@ -9,8 +9,10 @@
            hx-select    keep only the #results part of the answer,
            hx-target    and put it in place of this page's #results,
            hx-push-url  showing the new address, so it can be bookmarked.
-         "keep" carries other values the page needs (the openings' sort). */-->
-  <form th:fragment="bar(action, filters, keep)" class="filters" method="get" th:action="${action}"
+         "keep" carries other values the page needs (the openings' sort, the
+         tree's colour and position). "colour" is false on pages that choose
+         the colour themselves or don't depend on it. */-->
+  <form th:fragment="bar(action, filters, keep, colour)" class="filters" method="get" th:action="${action}"
         th:hx-get="${action}" hx-trigger="change" hx-select="#results" hx-target="#results"
         hx-swap="outerHTML" hx-push-url="true">
     <input th:if="${keep != null}" th:each="entry : ${keep}" type="hidden" th:name="${entry.key}" th:value="${entry.value}">
@@ -20,7 +22,7 @@
         <option th:each="tc : ${ {'bullet', 'blitz', 'rapid', 'daily'} }" th:value="${tc}" th:selected="${tc == filters.timeClass()}" th:text="${#strings.capitalize(tc)}">Blitz</option>
       </select>
     </label>
-    <label>Colour
+    <label th:if="${colour}">Colour
       <select name="color">
         <option value="" th:selected="${filters.color() == null}">Both</option>
         <option value="white" th:selected="${filters.color() == 'white'}">White</option>
