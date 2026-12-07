@@ -3,6 +3,7 @@ package io.github.kalpkj.chessinsights.insights;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,8 +14,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JdbcLeaksRepository implements LeaksRepository {
 
-    // leaks: the saved per-position results (V15) against the overall score
-    // with each colour. count(*) OVER () counts every row that passed the
+    // leaks: the saved per-position results (V15, kept per time control by
+    // V16) against the overall score with each colour. With a time-control
+    // filter it reads that time control's rows and compares them with the
+    // score in that time control; without one, the 'any' rows. Dates don't
+    // apply: the saved results aren't kept per day. count(*) OVER () counts every row that passed the
     // WHERE before LIMIT cuts the list: the total, on every row.
     //
     // Then, for each leak shown, two LATERAL subqueries. A LATERAL subquery
@@ -35,6 +39,7 @@ class JdbcLeaksRepository implements LeaksRepository {
                        avg(CASE pg.outcome WHEN 'win' THEN 1.0 WHEN 'draw' THEN 0.5 ELSE 0.0 END) AS score
                 FROM player_games pg
                 WHERE pg.player_id = (SELECT player_id FROM me)
+                %s
                 GROUP BY pg.color
             )
             , leaks AS (
@@ -44,6 +49,8 @@ class JdbcLeaksRepository implements LeaksRepository {
                 FROM position_results pr
                 JOIN overall o ON o.color = pr.color
                 WHERE pr.player_id = (SELECT player_id FROM me)
+                  AND pr.time_class = COALESCE(CAST(? AS text), 'any')
+                  AND (CAST(? AS text) IS NULL OR pr.color = ?)
                   AND pr.games >= ?
                   AND pr.points < pr.games * o.score
                 ORDER BY cost DESC, pr.position_id
@@ -64,6 +71,7 @@ class JdbcLeaksRepository implements LeaksRepository {
                 WHERE m.to_position_id = l.position_id
                   AND pg.player_id = (SELECT player_id FROM me)
                   AND pg.color = l.color
+                  AND (CAST(? AS text) IS NULL OR pg.time_class = ?)
                 ORDER BY pg.ended_at DESC, gm.game_id DESC, gm.ply
                 LIMIT 1
             ) reach
@@ -83,12 +91,13 @@ class JdbcLeaksRepository implements LeaksRepository {
                 WHERE m.from_position_id = l.position_id
                   AND pg.player_id = (SELECT player_id FROM me)
                   AND pg.color = l.color
+                  AND (CAST(? AS text) IS NULL OR pg.time_class = ?)
                 GROUP BY m.id, m.san, m.uci
                 ORDER BY games DESC, m.san
                 LIMIT 1
             ) usual ON true
             ORDER BY l.cost DESC, l.position_id
-            """;
+            """.formatted(Filters.SQL);
 
     private final JdbcTemplate jdbc;
 
@@ -97,9 +106,16 @@ class JdbcLeaksRepository implements LeaksRepository {
     }
 
     @Override
-    public Leaks leaksOf(String username, int limit) {
+    public Leaks leaksOf(String username, int limit, Filters filters) {
+        String time = filters.timeClass();
+        String color = filters.color();
+        Filters applied = filters.withoutDates();
         List<Counted> rows = jdbc.query(SQL, (row, rowNumber) -> new Counted(leak(row), row.getInt("total")),
-                username, MIN_GAMES, limit);
+                Filters.join(username,
+                        applied.sqlArgs(ZoneId.systemDefault()),  // overall score
+                        time, color, color, MIN_GAMES, limit,      // leaks
+                        time, time,                                // reach
+                        time, time));                              // usual move
         int total = rows.isEmpty() ? 0 : rows.get(0).total();
         return new Leaks(total, rows.stream().map(Counted::leak).toList());
     }

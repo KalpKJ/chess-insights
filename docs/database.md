@@ -246,7 +246,7 @@ handling White and Black separately.
 
 ## Materialized views
 
-### position_results (V15)
+### position_results (V15, per time control since V16)
 
 For each imported player, colour and position **with that player to move**:
 how many of their games reached it, and the points they scored there (a win
@@ -255,6 +255,7 @@ how many of their games reached it, and the points they scored there (a win
 | Column | Meaning |
 |---|---|
 | `player_id`, `color` | Whose games, and with which colour |
+| `time_class` | `bullet`, `blitz`, `rapid` or `daily`, or `any` for one row across them all (V16, `GROUPING SETS`) |
 | `position_id` | The position; with the player to move, so after Black's move (even ply) for White, after White's (odd ply) for Black |
 | `games` | Games that reached it; a game that comes back counts once |
 | `points` | Their points in those games |
@@ -262,9 +263,12 @@ how many of their games reached it, and the points they scored there (a win
 A materialized view is a query whose result is saved as a table. It isn't
 updated by itself: `PositionResultsRefresher` runs `REFRESH MATERIALIZED
 VIEW CONCURRENTLY` when an import announces new games (`GamesImported`).
-The UNIQUE index `position_results_key (player_id, color, position_id)`
+The UNIQUE index `position_results_key (player_id, color, time_class, position_id)`
 makes the concurrent refresh possible: pages keep reading the old rows
-while the new ones are worked out. 80,335 rows for 3,130 games.
+while the new ones are worked out. A second index,
+`position_results_by_games (player_id, time_class, games)`, finds the positions
+reached in at least 5 games without reading the rest. 161,821 rows for
+3,133 games.
 
 ## Not here yet, on purpose
 

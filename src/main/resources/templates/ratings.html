@@ -15,7 +15,7 @@
     <p>One point per day you played: your rating after your last game of the day.
        Point at a day to see its rating.</p>
 
-    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/ratings(username=${player.username()})}, ${filters}, null, false)}"></form>
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/ratings(username=${player.username()})}, ${filters}, null, false, true)}"></form>
 
     <!--/* Everything the filters change; htmx swaps just this part. */-->
     <div id="results">

@@ -1,18 +1,21 @@
--- A player's 20 most costly leaks (#23). Same SQL as JdbcLeaksRepository,
--- with the first imported player, 5 games and 20 rows written in, so no
--- username is in the repository. Reads the position_results view (V15).
+-- A player's 20 most costly leaks (#23), no filters: the 'any' rows of
+-- position_results (V16). Same SQL as JdbcLeaksRepository, with the first
+-- imported player, 5 games and 20 rows written in.
 WITH me AS (
     SELECT ip.player_id
     FROM imported_players ip
     JOIN players p ON p.id = ip.player_id
-    WHERE lower(p.username) = (SELECT lower(username) FROM players
-                           WHERE id = (SELECT min(player_id) FROM imported_players))
+    WHERE lower(p.username) = lower((SELECT username FROM players WHERE id = (SELECT min(player_id) FROM imported_players)))
 )
 , overall AS (
     SELECT pg.color,
            avg(CASE pg.outcome WHEN 'win' THEN 1.0 WHEN 'draw' THEN 0.5 ELSE 0.0 END) AS score
     FROM player_games pg
     WHERE pg.player_id = (SELECT player_id FROM me)
+    AND (CAST(NULL AS text) IS NULL OR pg.time_class = NULL)
+  AND (CAST(NULL AS text) IS NULL OR pg.color = NULL)
+  AND (CAST(NULL AS timestamptz) IS NULL OR pg.ended_at >= NULL)
+  AND (CAST(NULL AS timestamptz) IS NULL OR pg.ended_at < NULL)
     GROUP BY pg.color
 )
 , leaks AS (
@@ -22,6 +25,8 @@ WITH me AS (
     FROM position_results pr
     JOIN overall o ON o.color = pr.color
     WHERE pr.player_id = (SELECT player_id FROM me)
+      AND pr.time_class = COALESCE(CAST(NULL AS text), 'any')
+      AND (CAST(NULL AS text) IS NULL OR pr.color = NULL)
       AND pr.games >= 5
       AND pr.points < pr.games * o.score
     ORDER BY cost DESC, pr.position_id
@@ -42,6 +47,7 @@ CROSS JOIN LATERAL (
     WHERE m.to_position_id = l.position_id
       AND pg.player_id = (SELECT player_id FROM me)
       AND pg.color = l.color
+      AND (CAST(NULL AS text) IS NULL OR pg.time_class = NULL)
     ORDER BY pg.ended_at DESC, gm.game_id DESC, gm.ply
     LIMIT 1
 ) reach
@@ -61,6 +67,7 @@ LEFT JOIN LATERAL (
     WHERE m.from_position_id = l.position_id
       AND pg.player_id = (SELECT player_id FROM me)
       AND pg.color = l.color
+      AND (CAST(NULL AS text) IS NULL OR pg.time_class = NULL)
     GROUP BY m.id, m.san, m.uci
     ORDER BY games DESC, m.san
     LIMIT 1

@@ -14,7 +14,7 @@
        <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
     <h1>Opening tree</h1>
 
-    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/tree(username=${name})}, ${filters}, ${keep}, false)}"></form>
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/tree(username=${name})}, ${filters}, ${keep}, false, true)}"></form>
 
     <!--/* Everything the filters change; htmx swaps just this part. */-->
     <div id="results">

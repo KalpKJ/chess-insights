@@ -10,5 +10,10 @@ public interface LeaksRepository {
      * The player's {@code limit} most costly leaks, and how many there are in
      * all. None for someone never imported.
      */
-    Leaks leaksOf(String username, int limit);
+    Leaks leaksOf(String username, int limit, Filters filters);
+
+    /** The same, with no filters. */
+    default Leaks leaksOf(String username, int limit) {
+        return leaksOf(username, limit, Filters.NONE);
+    }
 }
