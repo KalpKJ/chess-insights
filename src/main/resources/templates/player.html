@@ -54,7 +54,7 @@
         <figure class="trend" th:each="t : ${trends}">
           <svg th:attr="viewBox=${t.viewBox()},aria-label=${t.describe()}" role="img" class="sparkline"
                width="160" height="40">
-            <polyline th:points="${t.points()}"/>
+            <polyline th:points="${t.points()}" fill="none"/>
           </svg>
           <figcaption th:text="${t.describe()}">Blitz: from 1,523 to 1,490, down 33</figcaption>
         </figure>
