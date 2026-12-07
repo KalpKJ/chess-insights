@@ -11,8 +11,9 @@
            hx-push-url  showing the new address, so it can be bookmarked.
          "keep" carries other values the page needs (the openings' sort, the
          tree's colour and position). "colour" is false on pages that choose
-         the colour themselves or don't depend on it. */-->
-  <form th:fragment="bar(action, filters, keep, colour)" class="filters" method="get" th:action="${action}"
+         the colour themselves or don't depend on it; "dates" is false on the
+         leaks page, whose saved results aren't kept per day. */-->
+  <form th:fragment="bar(action, filters, keep, colour, dates)" class="filters" method="get" th:action="${action}"
         th:hx-get="${action}" hx-trigger="change" hx-select="#results" hx-target="#results"
         hx-swap="outerHTML" hx-push-url="true">
     <input th:if="${keep != null}" th:each="entry : ${keep}" type="hidden" th:name="${entry.key}" th:value="${entry.value}">
@@ -29,8 +30,10 @@
         <option value="black" th:selected="${filters.color() == 'black'}">Black</option>
       </select>
     </label>
-    <label>From <input type="date" name="from" th:value="${filters.from()}"></label>
-    <label>To <input type="date" name="to" th:value="${filters.to()}"></label>
+    <th:block th:if="${dates}">
+      <label>From <input type="date" name="from" th:value="${filters.from()}"></label>
+      <label>To <input type="date" name="to" th:value="${filters.to()}"></label>
+    </th:block>
     <button type="submit">Apply</button>
     <a th:if="${filters.any()}" th:href="${action}">Clear filters</a>
   </form>

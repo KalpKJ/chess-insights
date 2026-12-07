@@ -12,7 +12,7 @@
     <p><a href="/">Chess Insights</a> ›
        <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
     <h1 th:text="${#lists.isEmpty(line.steps())} ? 'Your games' : |Your games after ${line.text()}|">Your games after 1. e4 e5</h1>
-    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/games(username=${name})}, ${filters}, ${keep}, false)}"></form>
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/games(username=${name})}, ${filters}, ${keep}, false, true)}"></form>
 
     <!--/* Everything the filters change; htmx swaps just this part. */-->
     <div id="results">

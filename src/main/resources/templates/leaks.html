@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="|Leaks · ${player.username()} · Chess Insights|">Leaks · Chess Insights</title>
   <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/htmx.min.js" defer></script>
 </head>
 <body>
   <main class="page" th:with="name=${player.username()}">
@@ -17,7 +18,17 @@
 
     <p th:replace="~{fragments/tally :: note}"></p>
 
-    <p th:if="${#lists.isEmpty(leaks.shown())}">No leaks: nowhere you reach often do you score below your usual.</p>
+    <form th:replace="~{fragments/filters :: bar(@{/players/{username}/leaks(username=${name})}, ${filters}, null, true, false)}"></form>
+    <p class="hint">Leaks can’t be filtered by date: they come from results saved for each time control and
+       colour, worked out again after every import.</p>
+
+    <!--/* Everything the filters change; htmx swaps just this part. */-->
+    <div id="results">
+    <p th:replace="~{fragments/filters :: showing(${filters})}"></p>
+
+    <p th:if="${#lists.isEmpty(leaks.shown())}"
+       th:text="${filters.any()} ? 'No leaks with these filters: nowhere you reach often do you score below your usual.' : 'No leaks: nowhere you reach often do you score below your usual.'">
+      No leaks: nowhere you reach often do you score below your usual.</p>
 
     <th:block th:unless="${#lists.isEmpty(leaks.shown())}">
       <p th:text="|The ${leaks.shown().size()} most costly of ${#numbers.formatInteger(leaks.total(), 1, 'COMMA')} leaks.|">
@@ -52,14 +63,15 @@
                   th:text="|${leak.usualMove().san()}, ${#numbers.formatInteger(leak.usualMove().games(), 1, 'COMMA')} of ${#numbers.formatInteger(leak.games(), 1, 'COMMA')}|">Nf3, 12 of 20</td>
               <td th:unless="${leak.usualMove() != null}">Every game ended here</td>
               <td class="leak-links">
-                <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${moves})}">Tree</a>
-                <a th:href="@{/players/{username}/games(username=${name},color=${leak.color()},moves=${moves})}">Games</a>
+                <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Tree</a>
+                <a th:href="@{/players/{username}/games(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Games</a>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
     </th:block>
+    </div>
   </main>
 </body>
 </html>

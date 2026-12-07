@@ -23,10 +23,13 @@ class LeaksController {
     }
 
     @GetMapping("/players/{username}/leaks")
-    ModelAndView leaks(@PathVariable String username) {
+    ModelAndView leaks(@PathVariable String username, Filters filters) {
+        // Leaks come from results saved per time control and colour, not per day.
+        Filters applied = filters.withoutDates();
         return new ModelAndView("leaks")
                 .addObject("player", players.require(username))
-                .addObject("leaks", leaks.leaksOf(username, SHOWN))
+                .addObject("filters", applied)
+                .addObject("leaks", leaks.leaksOf(username, SHOWN, applied))
                 .addObject("minGames", LeaksRepository.MIN_GAMES);
     }
 }
