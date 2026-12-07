@@ -108,7 +108,7 @@ each: two side by side on a laptop, one on a phone, with no media queries.
 | `refactor: move the player page into insights, where the dashboard's data lives` | 8 tests moved, unchanged |
 | `test: expect the player page to become a dashboard of scores, rating trends and top leaks` | Red: 14 new test cases |
 | `feat: add up a player's score by colour, and draw a small rating trend` | `ColourScore`, `Sparkline` |
-| `feat: turn the player page into a dashboard of scores, rating trends and top leaks` | Green: 372 tests |
+| `feat: turn the player page into a dashboard of scores, rating trends and top leaks` | Green: 364 tests |
 | `fix: keep a rating trend's line unfilled even if the stylesheet doesn't load` | Found by looking |
 | `docs: time the dashboard's queries together` | About 46 ms |
 
