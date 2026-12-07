@@ -41,7 +41,8 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Results by opening](../scripts/queries/results-by-opening.sql) | #20 | 33 ms | indexes from the 372 named positions back to their games (V13); whole `games` table for the player's side |
 | [Opening tree: walk a line](../scripts/queries/opening-tree-line.sql) | #22 | 0.3 ms | a recursive query: one `one_row_per_move` index lookup per move |
 | [Opening tree: moves from a position](../scripts/queries/opening-tree-moves.sql) | #22 | 19 ms | the starting position, the busiest there is (1,569 games as White; 18.6 ms as Black): `one_row_per_move`, then `game_moves_move_id` (V11) |
-| [Leaks](../scripts/queries/leaks.sql) | #23 | 35 ms | the saved `position_results` view (V15), then two `LATERAL` lookups for each of the 20 leaks shown |
+| [Leaks](../scripts/queries/leaks.sql) | #23, #27 | 30–35 ms | the saved `position_results` view's `any` rows, found by the `position_results_by_games` index (V16); then two `LATERAL` lookups for each of the 20 leaks shown |
+| [Leaks, filtered](../scripts/queries/leaks-filtered.sql) | #27 | 39–45 ms | blitz: that time control's rows of the view, against the blitz score |
 | [Games behind a position](../scripts/queries/games-behind-a-position.sql) | #23 | 18 ms | after 1.e4 as Black, the busiest Black position (1,143 games): V10 and V11 indexes backwards |
 | [Results, filtered](../scripts/queries/results-filtered.sql) | #27 | 4.5 ms | every filter on (blitz, White, 2025); each filter is "off, or matches", so one query serves every combination |
 | [Results by opening, filtered](../scripts/queries/results-by-opening-filtered.sql) | #27 | 27 ms | the same filters inside `mine`; finding each game's deepest named position is unchanged (V13) |
@@ -151,6 +152,23 @@ import of new games already takes minutes, so the concurrent refresh adds a
 little to a slow thing and nothing to a fast one. If the app ever had many
 players, refreshing everything for one player's import would be the first
 thing to change.
+
+### V16: the saved results, per time control (#27)
+
+Filtering leaks by time control meant keeping `position_results` per time
+control too. `GROUPING SETS` writes both groupings in one pass: a row per
+time control, and an `any` row across them all, so no page adds rows up. The
+view doubled, from 80,425 rows to 161,821.
+
+| Finding the leaks (without the `LATERAL` part) | Median |
+|---|---|
+| V15 view, no filter | 11 ms |
+| V16 view, read row by row | about 50 ms (twice the rows, all read to find `games >= 5`) |
+| **V16 view with `position_results_by_games (player_id, time_class, games)`** | **2–6 ms**: a range scan to the few hundred rows with 5 games or more |
+
+The whole leaks query, with each leak's line and usual move, stays at
+30–45 ms. Dates aren't kept in the view: a range of days needs each game's
+own row, which is the work the view exists to save.
 
 ## Correction
 
