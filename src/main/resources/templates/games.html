@@ -43,7 +43,8 @@
           </thead>
           <tbody>
             <tr th:each="game : ${list.games()}">
-              <td th:text="${#temporals.format(game.endedAt(), 'd MMMM yyyy')}">3 October 2026</td>
+              <td><a th:href="@{/players/{username}/games/{id}(username=${name},id=${game.id()},ply=${game.ply()})}"
+                     th:text="${#temporals.format(game.endedAt(), 'd MMMM yyyy')}">3 October 2026</a></td>
               <td th:text="${#strings.capitalize(game.timeClass())}">Blitz</td>
               <td th:text="${game.opponent()}">bob_test</td>
               <td class="num" th:text="${#numbers.formatInteger(game.opponentRating(), 1, 'COMMA')}">1,480</td>

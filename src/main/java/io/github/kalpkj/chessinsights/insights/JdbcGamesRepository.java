@@ -12,16 +12,17 @@ class JdbcGamesRepository implements GamesRepository {
 
     // scripts/queries/games-reaching-a-position.sql, kept to the player's
     // games with one colour: position <- moves into it (V10's index) <- the
-    // games that played them (V11's). DISTINCT: a game that comes back to the
-    // position is one game. count(*) OVER () is the total before LIMIT.
+    // games that played them (V11's). GROUP BY game: a game that comes back to
+    // the position is one game, and min(ply) is when it first got there. count(*) OVER () is the total before LIMIT.
     private static final String SQL = """
             WITH reached AS (
-                SELECT DISTINCT gm.game_id
+                SELECT gm.game_id, min(gm.ply) AS ply
                 FROM moves m
                 JOIN game_moves gm ON gm.move_id = m.id
                 WHERE m.to_position_id = ?
+                GROUP BY gm.game_id
             )
-            SELECT g.url, pg.ended_at, pg.time_class, opp.username AS opponent,
+            SELECT g.id, r.ply, g.url, pg.ended_at, pg.time_class, opp.username AS opponent,
                    pg.opponent_rating, pg.outcome,
                    count(*) OVER () AS total
             FROM reached r
@@ -46,6 +47,8 @@ class JdbcGamesRepository implements GamesRepository {
     @Override
     public GamesList gamesReaching(String username, String color, long positionId, int limit, Filters filters) {
         List<Counted> rows = jdbc.query(SQL, (row, rowNumber) -> new Counted(new GameSummary(
+                row.getLong("id"),
+                row.getInt("ply"),
                 row.getString("url"),
                 row.getTimestamp("ended_at").toInstant(),
                 row.getString("time_class"),
