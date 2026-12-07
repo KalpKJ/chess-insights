@@ -1,4 +1,4 @@
-package io.github.kalpkj.chessinsights.players;
+package io.github.kalpkj.chessinsights.insights;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -16,10 +16,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
+import io.github.kalpkj.chessinsights.players.ImportedPlayer;
+import io.github.kalpkj.chessinsights.players.StubImportedPlayerRepository;
+
 /** The player page, with a stub behind it. No database. */
-@WebMvcTest(PlayerController.class)
-@Import(PlayerPageTest.Stubs.class)
-class PlayerPageTest {
+@WebMvcTest(DashboardController.class)
+@Import(DashboardPageTest.Stubs.class)
+class DashboardPageTest {
 
     // Noon UTC: the same date in every time zone from -11 to +11.
     private static final ImportedPlayer ALICE = new ImportedPlayer("Alice_Test", 3130,

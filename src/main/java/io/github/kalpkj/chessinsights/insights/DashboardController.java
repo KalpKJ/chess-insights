@@ -1,20 +1,24 @@
-package io.github.kalpkj.chessinsights.players;
+package io.github.kalpkj.chessinsights.insights;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.ModelAndView;
 
+import io.github.kalpkj.chessinsights.players.ImportedPlayerRepository;
+
 /**
- * An imported player's page: /players/{username}. The insights (#19–#23)
- * will hang off it, e.g. /players/{username}/results.
+ * An imported player's page, /players/{username}: the dashboard (#25), with
+ * every insight page hanging off it (/players/{username}/results, ...). It
+ * lives in insights because it shows them; insights depends on players, never
+ * the other way round.
  */
 @Controller
-class PlayerController {
+class DashboardController {
 
     private final ImportedPlayerRepository players;
 
-    PlayerController(ImportedPlayerRepository players) {
+    DashboardController(ImportedPlayerRepository players) {
         this.players = players;
     }
 
