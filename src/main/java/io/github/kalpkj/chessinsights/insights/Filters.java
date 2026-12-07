@@ -77,6 +77,11 @@ public record Filters(String timeClass, String color, LocalDate from, LocalDate 
         return new Filters(timeClass, null, from, to);
     }
 
+    /** The same filters without the days: for leaks, whose saved results aren't kept per day. */
+    public Filters withoutDates() {
+        return new Filters(timeClass, color, null, null);
+    }
+
     /**
      * A query's parameters in order, with any Object[] among them (such as
      * {@link #sqlArgs}) spread out in its place: join(username, color,
