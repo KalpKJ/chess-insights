@@ -11,8 +11,11 @@ class StubLeaksRepository implements LeaksRepository {
         this.leaks = leaks;
     }
 
+    Filters askedFilters;
+
     @Override
-    public Leaks leaksOf(String username, int limit) {
+    public Leaks leaksOf(String username, int limit, Filters filters) {
+        askedFilters = filters;
         return leaks;
     }
 }

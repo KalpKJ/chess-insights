@@ -135,6 +135,45 @@ class JdbcLeaksRepositoryTest {
         assertThat(repository.leaksOf("bob_test", 20).shown()).isEmpty();
     }
 
+    // --- filters (#27) ---
+
+    @Test
+    void findsLeaksWithinTheChosenTimeControlAgainstThatTimeControlsScore() {
+        // Blitz: lost every 1.e4 e5, won every 1.d4 d5 (50% overall).
+        // Rapid: the other way round. Across both, each line scores 50%: no leak.
+        games(5, alice, bob, "0-1", "1. e4 e5", "blitz");
+        games(5, alice, bob, "1-0", "1. d4 d5", "blitz");
+        games(5, alice, bob, "1-0", "1. e4 e5", "rapid");
+        games(5, alice, bob, "0-1", "1. d4 d5", "rapid");
+        new PositionResultsRefresher(jdbc).refresh();
+
+        assertThat(repository.leaksOf("Alice_Test", 20).total()).isZero();
+        assertThat(repository.leaksOf("Alice_Test", 20, new Filters("blitz", null, null, null)).shown())
+                .extracting(leak -> leak.line().steps().get(0).san()).containsExactly("e4");
+        assertThat(repository.leaksOf("Alice_Test", 20, new Filters("rapid", null, null, null)).shown())
+                .extracting(leak -> leak.line().steps().get(0).san()).containsExactly("d4");
+    }
+
+    @Test
+    void findsLeaksWithJustTheChosenColour() {
+        games(5, alice, bob, "0-1", "1. e4 e5");  // a leak as White
+        games(5, alice, bob, "1-0", "1. d4 d5");
+
+        new PositionResultsRefresher(jdbc).refresh();
+
+        assertThat(repository.leaksOf("Alice_Test", 20, new Filters(null, "white", null, null)).total()).isEqualTo(1);
+        assertThat(repository.leaksOf("Alice_Test", 20, new Filters(null, "black", null, null)).total()).isZero();
+    }
+
+    private void games(int count, long white, long black, String result, String moves, String timeClass) {
+        for (int i = 0; i < count; i++) {
+            Map<String, Object> game = TestData.aGame(white, black);
+            game.put("result", result);
+            game.put("time_class", timeClass);
+            data.insertMoves(data.insertGame(game), TestMoves.of(moves));
+        }
+    }
+
     private void games(int count, long white, long black, String result, String moves) {
         for (int i = 0; i < count; i++) {
             Map<String, Object> game = TestData.aGame(white, black);

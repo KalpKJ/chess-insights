@@ -101,6 +101,28 @@ class PositionResultsTest {
         assertThat(rows(alice, "white", AFTER_E4_E5)).hasSize(1);
     }
 
+    @Test
+    void keepsARowForEachTimeControlAndOneForThemAll() {
+        game(alice, bob, "1-0", "1. e4 e5");                     // blitz
+        Map<String, Object> rapid = TestData.aGame(alice, bob);
+        rapid.put("time_class", "rapid");
+        rapid.put("result", "0-1");
+        data.insertMoves(data.insertGame(rapid), TestMoves.of("1. e4 e5"));
+
+        refresher.refresh();
+
+        assertThat(jdbc.queryForList("""
+                SELECT pr.time_class, pr.games, pr.points
+                FROM position_results pr
+                JOIN positions p ON p.id = pr.position_id
+                WHERE pr.player_id = ? AND pr.color = 'white' AND p.fen = ?
+                ORDER BY pr.time_class
+                """, alice, AFTER_E4_E5)).containsExactly(
+                Map.of("time_class", "any", "games", 2L, "points", new BigDecimal("1.0")),
+                Map.of("time_class", "blitz", "games", 1L, "points", new BigDecimal("1.0")),
+                Map.of("time_class", "rapid", "games", 1L, "points", new BigDecimal("0.0")));
+    }
+
     private Map<String, Object> row(long player, String color, String fen) {
         List<Map<String, Object>> rows = rows(player, color, fen);
         assertThat(rows).hasSize(1);
@@ -112,7 +134,7 @@ class PositionResultsTest {
                 SELECT pr.games, pr.points
                 FROM position_results pr
                 JOIN positions p ON p.id = pr.position_id
-                WHERE pr.player_id = ? AND pr.color = ? AND p.fen = ?
+                WHERE pr.player_id = ? AND pr.color = ? AND p.fen = ? AND pr.time_class = 'any'
                 """, player, color, fen);
     }
 

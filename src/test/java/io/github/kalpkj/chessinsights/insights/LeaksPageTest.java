@@ -1,6 +1,8 @@
 package io.github.kalpkj.chessinsights.insights;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -103,6 +105,27 @@ class LeaksPageTest {
 
         mvc.perform(get("/players/Alice_Test/leaks"))
                 .andExpect(content().string(stringContainsInOrder("White", "30.0%</td>", "Black", "25.0%", "few-label\">few games</span>")));
+    }
+
+    // --- filters (#27) ---
+
+    @Test
+    void filtersByTimeControlAndColourButNotByDate() throws Exception {
+        mvc.perform(get("/players/Alice_Test/leaks")
+                .param("time", "blitz").param("color", "white").param("from", "2026-10-01"))
+                .andExpect(content().string(containsString("name=\"time\"")))
+                .andExpect(content().string(containsString("name=\"color\"")))
+                .andExpect(content().string(not(containsString("name=\"from\""))))
+                .andExpect(content().string(containsString("Leaks can’t be filtered by date")));
+
+        assertThat(leaks.askedFilters).isEqualTo(new Filters("blitz", "white", null, null));
+    }
+
+    @Test
+    void keepsTheTimeControlOnTheWayToTheTreeAndTheGames() throws Exception {
+        mvc.perform(get("/players/Alice_Test/leaks").param("time", "blitz"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/tree?color=white&amp;moves=e2e4,e7e5&amp;time=blitz\"")))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/games?color=white&amp;moves=e2e4,e7e5&amp;time=blitz\"")));
     }
 
     @Test
