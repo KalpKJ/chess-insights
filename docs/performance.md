@@ -43,6 +43,7 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Opening tree: moves from a position](../scripts/queries/opening-tree-moves.sql) | #22 | 19 ms | the starting position, the busiest there is (1,569 games as White; 18.6 ms as Black): `one_row_per_move`, then `game_moves_move_id` (V11) |
 | [Leaks](../scripts/queries/leaks.sql) | #23, #27 | 30–35 ms | the saved `position_results` view's `any` rows, found by the `position_results_by_games` index (V16); then two `LATERAL` lookups for each of the 20 leaks shown |
 | [Leaks, filtered](../scripts/queries/leaks-filtered.sql) | #27 | 39–45 ms | blitz: that time control's rows of the view, against the blitz score |
+| Dashboard (#25): results + 90 days of ratings + top 3 leaks | #25 | about 46 ms together | three of the queries above (9 + 9 + 28 ms), each with the filters it can use |
 | [Games behind a position](../scripts/queries/games-behind-a-position.sql) | #23 | 18 ms | after 1.e4 as Black, the busiest Black position (1,143 games): V10 and V11 indexes backwards |
 | [Results, filtered](../scripts/queries/results-filtered.sql) | #27 | 4.5 ms | every filter on (blitz, White, 2025); each filter is "off, or matches", so one query serves every combination |
 | [Results by opening, filtered](../scripts/queries/results-by-opening-filtered.sql) | #27 | 27 ms | the same filters inside `mine`; finding each game's deepest named position is unchanged (V13) |

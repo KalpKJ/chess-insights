@@ -12,10 +12,12 @@ class StubLeaksRepository implements LeaksRepository {
     }
 
     Filters askedFilters;
+    int askedLimit;
 
     @Override
     public Leaks leaksOf(String username, int limit, Filters filters) {
         askedFilters = filters;
+        askedLimit = limit;
         return leaks;
     }
 }

@@ -309,3 +309,49 @@ details summary {
 .filters-showing {
   font-weight: 600;
 }
+
+/* The dashboard (#25): cards side by side on a wide screen, one column on a phone. */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+.dashboard > .filters-showing {
+  grid-column: 1 / -1;
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.scores dd {
+  margin: 0 0 0.5rem;
+}
+
+.trend {
+  margin: 0 0 0.75rem;
+}
+
+.sparkline {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.sparkline polyline {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.trend figcaption {
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.top-leaks li {
+  margin-bottom: 0.4rem;
+}
