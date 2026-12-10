@@ -37,7 +37,7 @@
                       th:class="|cell ${c.light() ? 'light' : 'dark'}${c.selected() ? ' selected' : ''}|"
                       th:aria-label="${c.label()}" name="move" th:value="${c.action()}"
                       th:disabled="${c.action() == null}" th:aria-pressed="${c.selected()} ? 'true' : null">
-                <img th:if="${c.piece() != null}" th:src="@{/pieces/fantasy/{p}.svg(p=${c.piece()})}" alt="">
+                <img th:if="${c.piece() != null}" th:src="@{/pieces/cburnett/{p}.svg(p=${c.piece()})}" alt="">
               </button>
             </div>
           </form>
@@ -45,7 +45,7 @@
           <div th:unless="${answer == null}" class="drill-board" role="img"
                th:aria-label="|The position after your move, ${answer.san()}, which is marked|">
             <span th:each="c : ${board.cells()}" th:class="|cell ${c.light() ? 'light' : 'dark'}${c.marked() ? ' marked' : ''}|">
-              <img th:if="${c.piece() != null}" th:src="@{/pieces/fantasy/{p}.svg(p=${c.piece()})}" alt="">
+              <img th:if="${c.piece() != null}" th:src="@{/pieces/cburnett/{p}.svg(p=${c.piece()})}" alt="">
             </span>
           </div>
           <!--/* The coordinates, a layer over the board rather than inside

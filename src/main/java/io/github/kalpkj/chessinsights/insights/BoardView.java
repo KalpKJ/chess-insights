@@ -8,8 +8,8 @@ import java.util.List;
  * worked out in Java like {@link RatingChart}, so it's unit tested and the
  * template only draws it. 8 × 45 = 360 units a side.
  *
- * Pieces are drawn from image files (#84), the Fantasy set in
- * static/pieces/fantasy, named by colour and piece: "wK" is the White king,
+ * Pieces are drawn from image files, the Cburnett set (gchessboard's own) in
+ * static/pieces/cburnett, named by colour and piece: "wK" is the White king,
  * "bN" a Black knight. The coordinates sit inside the edge squares, as on a
  * real board: ranks down the left edge, files along the bottom.
  */

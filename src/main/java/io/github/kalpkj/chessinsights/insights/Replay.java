@@ -100,10 +100,12 @@ public record Replay(long id, String url, Instant endedAt, String timeClass, Str
         List<Step> steps = new ArrayList<>();
         for (int ply = 0; ply <= lastPly(); ply++) {
             ReplayMove last = lastMoveAt(ply);
+            MoveQuality quality = last == null ? null : last.quality();
             steps.add(new Step(ply, fenAt(ply).split(" ")[0],
                     last == null ? null : last.uci().substring(0, 2),
                     last == null ? null : last.uci().substring(2, 4),
-                    describe(ply), last == null ? null : last.note()));
+                    describe(ply), last == null ? null : last.note(),
+                    quality == null ? null : quality.word(), quality == null ? null : quality.sign()));
         }
         return steps;
     }
@@ -118,7 +120,10 @@ public record Replay(long id, String url, Instant endedAt, String timeClass, Str
      * @param placement the first field of its FEN, all gchessboard needs
      * @param from      where the last move started, or null at the start
      * @param note      what Stockfish made of the last move, or null
+     * @param quality   its label ("blunder"), or null until reviewed
+     * @param sign      the label's sign ("??"), drawn on the board; empty for a good move
      */
-    public record Step(int ply, String placement, String from, String to, String description, String note) {
+    public record Step(int ply, String placement, String from, String to, String description, String note,
+            String quality, String sign) {
     }
 }
