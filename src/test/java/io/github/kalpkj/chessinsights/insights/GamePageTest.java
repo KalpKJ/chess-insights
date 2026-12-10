@@ -2,6 +2,7 @@ package io.github.kalpkj.chessinsights.insights;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesRegex;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -105,7 +106,7 @@ class GamePageTest {
     @Test
     void movesWithTheArrowKeysThroughASmallScript() throws Exception {
         mvc.perform(get("/players/Alice_Test/games/7"))
-                .andExpect(content().string(containsString("<script src=\"/js/replay.js\" defer></script>")));
+                .andExpect(content().string(matchesRegex("(?s).*<script src=\"/js/replay-[0-9a-f]{32}\\.js\" defer></script>.*")));
     }
 
     @Test

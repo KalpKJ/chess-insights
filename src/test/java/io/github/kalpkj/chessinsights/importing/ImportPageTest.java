@@ -2,6 +2,7 @@ package io.github.kalpkj.chessinsights.importing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesRegex;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -128,7 +129,7 @@ class ImportPageTest {
     @Test
     void loadsHtmxFromTheAppItself() throws Exception {
         mvc.perform(get("/import"))
-                .andExpect(content().string(containsString("<script src=\"/js/htmx.min.js\"")));
+                .andExpect(content().string(matchesRegex("(?s).*<script src=\"/js/htmx.min-[0-9a-f]{32}\\.js\".*")));
     }
 
     @Test

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="|Opening tree · ${player.username()} · Chess Insights|">Opening tree · Chess Insights</title>
-  <link rel="stylesheet" href="/css/app.css">
-  <script src="/js/htmx.min.js" defer></script>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
   <main class="page" th:with="name=${player.username()}, other=${color == 'white' ? 'black' : 'white'},

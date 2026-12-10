@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="|${game.white()} v ${game.black()} · Chess Insights|">bob v alice · Chess Insights</title>
-  <link rel="stylesheet" href="/css/app.css">
-  <link rel="stylesheet" href="/css/replay.css">
-  <script src="/js/replay.js" defer></script>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/css/replay.css}">
+  <script th:src="@{/js/replay.js}" defer></script>
 </head>
 <body>
   <main class="page replay" th:with="name=${player.username()},
