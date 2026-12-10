@@ -7,11 +7,12 @@ import java.util.List;
 public interface CardRepository {
 
     /**
-     * Adds a card for the player's leak, unless they already have one for it.
+     * Adds a card for the player's leak, unless they already have one for it;
+     * either way the card takes the leak's latest cost.
      *
      * @return true if the card is new
      */
-    boolean add(long playerId, String color, long positionId, Instant at);
+    boolean add(long playerId, String color, long positionId, double cost, Instant at);
 
     /** A player's cards, oldest first. None for an unknown player. */
     List<DrillCard> cardsOf(String username);

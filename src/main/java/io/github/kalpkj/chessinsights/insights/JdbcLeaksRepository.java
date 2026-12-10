@@ -124,7 +124,7 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
                   AND pr.games >= ?
                   AND pr.points < pr.games * o.score
             )
-            SELECT l.player_id, l.color, l.position_id, p.fen, usual.uci AS usual_uci, ml.loss AS usual_loss
+            SELECT l.player_id, l.color, l.position_id, p.fen, usual.uci AS usual_uci, ml.loss AS usual_loss, l.cost
             FROM leaks l
             JOIN positions p ON p.id = l.position_id
             LEFT JOIN LATERAL (
@@ -168,7 +168,8 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
     public List<LeakPosition> everyLeak() {
         return jdbc.query(EVERY_LEAK, (row, rowNumber) -> new LeakPosition(row.getLong("player_id"),
                 row.getString("color"), row.getLong("position_id"), row.getString("fen"),
-                row.getString("usual_uci"), row.getObject("usual_loss", Integer.class)), MIN_GAMES);
+                row.getString("usual_uci"), row.getObject("usual_loss", Integer.class), row.getDouble("cost")),
+                MIN_GAMES);
     }
 
     /** One row: a leak, and the total that every row repeats. */

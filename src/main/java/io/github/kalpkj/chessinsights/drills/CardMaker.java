@@ -45,7 +45,8 @@ class CardMaker {
     int makeCards() {
         int made = 0;
         for (LeakPosition leak : leaks.everyLeak()) {
-            if (leak.usualMoveIsMistake() && cards.add(leak.playerId(), leak.color(), leak.positionId(), clock.instant())) {
+            if (leak.usualMoveIsMistake()
+                    && cards.add(leak.playerId(), leak.color(), leak.positionId(), leak.cost(), clock.instant())) {
                 made++;
             }
         }

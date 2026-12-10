@@ -9,9 +9,16 @@ package io.github.kalpkj.chessinsights.insights;
  *                  ended in the position
  * @param usualLoss what the usual move gives up against the engine's best,
  *                  in centipawns, or null if it hasn't been judged yet
+ * @param cost      the points it costs, as on the leaks page (#23)
  */
 public record LeakPosition(long playerId, String color, long positionId, String fen, String usualUci,
-        Integer usualLoss) {
+        Integer usualLoss, double cost) {
+
+    /** One whose cost doesn't matter (the analyser only reads where it is). */
+    public LeakPosition(long playerId, String color, long positionId, String fen, String usualUci,
+            Integer usualLoss) {
+        this(playerId, color, positionId, fen, usualUci, usualLoss, 0);
+    }
 
     /** True if the usual move is a mistake by the rule of {@link UsualMove#mistake()}. */
     public boolean usualMoveIsMistake() {

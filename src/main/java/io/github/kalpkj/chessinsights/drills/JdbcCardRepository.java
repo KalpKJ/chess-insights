@@ -16,15 +16,17 @@ class JdbcCardRepository implements CardRepository {
         this.jdbc = jdbc;
     }
 
-    // ON CONFLICT DO NOTHING: an existing card stays as it was (its date, and
-    // later its history), and the row count says whether one was added.
+    // ON CONFLICT ... DO UPDATE: an existing card keeps its date, box and
+    // answers, and takes the new cost. xmax is 0 only on a row this statement
+    // inserted (PostgreSQL's own bookkeeping), so it says whether it's new.
     @Override
-    public boolean add(long playerId, String color, long positionId, Instant at) {
-        return jdbc.update("""
-                INSERT INTO drill_cards (player_id, color, position_id, created_at)
-                VALUES (?, ?, ?, ?)
-                ON CONFLICT ON CONSTRAINT one_card_per_leak DO NOTHING
-                """, playerId, color, positionId, Timestamp.from(at)) == 1;
+    public boolean add(long playerId, String color, long positionId, double cost, Instant at) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                INSERT INTO drill_cards (player_id, color, position_id, cost, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT ON CONSTRAINT one_card_per_leak DO UPDATE SET cost = EXCLUDED.cost
+                RETURNING xmax = 0
+                """, Boolean.class, playerId, color, positionId, cost, Timestamp.from(at)));
     }
 
     @Override
