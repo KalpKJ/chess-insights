@@ -70,6 +70,25 @@ class GamePageTest {
     }
 
     @Test
+    void drawsEachPieceFromItsImageWithAVersionedAddress() throws Exception {
+        // Fantasy pieces (#84); the address carries a hash of the file, like the CSS (#28).
+        mvc.perform(get("/players/Alice_Test/games/7"))
+                .andExpect(content().string(matchesRegex(
+                        "(?s).*<image[^>]*href=\"/pieces/fantasy/wK-[0-9a-f]{32}\\.svg\".*")))
+                .andExpect(content().string(matchesRegex(
+                        "(?s).*<image[^>]*href=\"/pieces/fantasy/bN-[0-9a-f]{32}\\.svg\".*")))
+                .andExpect(content().string(not(containsString("♟"))));
+    }
+
+    @Test
+    void writesTheCoordinatesInsideTheBoard() throws Exception {
+        mvc.perform(get("/players/Alice_Test/games/7"))
+                .andExpect(content().string(containsString("viewBox=\"0 0 360 360\"")))
+                .andExpect(content().string(containsString("class=\"coord rank\"")))
+                .andExpect(content().string(containsString("class=\"coord file\"")));
+    }
+
+    @Test
     void opensFromThePlayersSide() throws Exception {
         // Alice is Black: h1 comes first (top left), so Black is at the bottom.
         mvc.perform(get("/players/Alice_Test/games/7"))

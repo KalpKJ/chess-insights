@@ -1,13 +1,30 @@
 /* The replay page (#26). Its own file, so it's loaded only where it's used. */
 
+/* The board's wood (#84), the same in both themes, from the sample board
+   chosen for #84; the pieces are images. The board's own colours live here,
+   with the board. */
+:root {
+  --board-light: #f0e0bc;
+  --board-dark: #a97440;
+  --board-move-light: #e2d27a;
+  --board-move-dark: #bf9a3e;
+  --board-shadow: rgb(0 0 0 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --board-shadow: rgb(0 0 0 / 0.5);
+  }
+}
+
 .replay-body {
   display: grid;
-  grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+  gap: 2rem;
   align-items: start;
 }
 
-@media (max-width: 44rem) {
+@media (max-width: 52rem) {
   .replay-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -21,34 +38,31 @@
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px var(--board-shadow), 0 6px 8px var(--board-shadow);
 }
 
 .square.light { fill: var(--board-light); }
 .square.dark { fill: var(--board-dark); }
-.square.last-move { fill: var(--board-move); }
+.square.light.last-move { fill: var(--board-move-light); }
+.square.dark.last-move { fill: var(--board-move-dark); }
 
-.piece {
-  font-size: 38px;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
-.piece.white {
-  fill: var(--piece-white);
-  stroke: var(--piece-black);
-  stroke-width: 1;
-}
-
-.piece.black {
-  fill: var(--piece-black);
-}
-
+/* Coordinates inside the edge squares, in the other square colour's wood,
+   as on a printed board. The text follows its square in the SVG, so "+"
+   (the next sibling) finds it; a1 has two, hence "+ .coord + .coord". */
 .coord {
-  font-size: 11px;
-  text-anchor: middle;
-  dominant-baseline: central;
-  fill: var(--muted);
+  font-family: var(--font);
+  font-size: 9px;
+  font-weight: 700;
 }
+
+.coord.rank { dominant-baseline: hanging; }
+.coord.file { text-anchor: end; }
+
+.square.light + .coord,
+.square.light + .coord + .coord { fill: var(--board-dark); }
+.square.dark + .coord,
+.square.dark + .coord + .coord { fill: var(--board-light); }
 
 .replay-controls {
   display: flex;
@@ -64,6 +78,21 @@
   list-style: none;
 }
 
+.move-list a,
+.move-list [aria-current] {
+  display: block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-list a:hover {
+  background: var(--surface-2);
+}
+
+/* The move on the board now, marked like the current page in the header. */
 .move-list [aria-current] {
   font-weight: 700;
+  background: var(--accent-soft);
 }

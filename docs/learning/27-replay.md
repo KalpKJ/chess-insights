@@ -84,6 +84,24 @@ set, filled white (with a dark outline) or black by CSS, which reads better
 than the outline symbols. No images, no licence, and they scale with the
 board.
 
+**Update (#84): pieces are now pictures.** Unicode pieces look different on
+every computer, because each font draws its own. For #84 you chose the
+Fantasy set (MIT licence, by Maurizio Monge). Its 12 SVG files live in
+`static/pieces/fantasy/`, named by colour and piece: `wK` is the White king,
+`bN` a Black knight. `BoardView` now hands the template that name instead of
+a symbol. The board draws each piece with SVG's `<image>`:
+
+```html
+<image th:href="@{/pieces/fantasy/{piece}.svg(piece=${s.piece()})}"
+       th:x="${s.x()}" th:y="${s.y()}" width="45" height="45" aria-hidden="true"/>
+```
+
+`@{…}` gives each file a versioned address, `wK-<hash>.svg` (lesson 28), so
+browsers keep the pieces for a year. The coordinates moved inside the edge
+squares, as on a printed board. Each is drawn right after its square, and
+CSS colours it in the other square's wood: `.square.light + .coord` means
+"a coordinate straight after a light square".
+
 ## A board a screen reader can follow
 
 To a screen reader, 32 chess symbols in a grid are noise. So the pieces are

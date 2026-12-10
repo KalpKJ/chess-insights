@@ -37,6 +37,17 @@ Downloaded by Maven from Maven Central under their own licences (mostly
 Apache 2.0, the PostgreSQL driver under the BSD-2-Clause licence). See each
 library's entry in `pom.xml`.
 
+## Fantasy chess pieces
+
+The pieces drawn on every board (#84).
+
+- Source: <https://github.com/maurimo/chess-art>, as published in Lichess's
+  repository at commit `5b44d719ec5913dd62aa965f4b8d21e60a00c2c1`
+- Licence: [MIT](https://github.com/maurimo/chess-art/blob/main/LICENSE)
+- Copyright: Maurizio Monge
+- Files: `src/main/resources/static/pieces/fantasy/`, unchanged; checksums in
+  that folder's `README.md`
+
 ## Stockfish (used, not included)
 
 The chess engine that finds the better move for each leak (#80). It is **not**
