@@ -32,17 +32,20 @@
         <!--/* The board, drawn by the server (BoardView). role="img" and the
                description below tell a screen reader whose move it is and what
                was just played; the pieces themselves are decoration to it. */-->
-        <svg class="board" role="img" th:attr="viewBox=|-16 0 ${board.size() + 16} ${board.size() + 16}|,aria-label=${description}">
+        <svg class="board" role="img" th:attr="viewBox=|0 0 ${board.size()} ${board.size()}|,aria-label=${description}">
+          <!--/* Each square, then its coordinate if it's on the edge, then its
+                 piece on top. A coordinate takes the other square colour's
+                 wood (replay.css). */-->
           <th:block th:each="s : ${board.squares()}">
             <rect th:data-square="${s.name()}" th:class="|square ${s.light() ? 'light' : 'dark'}${s.lastMove() ? ' last-move' : ''}|"
                   th:x="${s.x()}" th:y="${s.y()}" th:width="${board.squareSize()}" th:height="${board.squareSize()}"/>
-            <text th:if="${s.piece() != null}" th:class="|piece ${s.whitePiece() ? 'white' : 'black'}|"
-                  th:x="${s.cx()}" th:y="${s.cy()}" aria-hidden="true" th:text="${s.piece()}">♟</text>
+            <text th:if="${s.rankLabel() != null}" class="coord rank" aria-hidden="true"
+                  th:x="${s.x() + 3}" th:y="${s.y() + 3}" th:text="${s.rankLabel()}">8</text>
+            <text th:if="${s.fileLabel() != null}" class="coord file" aria-hidden="true"
+                  th:x="${s.x() + board.squareSize() - 3}" th:y="${s.y() + board.squareSize() - 3}" th:text="${s.fileLabel()}">a</text>
+            <image th:if="${s.piece() != null}" th:href="@{/pieces/fantasy/{piece}.svg(piece=${s.piece()})}" aria-hidden="true"
+                   th:x="${s.x()}" th:y="${s.y()}" th:width="${board.squareSize()}" th:height="${board.squareSize()}"/>
           </th:block>
-          <text th:each="f, at : ${board.files()}" class="coord" aria-hidden="true"
-                th:x="${at.index * board.squareSize() + board.squareSize() / 2}" th:y="${board.size() + 12}" th:text="${f}">a</text>
-          <text th:each="r, at : ${board.ranks()}" class="coord" aria-hidden="true"
-                x="-8" th:y="${at.index * board.squareSize() + board.squareSize() / 2}" th:text="${r}">8</text>
         </svg>
         <figcaption><span role="status" th:text="${description}">The starting position. White to move.</span></figcaption>
       </figure>
