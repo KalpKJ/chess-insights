@@ -213,3 +213,197 @@ Start Stockfish in PowerShell as above. Paste the FEN of your top leak
 `position fen`, then `setoption name MultiPV value 3` and `go depth 18`.
 Which moves does it suggest, and is your usual move among them? Then try
 `go depth 18 searchmoves` with your usual move, and compare the scores.
+
+## Part 2: an analysis for every leak
+
+Part 1 taught the app to ask. Part 2 asks about every leak, saves the
+answers, and keeps them up to date.
+
+### Two tables (V17)
+
+```sql
+CREATE TABLE position_analyses (
+    position_id bigint PRIMARY KEY REFERENCES positions (id) ON DELETE CASCADE,
+    engine      text NOT NULL CHECK (engine <> ''),
+    depth       smallint NOT NULL CHECK (depth > 0),
+    analysed_at timestamptz NOT NULL
+);
+
+CREATE TABLE analysed_moves (
+    position_id bigint NOT NULL REFERENCES position_analyses (position_id) ON DELETE CASCADE,
+    uci  text NOT NULL CHECK (…),
+    san  text NOT NULL CHECK (…),
+    rank smallint CHECK (rank BETWEEN 1 AND 3),
+    centipawns integer,
+    mate       integer CHECK (mate <> 0),
+    CONSTRAINT centipawns_or_mate CHECK ((centipawns IS NULL) <> (mate IS NULL)),
+    PRIMARY KEY (position_id, uci),
+    CONSTRAINT one_move_per_rank UNIQUE (position_id, rank)
+);
+```
+
+Things worth noticing:
+
+- **One row per analysis, one per move.** That's the same parent and child
+  shape as `games` and `game_moves`. The engine's name and depth belong to
+  the analysis, not to each move, so they're stored once (normalisation,
+  lesson 4).
+- **`rank` may be empty.** 1 to 3 are the engine's choices. An empty rank
+  marks a move evaluated on its own: your usual move, when it isn't in the
+  top 3. `UNIQUE (position_id, rank)` allows any number of empty ranks,
+  because in SQL `NULL` never equals `NULL`. Only one move can be rank 1.
+- **`(centipawns IS NULL) <> (mate IS NULL)`** is `Evaluation`'s rule
+  ("exactly one") again, now in the database. `<>` between two booleans is
+  "exactly one of them is true".
+- **`ON DELETE CASCADE` twice.** Deleting a position deletes its analysis,
+  and that deletes its moves.
+- **No link from `uci` to the `moves` table.** The engine's best move may be
+  one nobody has ever played there, so it may not exist in `moves`. The
+  same `CHECK` patterns keep the notation right instead.
+
+The schema test checks seven broken rows in one parameterized test. The
+first version checked two in one test, and failed for the wrong reason:
+
+```
+ERROR: current transaction is aborted, commands ignored until end of transaction block
+```
+
+Once PostgreSQL refuses a statement, it refuses **everything** in that
+transaction until it's rolled back. Each test runs in one transaction, so
+the second insert never got as far as being checked. The fix is one broken
+row per run: a `@ParameterizedTest` with a `@CsvSource`, each row its own
+transaction.
+
+### What needs analysing
+
+`JdbcLeaksRepository` gained a second job: listing every imported player's
+leaks with the usual move at each (`everyLeak()`, 36 ms). It's the leaks
+page's rule, written once for all players at once, kept in the class that
+owns the rule. But the analyser doesn't depend on `LeaksRepository`. It
+depends on a small interface:
+
+```java
+public interface LeakPositions {
+    List<LeakPosition> everyLeak();
+}
+```
+
+`JdbcLeaksRepository implements LeaksRepository, LeakPositions`. This is
+the **interface segregation principle** (the I in SOLID): a class should
+depend only on the methods it uses. The analyser never shows a leak, so it
+never sees `leaksOf`. Its test passes a lambda, `() -> leaks`, as the whole
+implementation.
+
+A leak needs analysing if its position has no analysis, **or** if the
+analysis lacks an evaluation of the usual move. After an import, your usual
+move in a position can change:
+
+```sql
+SELECT NOT EXISTS (SELECT 1 FROM position_analyses WHERE position_id = ?)
+    OR (CAST(? AS text) IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM analysed_moves WHERE position_id = ? AND uci = ?))
+```
+
+The mutation check: dropping the second half made exactly
+`needsAnalysingUntilTheUsualMoveHasAnEvaluation` fail.
+
+### When it runs: a chain of events
+
+Lesson 19's import announces `GamesImported`, and `PositionResultsRefresher`
+recomputes the saved view. The analyser must run **after** that refresh,
+or it would read the old leaks. Rather than rely on the order Spring calls
+listeners in, the refresher now announces what it did:
+
+```
+import ──GamesImported──▶ PositionResultsRefresher ──PositionResultsRefreshed──▶ LeakAnalyser
+```
+
+Each step knows only the event before it. `LeakAnalysisWiringTest` checks
+the whole chain in the running app. It publishes `GamesImported` and checks
+that the analyser hears `PositionResultsRefreshed`.
+
+The analyser also runs once when the app starts (`ApplicationReadyEvent`),
+to catch up on anything missed while it was stopped. That's how your 268
+leaks got analysed: the first start after V17.
+
+### In the background, one at a time
+
+A search takes seconds, and an import shouldn't wait for 268 of them. So
+the listener hands the work to an **executor** with exactly one thread
+(`Executors.newSingleThreadExecutor`, lesson 22's idea with one worker):
+
+- the import's thread returns at once;
+- if two imports finish close together, their runs **queue** instead of
+  sending two searches to one Stockfish at the same time. The second run
+  finds nothing left to do and stops.
+
+On shutdown, `shutdownNow` stops waiting for a half-finished analysis, and
+the engine bean's `close()` tells Stockfish to `quit`.
+
+### No engine? Then nothing happens
+
+`stockfish.path` comes from `local.properties`. Without it, there's no
+engine bean. `@ConditionalOnExpression` creates it only when the path isn't
+blank. The analyser asks for it through an `ObjectProvider`, which gives
+`null` when there is none, and then it logs "268 leaks wait for analysis;
+set stockfish.path to analyse them" and stops. The test profile sets the
+path to blank, so the app's tests never start Stockfish.
+
+The engine bean is also **`@Lazy`**: it's created the first time the
+analyser asks, on the analyser's thread. A wrong path is then logged there,
+instead of stopping the whole app from starting.
+
+### SAN from UCI
+
+Stockfish answers in UCI (`g1f3`), and pages show SAN (`Nf3`). chesslib,
+already used to read PGN (lesson 8), converts between them:
+
+```java
+MoveList moves = new MoveList(fenWithCounters);   // the position
+moves.add(new Move(uci, toMove));                 // one move from it
+return moves.toSanArray()[0];                     // "Nf3", "Qxf7#", "O-O"
+```
+
+### On your data
+
+The first run analysed all 268 leaks in **22 min 42 s**, 5.1 s each on
+average: Stockfish's top 3 moves for each, plus an evaluation of your usual
+move in the 83 positions where it wasn't among them. The opening position
+takes 1.4 s; middlegame positions take longer to reach depth 18. It's a
+one-off: later imports only add new leaks.
+
+One finding changes how #29 should be thought about:
+
+| Your usual move in a leak | Leaks |
+|---|---|
+| In Stockfish's top 3, within 0.3 pawns of its best | 162 of 268 |
+| More than a pawn worse than its best | 23 |
+
+So in most of your leaks, the move you play is fine. You score badly
+**later** in those games, not because of the move made in that position.
+A drill that only asks "find a top-3 move here" would mark you right on 162
+of 268 cards. That's a question to settle before building #29.
+
+| Commit | Step |
+|---|---|
+| `test: expect every leak's position to be analysed and saved` | Red: 27 new test cases |
+| `test: check one broken rule per run, since a refused insert ends the transaction` | The schema test, fixed |
+| `feat: save what an engine says about a position (V17)` | The tables, `JdbcAnalysisRepository` |
+| `feat: list every imported player's leak positions with the usual move` | `LeakPositions` |
+| `feat: analyse every leak in the background once the leaks are refreshed` | `LeakAnalyser`, the events, the engine bean: green |
+| `docs: time the analysis, and lesson 29 part 2` | 36 ms; 22 min 42 s |
+
+### Your turn, part 2
+
+In `psql`, list your top leak's analysis:
+
+```sql
+SELECT san, rank, centipawns, mate
+FROM analysed_moves
+WHERE position_id = (SELECT position_id FROM position_analyses ORDER BY analysed_at LIMIT 1)
+ORDER BY rank NULLS LAST;
+```
+
+Is your usual move there? If its rank is empty, how far below the best is
+it? Then write the query that counts how many of your leaks have a usual
+move more than 100 centipawns below rank 1. You should get 23.

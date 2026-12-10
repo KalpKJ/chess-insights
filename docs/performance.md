@@ -45,6 +45,8 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Leaks, filtered](../scripts/queries/leaks-filtered.sql) | #27 | 39–45 ms | blitz: that time control's rows of the view, against the blitz score |
 | Dashboard (#25): results + 90 days of ratings + top 3 leaks | #25 | about 46 ms together | three of the queries above (9 + 9 + 28 ms), each with the filters it can use |
 | [Replay a game](../scripts/queries/replay-game.sql) | #26 | 3.6 ms | one game's moves (the script also finds the latest game first) by the primary key `(game_id, ply)`, each joined to its move and position by primary key |
+| [Every leak position](../scripts/queries/every-leak-position.sql) | #80: what the engine analyses | 36 ms | the saved `position_results` view's `any` rows for every imported player; one `LATERAL` usual-move lookup per leak (268) by `one_row_per_move` and `game_moves_move_id`. Runs in the background after an import, not on a page |
+| [One saved analysis](../scripts/queries/analysis-of-a-position.sql) | #80, for #29's cards | 0.18 ms | `analysed_moves` by its primary key `(position_id, uci)` |
 | [Games behind a position](../scripts/queries/games-behind-a-position.sql) | #23 | 18 ms | after 1.e4 as Black, the busiest Black position (1,143 games): V10 and V11 indexes backwards |
 | [Results, filtered](../scripts/queries/results-filtered.sql) | #27 | 4.5 ms | every filter on (blitz, White, 2025); each filter is "off, or matches", so one query serves every combination |
 | [Results by opening, filtered](../scripts/queries/results-by-opening-filtered.sql) | #27 | 27 ms | the same filters inside `mine`; finding each game's deepest named position is unchanged (V13) |
@@ -171,6 +173,26 @@ view doubled, from 80,425 rows to 161,821.
 The whole leaks query, with each leak's line and usual move, stays at
 30–45 ms. Dates aren't kept in the view: a range of days needs each game's
 own row, which is the work the view exists to save.
+
+## Analysing every leak with Stockfish (#80)
+
+Not a query: the engine's own time. Stockfish 19 searched each of the 268
+leak positions 18 half-moves deep for its top 3 moves, and also evaluated
+the usual move wherever it wasn't among them (83 positions). It ran on one
+background thread while the app served pages.
+
+| | |
+|---|---|
+| All 268 positions, first run | 22 min 42 s |
+| Average per position | 5.1 s |
+| Fastest stretch (10 positions) | about 15 s: 1.5 s each |
+| The opening position alone (StockfishTest's check) | 1.4 s |
+
+Middlegame positions take longer than the opening position to reach depth
+18, and the 83 extra evaluations add a search each. The run's pace also
+swung between batches, the same machine noise as the page timings below. It
+happens once: after that, an import only analyses new leaks, or leaks whose
+usual move changed.
 
 ## Whole pages, and why their timings jump (#28)
 
