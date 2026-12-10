@@ -1,5 +1,5 @@
--- Every imported player's leak positions with the usual move (#80), for the
--- engine analysis. Same SQL as JdbcLeaksRepository.EVERY_LEAK, with 5 games
+-- Every imported player's leak positions with the usual move (#80) and,
+-- once analysed, what it loses (#29), for the engine analysis and the cards. Same SQL as JdbcLeaksRepository.EVERY_LEAK, with 5 games
 -- written in.
 WITH overall AS (
     SELECT pg.player_id, pg.color,
@@ -17,7 +17,7 @@ WITH overall AS (
       AND pr.games >= 5
       AND pr.points < pr.games * o.score
 )
-SELECT l.position_id, p.fen, usual.uci AS usual_uci
+SELECT l.player_id, l.color, l.position_id, p.fen, usual.uci AS usual_uci, ml.loss AS usual_loss
 FROM leaks l
 JOIN positions p ON p.id = l.position_id
 LEFT JOIN LATERAL (
@@ -32,5 +32,6 @@ LEFT JOIN LATERAL (
     ORDER BY count(DISTINCT gm.game_id) DESC, m.san
     LIMIT 1
 ) usual ON true
+LEFT JOIN move_losses ml ON ml.position_id = l.position_id AND ml.uci = usual.uci
 ORDER BY l.cost DESC, l.position_id
 ;

@@ -34,7 +34,8 @@ WITH me AS (
 SELECT l.color, l.position_id, l.games, l.points, l.overall, l.total,
        p.fen, op.name AS opening,
        line.sans, line.ucis,
-       usual.san AS usual_san, usual.uci AS usual_uci, usual.games AS usual_games
+       usual.san AS usual_san, usual.uci AS usual_uci, usual.games AS usual_games,
+       ml.loss AS usual_loss
 FROM leaks l
 JOIN positions p      ON p.id = l.position_id
 LEFT JOIN openings op ON op.id = p.opening_id
@@ -71,4 +72,5 @@ LEFT JOIN LATERAL (
     ORDER BY games DESC, m.san
     LIMIT 1
 ) usual ON true
+LEFT JOIN move_losses ml ON ml.position_id = l.position_id AND ml.uci = usual.uci
 ORDER BY l.cost DESC, l.position_id;
