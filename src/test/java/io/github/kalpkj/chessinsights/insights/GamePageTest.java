@@ -104,6 +104,13 @@ class GamePageTest {
     }
 
     @Test
+    void announcesThePositionFromInsideTheCaption() throws Exception {
+        // A <figcaption> may not take role="status" (Lighthouse, #28); a span inside it may.
+        mvc.perform(get("/players/Alice_Test/games/7"))
+                .andExpect(content().string(containsString("<figcaption><span role=\"status\">")));
+    }
+
+    @Test
     void movesWithTheArrowKeysThroughASmallScript() throws Exception {
         mvc.perform(get("/players/Alice_Test/games/7"))
                 .andExpect(content().string(matchesRegex("(?s).*<script src=\"/js/replay-[0-9a-f]{32}\\.js\" defer></script>.*")));
