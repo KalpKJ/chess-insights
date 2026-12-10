@@ -61,9 +61,9 @@ public final class DrillBoard {
         return new DrillBoard(cells, described);
     }
 
-    /** The board once answered: no buttons, and the move played marked. */
+    /** The board once answered: after the move (a legal one), no buttons, and the move marked. */
     public static DrillBoard answered(String fen, String color, String uci) {
-        BoardView view = BoardView.of(fen, color.equals("white"), uci);
+        BoardView view = BoardView.of(Moves.after(fen, uci), color.equals("white"), uci);
         List<Cell> cells = new ArrayList<>();
         for (BoardView.Square square : view.squares()) {
             cells.add(cell(square, null, false, square.lastMove()));

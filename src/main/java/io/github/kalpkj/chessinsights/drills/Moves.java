@@ -14,9 +14,20 @@ final class Moves {
         if (uci == null || !uci.matches("[a-h][1-8][a-h][1-8][qrbn]?")) {
             return false;
         }
+        return board(fen).legalMoves().stream().map(Move::toString).anyMatch(uci::equals);
+    }
+
+    /** The position after a legal move, as a FEN. */
+    static String after(String fen, String uci) {
+        Board board = board(fen);
+        board.doMove(new Move(uci, board.getSideToMove()));
+        return board.getFen();
+    }
+
+    private static Board board(String fen) {
         Board board = new Board();
         // chesslib wants all six FEN fields; ours has four (lesson 5).
         board.loadFromFen(fen.trim().split("\\s+").length == 4 ? fen + " 0 1" : fen);
-        return board.legalMoves().stream().map(Move::toString).anyMatch(uci::equals);
+        return board;
     }
 }

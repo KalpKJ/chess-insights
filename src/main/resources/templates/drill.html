@@ -14,8 +14,11 @@
         here=@{/players/{u}/drills/{id}(u=${player.username()},id=${drill.id()})},
         side=${#strings.capitalize(drill.color())}">
     <div class="page-head">
-      <h1 th:text="${drill.line().opening() != null} ? ${drill.line().opening()} : 'A position from your games'">King's Pawn Game</h1>
-      <p class="lede" th:unless="${#lists.isEmpty(drill.line().steps())}" th:text="${drill.line().text()}">1. e4 e5</p>
+      <h1>Find a better move</h1>
+      <p class="lede">
+        <th:block th:text="${#lists.isEmpty(drill.line().steps())} ? 'A position from your games' : ${drill.line().text()}">1. e4 e5</th:block>
+        <span class="leak-opening" th:if="${drill.line().opening() != null}" th:text="${drill.line().opening()}">King's Pawn Game</span>
+      </p>
     </div>
 
     <div class="replay-body">
