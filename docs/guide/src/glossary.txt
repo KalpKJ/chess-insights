@@ -179,3 +179,15 @@ Query planner|The part of PostgreSQL that decides how to run a query (which inde
 Recursive query|<code>WITH RECURSIVE</code>: a query that runs again and again, each round building on the last, until a round finds nothing. Used to walk a line of moves.
 SVG|Scalable Vector Graphics: pictures written as HTML-like elements (lines, circles, text), which the rating chart uses. No JavaScript needed.
 Trigger|A function PostgreSQL runs by itself when rows are inserted, updated or deleted. V13's keep <code>positions.opening_id</code> right.
+Accessibility|Making a page usable by everyone, including people using a screen reader, a keyboard only, or a large text size. Checked here with Lighthouse and axe.
+ARIA|Attributes such as <code>role="status"</code> or <code>aria-label</code> that tell a screen reader what an element is or does, where plain HTML can't. A <code>role="status"</code> region is read out whenever its text changes.
+axe|The open-source engine that finds accessibility problems in a page. Lighthouse runs it inside; it can also be run on its own, for pages Lighthouse won't audit.
+Cache (browser)|The browser's store of files it has already downloaded, so it needn't fetch them again. Helpful until a file changes and the browser keeps showing the old one; a content hash in the address fixes that.
+Content hash|A short fingerprint of a file's contents, put into its address (<code>app-3f2a….css</code>). A changed file gets a new address, so browsers can keep each version for a year and never use a stale one.
+@ControllerAdvice|A Spring class that applies to every controller, for example turning one kind of exception into one error page, so each controller needn't repeat it.
+Dark mode|Light text on a dark background. The page follows the computer's setting through the CSS <code>prefers-color-scheme</code> media query, which swaps the values of the colour variables.
+Executor|Java's way of running work on other threads: you hand it a task and it runs it on one of its threads, so a web request can return at once while the work carries on.
+GROUPING SETS|A SQL <code>GROUP BY</code> that groups the same rows several ways in one pass, such as by time control and also across all of them.
+JFR (Java Flight Recorder)|A recorder built into Java that samples what every thread is doing with very little overhead. Used to show that slow pages were waiting on the database, not computing.
+Lighthouse|Google's open-source tool that scores a page for accessibility, speed and good practice, out of 100.
+Sparkline|A small line chart with no axes, about the height of a line of text, showing a trend at a glance.

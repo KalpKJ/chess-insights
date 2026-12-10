@@ -15,8 +15,8 @@
       <div class="node" style="--nc: var(--green)"><b>Sprint 1</b>database design<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 2</b>import<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 3</b>insights<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--amber)"><b>Sprint 4</b>pages<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--blue)"><b>Sprint 5</b>drills</div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 4</b>pages<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--amber)"><b>Sprint 5</b>drills<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 6</b>ship</div>
     </div>
   </figure>
@@ -96,18 +96,23 @@
   <p><b>The review and retro</b> (<code>docs/sprints/sprint-3.md</code>): 7 issues done, tests up from 146 to 295, migrations from 9 to 15, every CI run green (50 so far). Went well: measuring first, so every slow query was caught with numbers; changing the data, not just the query, when tuning couldn't help; a test first and a mutation check in every story; looking at the real pages. To improve: pull requests grew again (up to 1,872 lines); a games page nobody had planned surfaced mid-story; seven controllers repeat the same player lookup; a new column's missing statistics cost an extra migration; scores from a handful of games look like answers. Actions: #63 (one place to find the player) first in Sprint 4; one pull request per job; check each story for pages or data it assumes; end migrations that add filtered data with <code>ANALYZE</code>; decide how pages show how sure a number is.</p>
   <p><b>You learned:</b> <code>EXPLAIN ANALYZE</code> and reading a plan, B-tree indexes and the first-column rule, partial indexes, planner statistics and <code>ANALYZE</code>, parallel workers, <code>FILTER</code>, the largest remainder method, window functions, <code>DISTINCT ON</code>, time zones, SVG, recursive CTEs, triggers, denormalisation kept in step, materialized views and <code>REFRESH CONCURRENTLY</code>, <code>LATERAL</code>, <code>count(*) OVER ()</code>, events and the observer pattern, path variables and 404 pages, a clock you can stop. <b>Lessons 13 to 19.</b></p>
 
-  <h3>Sprint 4: Pages and look <span class="pill p-amber">next</span></h3>
-  <p><b>Goal:</b> real pages worth showing people. The insights already work; this sprint makes them pleasant to use.</p>
-  <ul>
-    <li><b>#63 One place to find the imported player</b> (from the Sprint 3 retro, if planning agrees): before more pages arrive.</li>
-    <li><b>#52 Import progress</b>: see the import's progress while it runs, instead of a silent five-minute wait.</li>
-    <li><b>#25 Dashboard</b>: game count, results, rating trend and top leaks on one page.</li>
-    <li><b>#26 Replay a game on a board</b>: step through any game with buttons and arrow keys, using a small open-source board library (licence checked). The one place JavaScript is needed; it'll be explained line by line.</li>
-    <li><b>#27 Filters</b>: time control, colour and date range, updating without a full reload (with <b>HTMX</b>, a small library that lets HTML ask the server for a piece of a page), kept in the URL so a filtered page can be bookmarked.</li>
-    <li><b>#28 Design pass</b>: one consistent look, works on phones, accessibility checked.</li>
-  </ul>
+  <h3>Sprint 4: Pages and look (4 – 10 December) <span class="pill p-green">closed</span></h3>
+  <p><b>Goal:</b> turn the working insights into pages worth showing people. <b>Met:</b> a dashboard, filters, a game you can replay, progress during an import, one look in light and dark, every page 100 for accessibility in Lighthouse and usable on a phone.</p>
+  <div class="tw"><table>
+    <tr><th>Issue</th><th>What, and the idea behind it</th><th>PR</th></tr>
+    <tr><td>#63</td><td>One place to find the imported player: <code>ImportedPlayers.require</code> throws, one <code>@ControllerAdvice</code> answers 404. A <b>refactor</b>: the tests didn't change, which proves nothing else did</td><td>#67</td></tr>
+    <tr><td>#65</td><td>Scores from fewer than 20 games are faded and say "few games" in words, never colour alone</td><td>#68</td></tr>
+    <tr><td>#52</td><td>The import runs on a background thread (an <b>Executor</b>); the page asks for its progress every second with <b>htmx</b>, and still works without JavaScript</td><td>#69</td></tr>
+    <tr><td>#27</td><td>Filters kept in the address, one SQL query per page for every combination ("off, or matches"); leaks by time control through <code>GROUPING SETS</code> and a range index (V16)</td><td>#70, #71, #72</td></tr>
+    <tr><td>#25</td><td>The dashboard: three existing queries, each with the filters it can use (about 46 ms together), and a sparkline</td><td>#73</td></tr>
+    <tr><td>#26</td><td>Replay a game on a board drawn by the server as SVG, from each position's FEN; every position its own address; arrow keys the only JavaScript. Each leak opens a game where it happened</td><td>#74, #75</td></tr>
+    <tr><td>#28</td><td>Design pass: file addresses carry a <b>hash of their content</b>, so browsers can keep them a year and never see a stale one; each page's time logged; every colour from a variable; a dark theme; focus shown on every control</td><td>#76, #77, #78</td></tr>
+  </table></div>
+  <p><b>Found by looking:</b> the browser kept an old stylesheet after each change (so a chart drew as a black blob); page timings jumped from 40 ms to a second because of the machine, not the app (traced with jstat, JFR and spaced <code>psql</code> runs); a figure caption may not carry <code>role="status"</code>.</p>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-4.md</code>): 7 issues done, tests up from 295 to 399, migrations from 15 to 16, every CI run green (77 so far). Went well: one pull request per job; hidden scope found at planning, none mid-story; <code>ANALYZE</code> at the end of V16; #63 first; measuring the slow pages down to the machine; accessibility measured on every page. To improve: a stacked pull request (#77) merged into its parent's old branch instead of <code>main</code>; the stale stylesheet waited three days for its fix; the laptop's noise makes whole-page times hard to compare; a long-lived branch conflicted on a shared file; phones and accessibility were checked only at the end. Actions: don't stack pull requests; fix what gets in the way of checking at once; judge speed by query medians; merge <code>main</code> into branches open more than a day; the Definition of Done now covers phones and accessibility for every page.</p>
+  <p><b>You learned:</b> refactoring safely, a <code>@ControllerAdvice</code>, threads and an Executor, sharing state between threads, htmx (polling, swapping part of a page, keeping the address in step), filters as "off, or matches", <code>GROUPING SETS</code>, an index for a range, a clock you can stop, sparklines, drawing a board from a FEN in SVG, ARIA live regions, content-hashed file addresses and caching, a servlet filter, JFR and jstat, CSS variables, <code>prefers-color-scheme</code>, focus styles, Lighthouse and axe. <b>Lessons 20 to 28.</b></p>
 
-  <h3>Sprint 5: Drills <span class="pill p-gray">later</span></h3>
+  <h3>Sprint 5: Drills <span class="pill p-amber">next</span></h3>
   <p><b>Goal:</b> turn leaks into practice.</p>
   <ul>
     <li><b>#29 Drills from leaks</b>: each leak becomes a card: here's the position, what's the better move?</li>
