@@ -46,7 +46,7 @@ class LeaksPageTest {
                 Instant.parse("2026-11-30T12:00:00Z"), Instant.parse("2026-12-02T12:00:00Z")));
         // 20 games, 6 points, usually 50%: 30.0%, costing 4.0 points.
         leaks.willReturn(new Leaks(7, List.of(
-                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, new UsualMove("Nf3", "g1f3", 12)))));
+                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, new UsualMove("Nf3", "g1f3", 12), 42))));
     }
 
     @Test
@@ -75,6 +75,13 @@ class LeaksPageTest {
     }
 
     @Test
+    void opensAGameAtTheLeaksPosition() throws Exception {
+        // The leak's line is 1.e4 e5, from game 42: its replay opens at ply 2.
+        mvc.perform(get("/players/Alice_Test/leaks"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/games/42?ply=2\"")));
+    }
+
+    @Test
     void saysHowManyLeaksThereAreInAll() throws Exception {
         mvc.perform(get("/players/Alice_Test/leaks"))
                 .andExpect(content().string(containsString("The 1 most costly of 7 leaks")));
@@ -82,7 +89,7 @@ class LeaksPageTest {
 
     @Test
     void saysWhenEveryGameEndedThere() throws Exception {
-        leaks.willReturn(new Leaks(1, List.of(new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, null))));
+        leaks.willReturn(new Leaks(1, List.of(new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, null, 42))));
 
         mvc.perform(get("/players/Alice_Test/leaks"))
                 .andExpect(content().string(containsString("Every game ended here")));
@@ -100,8 +107,8 @@ class LeaksPageTest {
     @Test
     void marksALeakFromFewerThanTwentyGames() throws Exception {
         leaks.willReturn(new Leaks(2, List.of(
-                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, null),
-                new Leak("black", AFTER_E4_E5, 8, 2.0, 0.5, null))));
+                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, null, 42),
+                new Leak("black", AFTER_E4_E5, 8, 2.0, 0.5, null, 42))));
 
         mvc.perform(get("/players/Alice_Test/leaks"))
                 .andExpect(content().string(stringContainsInOrder("White", "30.0%</td>", "Black", "25.0%", "few-label\">few games</span>")));

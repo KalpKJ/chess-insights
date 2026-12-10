@@ -65,6 +65,7 @@
               <td class="leak-links">
                 <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Tree</a>
                 <a th:href="@{/players/{username}/games(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Games</a>
+                <a th:href="@{/players/{username}/games/{id}(username=${name},id=${leak.gameId()},ply=${leak.ply()})}">Replay</a>
               </td>
             </tr>
           </tbody>

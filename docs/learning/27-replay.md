@@ -149,10 +149,37 @@ sideways.
 | `feat: open each listed game's replay where it reached the position` | Green: 374 tests |
 | `docs: add the replay page to the diagram, and time its query` | 3.6 ms |
 
-## Coming next
+## Part 2: from a leak to a game
 
-The second half of #26: the leaks page and the dashboard will open a game at
-the leak's own position.
+A leak is a position, not a game, but it's more useful to see a real game
+that reached it. The leaks query already had one: the `reach` subquery
+(lesson 19) picks the newest game that reached the position, and the leak's
+line is that game's moves up to there. So a `Leak` only needed that game's id:
+
+```java
+public record Leak(…, UsualMove usualMove, long gameId) {
+
+    /** Where in that game it reached the position, so its replay opens there. */
+    public int ply() {
+        return line.steps().size();
+    }
+}
+```
+
+The ply needs no new column: a line of 4 moves ends at ply 4. Both the leaks
+page ("Replay") and the dashboard's top leaks ("replay a game") link to
+`/players/{username}/games/{gameId}?ply={ply}`.
+
+On your data, with blitz chosen, the Philidor leak opened a game "After 2...
+d6. White to move." and 1.e4 d6 2.Bc4 Nf6 3.d3 opened one "After 3. d3. Black
+to move.": each the leak's own position, with you to move, as a leak always
+is.
+
+| Commit | Step |
+|---|---|
+| `test: expect each leak to open a game at its position` | Red: 3 new test cases |
+| `feat: name the game each leak's line comes from` | `Leak.gameId`, `ply()` |
+| `feat: open a game at each leak's position, from the leaks page and the dashboard` | Green: 391 tests |
 
 ## Your turn
 

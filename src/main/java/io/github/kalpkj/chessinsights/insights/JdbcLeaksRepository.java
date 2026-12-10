@@ -58,7 +58,7 @@ class JdbcLeaksRepository implements LeaksRepository {
             )
             SELECT l.color, l.position_id, l.games, l.points, l.overall, l.total,
                    p.fen, op.name AS opening,
-                   line.sans, line.ucis,
+                   reach.game_id, line.sans, line.ucis,
                    usual.san AS usual_san, usual.uci AS usual_uci, usual.games AS usual_games
             FROM leaks l
             JOIN positions p      ON p.id = l.position_id
@@ -136,7 +136,7 @@ class JdbcLeaksRepository implements LeaksRepository {
         UsualMove usual = usualSan == null ? null
                 : new UsualMove(usualSan, row.getString("usual_uci"), row.getInt("usual_games"));
         return new Leak(row.getString("color"), line, row.getInt("games"), row.getDouble("points"),
-                row.getDouble("overall"), usual);
+                row.getDouble("overall"), usual, row.getLong("game_id"));
     }
 
     private static String[] strings(Array array) throws SQLException {
