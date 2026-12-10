@@ -386,7 +386,7 @@ of 268 cards. That's a question to settle before building #29.
 
 | Commit | Step |
 |---|---|
-| `test: expect every leak's position to be analysed and saved` | Red: 27 new test cases |
+| `test: expect every leak's position to be analysed and saved` | Red: 26 new test cases |
 | `test: check one broken rule per run, since a refused insert ends the transaction` | The schema test, fixed |
 | `feat: save what an engine says about a position (V17)` | The tables, `JdbcAnalysisRepository` |
 | `feat: list every imported player's leak positions with the usual move` | `LeakPositions` |

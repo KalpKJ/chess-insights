@@ -14,25 +14,29 @@ flowchart LR
     player(["Chess player<br/><i>wants to know where they go wrong</i>"])
     app["<b>Chess Insights</b><br/>imports the player's games,<br/>finds patterns, drills mistakes"]
     chesscom["<b>Chess.com</b><br/>public game archives<br/><i>external</i>"]
+    stockfish["<b>Stockfish</b><br/>chess engine, installed separately<br/><i>external program</i>"]
 
     player -- "uses, in a browser" --> app
     app -- "downloads games<br/>(HTTPS, JSON)" --> chesscom
+    app -- "asks for the best moves<br/>(UCI, text over pipes)" --> stockfish
 ```
 
 ## 2. Containers: what runs where
 
 ```mermaid
 flowchart LR
-    browser["<b>Browser</b><br/>HTML and CSS,<br/>HTMX later"]
+    browser["<b>Browser</b><br/>HTML and CSS,<br/>htmx"]
     subgraph server ["Server"]
         app["<b>Web app</b><br/>Java 21, Spring Boot 4<br/>pages, import, insights"]
-        db[("<b>PostgreSQL 17</b><br/>games, positions,<br/>openings, drills")]
+        db[("<b>PostgreSQL 17</b><br/>games, positions,<br/>openings, analyses, drills")]
+        stockfish["<b>Stockfish</b><br/>a separate process,<br/>started by the app"]
     end
     chesscom["<b>Chess.com API</b><br/><i>external</i>"]
 
     browser -- "HTTP: pages and forms" --> app
     app -- "SQL over JDBC" --> db
     app -- "HTTPS: monthly archives" --> chesscom
+    app -- "UCI over standard input and output" --> stockfish
 ```
 
 Two containers we own: the app and its database. The browser gets finished
@@ -63,6 +67,7 @@ flowchart TB
     subgraph logic ["Service layer: rules, only where there are rules"]
         importJobs["ImportJobs<br/>(runs imports in the background, keeps their progress)"]
         importS["GameImportService"]
+        analyser["LeakAnalyser<br/>(analyses leaks in the background)"]
         drillS["DrillScheduler"]:::planned
     end
 
@@ -75,7 +80,8 @@ flowchart TB
         ratingsR["RatingsRepository<br/>JdbcRatingsRepository"]
         openingsR["OpeningResultsRepository<br/>JdbcOpeningResultsRepository"]
         treeR["OpeningTreeRepository<br/>JdbcOpeningTreeRepository"]
-        leaksR["LeaksRepository<br/>JdbcLeaksRepository"]
+        leaksR["LeaksRepository, LeakPositions<br/>JdbcLeaksRepository"]
+        analysisR["AnalysisRepository<br/>JdbcAnalysisRepository"]
         gamesListR["GamesRepository<br/>JdbcGamesRepository"]
         replayR["GameReplayRepository<br/>JdbcGameReplayRepository"]
         refresher["PositionResultsRefresher"]
@@ -84,6 +90,8 @@ flowchart TB
 
     client["ChessComClient<br/>(interface)<br/>HttpChessComClient"]
     pgn["PgnReader<br/>(interface)<br/>ChesslibPgnReader"]
+    engine["Engine<br/>(interface)<br/>UciEngine"]
+    stockfish["Stockfish"]
     chesslib["chesslib<br/>(library: the rules of chess)"]
     db[("PostgreSQL")]
     chesscom["Chess.com API"]
@@ -117,6 +125,11 @@ flowchart TB
     gameC --> playersR
     gameC --> replayR
     importS -- "GamesImported (event)" --> refresher
+    refresher -- "PositionResultsRefreshed (event)" --> analyser
+    analyser --> leaksR
+    analyser --> analysisR
+    analyser --> engine
+    engine --> stockfish
     drillsC -.-> drillS
     drillS -.-> drillR
 
@@ -132,6 +145,7 @@ flowchart TB
     gamesListR --> db
     replayR --> db
     refresher --> db
+    analysisR --> db
     drillR -.-> db
     client --> chesscom
     pgn --> chesslib
