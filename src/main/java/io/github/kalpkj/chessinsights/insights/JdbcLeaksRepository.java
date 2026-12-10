@@ -10,9 +10,9 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** Answers {@link LeaksRepository} with one query. */
+/** Answers {@link LeaksRepository} and {@link LeakPositions}, one query each. */
 @Repository
-class JdbcLeaksRepository implements LeaksRepository {
+class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
 
     // leaks: the saved per-position results (V15, kept per time control by
     // V16) against the overall score with each colour. With a time-control
@@ -99,6 +99,44 @@ class JdbcLeaksRepository implements LeaksRepository {
             ORDER BY l.cost DESC, l.position_id
             """.formatted(Filters.SQL);
 
+    // Every imported player's leaks, unfiltered: the same rule as above, for
+    // all of them at once (overall is per player and colour), and only what
+    // the engine analysis needs: where each leak is and the usual move there.
+    private static final String EVERY_LEAK = """
+            WITH overall AS (
+                SELECT pg.player_id, pg.color,
+                       avg(CASE pg.outcome WHEN 'win' THEN 1.0 WHEN 'draw' THEN 0.5 ELSE 0.0 END) AS score
+                FROM player_games pg
+                JOIN imported_players ip ON ip.player_id = pg.player_id
+                GROUP BY pg.player_id, pg.color
+            )
+            , leaks AS (
+                SELECT pr.player_id, pr.color, pr.position_id,
+                       pr.games * o.score - pr.points AS cost
+                FROM position_results pr
+                JOIN overall o ON o.player_id = pr.player_id AND o.color = pr.color
+                WHERE pr.time_class = 'any'
+                  AND pr.games >= ?
+                  AND pr.points < pr.games * o.score
+            )
+            SELECT l.position_id, p.fen, usual.uci AS usual_uci
+            FROM leaks l
+            JOIN positions p ON p.id = l.position_id
+            LEFT JOIN LATERAL (
+                SELECT m.uci
+                FROM moves m
+                JOIN game_moves gm   ON gm.move_id = m.id
+                JOIN player_games pg ON pg.game_id = gm.game_id
+                WHERE m.from_position_id = l.position_id
+                  AND pg.player_id = l.player_id
+                  AND pg.color = l.color
+                GROUP BY m.id, m.san, m.uci
+                ORDER BY count(DISTINCT gm.game_id) DESC, m.san
+                LIMIT 1
+            ) usual ON true
+            ORDER BY l.cost DESC, l.position_id
+            """;
+
     private final JdbcTemplate jdbc;
 
     JdbcLeaksRepository(JdbcTemplate jdbc) {
@@ -118,6 +156,12 @@ class JdbcLeaksRepository implements LeaksRepository {
                         time, time));                              // usual move
         int total = rows.isEmpty() ? 0 : rows.get(0).total();
         return new Leaks(total, rows.stream().map(Counted::leak).toList());
+    }
+
+    @Override
+    public List<LeakPosition> everyLeak() {
+        return jdbc.query(EVERY_LEAK, (row, rowNumber) -> new LeakPosition(
+                row.getLong("position_id"), row.getString("fen"), row.getString("usual_uci")), MIN_GAMES);
     }
 
     /** One row: a leak, and the total that every row repeats. */
