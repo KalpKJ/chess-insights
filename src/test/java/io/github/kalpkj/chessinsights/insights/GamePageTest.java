@@ -85,9 +85,9 @@ class GamePageTest {
         // Fantasy pieces (#84); the address carries a hash of the file, like the CSS (#28).
         mvc.perform(get("/players/Alice_Test/games/7"))
                 .andExpect(content().string(matchesRegex(
-                        "(?s).*<image[^>]*href=\"/pieces/fantasy/wK-[0-9a-f]{32}\\.svg\".*")))
+                        "(?s).*<image[^>]*href=\"/pieces/cburnett/wK-[0-9a-f]{32}\\.svg\".*")))
                 .andExpect(content().string(matchesRegex(
-                        "(?s).*<image[^>]*href=\"/pieces/fantasy/bN-[0-9a-f]{32}\\.svg\".*")))
+                        "(?s).*<image[^>]*href=\"/pieces/cburnett/bN-[0-9a-f]{32}\\.svg\".*")))
                 .andExpect(content().string(not(containsString("♟"))));
     }
 
@@ -178,6 +178,24 @@ class GamePageTest {
 
         mvc.perform(get("/players/Alice_Test/games/7"))
                 .andExpect(content().string(stringContainsInOrder("Alice_Test", "1 blunder")));
+    }
+
+    @Test
+    void marksHowGoodTheLastMoveWasOnTheBoardItself() throws Exception {
+        games.willReturn(Optional.of(REVIEWED));
+
+        mvc.perform(get("/players/Alice_Test/games/7").param("ply", "2"))
+                .andExpect(content().string(stringContainsInOrder("class=\"board-badge blunder\"", "??")));
+        mvc.perform(get("/players/Alice_Test/games/7").param("ply", "1"))
+                .andExpect(content().string(stringContainsInOrder("class=\"board-badge best\"", "✓")));
+    }
+
+    @Test
+    void handsTheScriptedBoardEachMovesSign() throws Exception {
+        games.willReturn(Optional.of(REVIEWED));
+
+        mvc.perform(get("/players/Alice_Test/games/7"))
+                .andExpect(content().string(containsString("\"quality\":\"blunder\",\"sign\":\"??\"")));
     }
 
     @Test
