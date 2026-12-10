@@ -36,3 +36,17 @@ from `/js/htmx.min.js`, so no page contacts another site.
 Downloaded by Maven from Maven Central under their own licences (mostly
 Apache 2.0, the PostgreSQL driver under the BSD-2-Clause licence). See each
 library's entry in `pom.xml`.
+
+## Stockfish (used, not included)
+
+The chess engine that finds the better move for each leak (#80). It is **not**
+in this repository and isn't shipped with the app: it's a separate program,
+installed on its own, that the app starts and exchanges lines of text with
+(the UCI protocol), so none of its code is part of Chess Insights.
+
+- Source: <https://stockfishchess.org>, <https://github.com/official-stockfish/Stockfish>
+- Licence: [GNU General Public License v3](https://www.gnu.org/licenses/gpl-3.0.html)
+- Locally: Stockfish 19, `stockfish-windows-x86-64-universal.zip` from the
+  official release, SHA-256 checked on download; its path goes in
+  `local.properties` as `stockfish.path`
+- On CI: Ubuntu's `stockfish` package
