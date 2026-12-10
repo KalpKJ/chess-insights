@@ -122,6 +122,22 @@ public final class BoardView {
             return piece != null && piece.charAt(0) == 'w';
         }
 
+        /** The piece in words, "white pawn" or "black knight", for screen readers; null if empty. */
+        public String pieceName() {
+            if (piece == null) {
+                return null;
+            }
+            String kind = switch (piece.charAt(1)) {
+                case 'K' -> "king";
+                case 'Q' -> "queen";
+                case 'R' -> "rook";
+                case 'B' -> "bishop";
+                case 'N' -> "knight";
+                default -> "pawn";
+            };
+            return (whitePiece() ? "white " : "black ") + kind;
+        }
+
         /** The centre, where the piece is drawn. */
         public double cx() {
             return x + SQUARE / 2.0;
