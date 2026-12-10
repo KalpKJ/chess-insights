@@ -69,10 +69,12 @@ class DrillBoardTest {
     }
 
     @Test
-    void showsAnAnswerWithNoButtonsAndTheMoveMarked() {
+    void showsAnAnswerAfterTheMoveWithNoButtonsAndTheMoveMarked() {
         DrillBoard board = DrillBoard.answered(START, "white", "g1f3");
 
         assertThat(board.cells()).allSatisfy(cell -> assertThat(cell.action()).isNull());
+        assertThat(board.cell("g1").piece()).isNull();
+        assertThat(board.cell("f3").piece()).isEqualTo("wN");
         assertThat(board.cell("g1").marked()).isTrue();
         assertThat(board.cell("f3").marked()).isTrue();
         assertThat(board.cell("e2").marked()).isFalse();

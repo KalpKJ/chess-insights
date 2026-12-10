@@ -22,4 +22,9 @@ class MovesTest {
         assertThat(Moves.isLegal(START, "z9z9")).isFalse();
         assertThat(Moves.isLegal(START, "")).isFalse();
     }
+
+    @Test
+    void playsAMove() {
+        assertThat(Moves.after(START, "e2e4")).startsWith("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b");
+    }
 }

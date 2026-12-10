@@ -87,6 +87,7 @@ class DrillPageTest {
     void showsTheCardsPositionWithEverySquareAButton() throws Exception {
         mvc.perform(get("/players/Alice_Test/drills/7"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<h1>Find a better move</h1>")))
                 .andExpect(content().string(containsString("White to play")))
                 .andExpect(content().string(containsString("1. e4 e5")))
                 .andExpect(content().string(containsString("King&#39;s Pawn Game")))
