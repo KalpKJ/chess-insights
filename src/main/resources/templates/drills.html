@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|Drills · ${player.username()} · Chess Insights|">Drills · Chess Insights</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'drills')}"></header>
+  <main class="page" th:with="name=${player.username()}">
+    <div class="page-head">
+      <h1>Drills</h1>
+      <p class="lede">A card for each leak where your usual move loses more than 0.3 pawns against Stockfish’s
+         best. Find a better move.</p>
+    </div>
+
+    <p th:if="${#lists.isEmpty(drills)}">No cards yet. They appear once Stockfish has looked at your leaks
+       and found a usual move worth changing.</p>
+
+    <th:block th:unless="${#lists.isEmpty(drills)}">
+      <p th:text="${drills.size() == 1} ? '1 card.' : |${drills.size()} cards.|">79 cards.</p>
+      <div class="table-wrap">
+        <table class="results drills">
+          <thead>
+            <tr>
+              <th scope="col">Position</th>
+              <th scope="col">Colour</th>
+              <th scope="col">You usually play</th>
+              <th scope="col">Practise</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="drill : ${drills}">
+              <td>
+                <span th:text="${#lists.isEmpty(drill.line().steps())} ? 'A position from your games' : ${drill.line().text()}">1. e4 e5</span>
+                <span class="leak-opening" th:if="${drill.line().opening() != null}" th:text="${drill.line().opening()}">King's Pawn Game</span>
+              </td>
+              <td th:text="${#strings.capitalize(drill.color())}">White</td>
+              <td class="usual" th:text="${drill.usual() == null} ? '–' : ${drill.usual().san()}">Qh5</td>
+              <td><a th:href="@{/players/{u}/drills/{id}(u=${name},id=${drill.id()})}"
+                     th:aria-label="|Practise ${drill.line().text()}|">Practise</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </th:block>
+  </main>
+</body>
+</html>
