@@ -12,6 +12,9 @@
   <main class="page" th:with="name=${player.username()}, other=${color == 'white' ? 'black' : 'white'},
                               mine=${line.whiteToMove() == (color == 'white')}">
     <h1>Opening tree</h1>
+    <p class="lede">Your games as a tree of moves. Start from the first move and follow a line: each row is a
+       move played next, with how those games went. A move you play often and score badly with is worth a
+       closer look.</p>
 
     <form th:replace="~{fragments/filters :: bar(@{/players/{username}/tree(username=${name})}, ${filters}, ${keep}, false, true)}"></form>
 
@@ -39,7 +42,7 @@
     </nav>
     <p class="tree-opening" th:if="${line.opening() != null}" th:text="${line.opening()}">King's Pawn Game</p>
     <p th:unless="${#lists.isEmpty(line.steps())}">
-      <a th:href="@{/players/{username}/games(username=${name},color=${color},moves=${line.moves()})} + ${filters.and()}">Show the games that reached this position</a>
+      <a class="button secondary small" th:href="@{/players/{username}/games(username=${name},color=${color},moves=${line.moves()})} + ${filters.and()}">Show the games that reached this position</a>
     </p>
 
     <h2 th:text="${mine} ? 'Your moves' : 'Their replies'">Your moves</h2>

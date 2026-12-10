@@ -58,7 +58,7 @@ if (data && figure && window.customElements && customElements.get('g-chess-board
   function go(to) {
     ply = Math.max(0, Math.min(to, last));
     const step = steps[ply];
-    board.setAttribute('fen', step.placement);
+    board.fen = step.placement;
     mark(step);
     status.textContent = step.description;
     note.textContent = step.note || '';

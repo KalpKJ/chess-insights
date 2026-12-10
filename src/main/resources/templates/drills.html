@@ -38,7 +38,7 @@
               </td>
               <td th:text="${#strings.capitalize(drill.color())}">White</td>
               <td class="usual" th:text="${drill.usual() == null} ? '–' : ${drill.usual().san()}">Qh5</td>
-              <td><a th:href="@{/players/{u}/drills/{id}(u=${name},id=${drill.id()})}"
+              <td><a class="button small" th:href="@{/players/{u}/drills/{id}(u=${name},id=${drill.id()})}"
                      th:aria-label="|Practise ${drill.line().text()}|">Practise</a></td>
             </tr>
           </tbody>

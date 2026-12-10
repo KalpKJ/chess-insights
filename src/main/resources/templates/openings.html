@@ -12,7 +12,9 @@
   <main class="page" th:with="byScore=${table.sort().name() == 'SCORE'},
                               noGames=${#lists.isEmpty(table.shown()) and table.hiddenOpenings() == 0}">
     <h1>Results by opening</h1>
-    <p>A game counts under the last named opening it reached, so 1.e4 e5 2.Nf3 Nc6 3.Bb5 is the Ruy Lopez,
+    <p class="lede">Every opening you’ve played, and how you score in it. Sort by games to see what you play
+       most, or by score to find the openings that cost you.</p>
+    <p class="hint">A game counts under the last named opening it reached, so 1.e4 e5 2.Nf3 Nc6 3.Bb5 is the Ruy Lopez,
        not the King’s Pawn Game. Score counts a win as 1 and a draw as ½.</p>
 
     <p th:replace="~{fragments/tally :: note}"></p>
