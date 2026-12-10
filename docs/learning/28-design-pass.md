@@ -120,3 +120,31 @@ and black: a chess board's colours carry meaning.
 - **Phones:** at 375 px wide, all 12 kinds of page fit with nothing scrolling
   sideways. A script loaded each into a 375 px frame and compared its
   `scrollWidth`.
+
+### The accessibility score
+
+Lighthouse's accessibility audit, three runs per page (the median is the
+score the story asks for):
+
+| Page | Runs |
+|---|---|
+| Home, import, dashboard, results, ratings, openings, tree, leaks, games | 100, 100, 100 |
+| Replay (two games) | 99 at first; 100, 100, 100 after the fix |
+
+The one finding: `<figcaption role="status">`. A figure's caption may not
+take the "status" role. The announcement moved to a span inside it,
+`<figcaption><span role="status">…</span></figcaption>`, so screen readers
+still hear the position.
+
+Lighthouse refuses to audit a page that answers 404, and the three
+not-found pages rightly do. For those, a short script ran axe-core (the
+engine Lighthouse uses) through headless Chromium: no violations. The same
+script ran every page in dark mode, which Lighthouse doesn't emulate: no
+violations there either.
+
+| Commit | Step |
+|---|---|
+| `test: expect every colour and font from a variable, and a dark theme` | Red |
+| `feat: a dark theme, focus on every control, and every colour from a variable` | Green |
+| `test: expect the replay's status inside its caption, not on it` | Red |
+| `fix: announce the replay's position from a span inside its caption` | Green: 399 tests |
