@@ -8,9 +8,8 @@
   <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'games')}"></header>
   <main class="page" th:with="name=${player.username()}">
-    <p><a href="/">Chess Insights</a> ›
-       <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
     <h1 th:text="${#lists.isEmpty(line.steps())} ? 'Your games' : |Your games after ${line.text()}|">Your games after 1. e4 e5</h1>
     <form th:replace="~{fragments/filters :: bar(@{/players/{username}/games(username=${name})}, ${filters}, ${keep}, false, true)}"></form>
 

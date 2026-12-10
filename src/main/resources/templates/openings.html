@@ -8,10 +8,9 @@
   <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'openings')}"></header>
   <main class="page" th:with="byScore=${table.sort().name() == 'SCORE'},
                               noGames=${#lists.isEmpty(table.shown()) and table.hiddenOpenings() == 0}">
-    <p><a href="/">Chess Insights</a> ›
-       <a th:href="@{/players/{username}(username=${player.username()})}" th:text="${player.username()}">Alice_Test</a></p>
     <h1>Results by opening</h1>
     <p>A game counts under the last named opening it reached, so 1.e4 e5 2.Nf3 Nc6 3.Bb5 is the Ruy Lopez,
        not the King’s Pawn Game. Score counts a win as 1 and a draw as ½.</p>

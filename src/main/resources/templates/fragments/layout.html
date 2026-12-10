@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!--/* The header every page shares (#84): the app's name, and on a
+         player's pages the way between them. "current" names this page, so
+         its link carries aria-current="page": screen readers say "current
+         page", and the CSS marks it. th:aria-current with null leaves the
+         attribute out. */-->
+  <header th:fragment="header(name, current)" class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/">
+        <!--/* Four squares of a board: the app's mark, drawn in its own colours. */-->
+        <svg class="brand-mark" viewBox="0 0 2 2" width="22" height="22" aria-hidden="true" focusable="false">
+          <rect class="light" x="0" y="0" width="1" height="1"/>
+          <rect class="dark" x="1" y="0" width="1" height="1"/>
+          <rect class="dark" x="0" y="1" width="1" height="1"/>
+          <rect class="light" x="1" y="1" width="1" height="1"/>
+        </svg>
+        Chess Insights
+      </a>
+      <nav th:if="${name != null}" class="player-nav" th:aria-label="|${name}’s pages|">
+        <a th:href="@{/players/{u}(u=${name})}" th:aria-current="${current == 'dashboard'} ? 'page' : null">Dashboard</a>
+        <a th:href="@{/players/{u}/results(u=${name})}" th:aria-current="${current == 'results'} ? 'page' : null">Results</a>
+        <a th:href="@{/players/{u}/ratings(u=${name})}" th:aria-current="${current == 'ratings'} ? 'page' : null">Rating</a>
+        <a th:href="@{/players/{u}/openings(u=${name})}" th:aria-current="${current == 'openings'} ? 'page' : null">Openings</a>
+        <a th:href="@{/players/{u}/tree(u=${name})}" th:aria-current="${current == 'tree'} ? 'page' : null">Tree</a>
+        <a th:href="@{/players/{u}/leaks(u=${name})}" th:aria-current="${current == 'leaks'} ? 'page' : null">Leaks</a>
+        <a th:href="@{/players/{u}/games(u=${name})}" th:aria-current="${current == 'games'} ? 'page' : null">Games</a>
+      </nav>
+      <a th:unless="${name != null}" class="header-action" href="/import">Import games</a>
+    </div>
+  </header>
+</body>
+</html>
