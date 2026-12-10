@@ -92,7 +92,7 @@ class DrillPageTest {
                 .andExpect(content().string(containsString("King&#39;s Pawn Game")))
                 .andExpect(content().string(stringContainsInOrder(
                         "aria-label=\"g1, white knight\"", "name=\"move\"", "value=\"g1\"")))
-                .andExpect(content().string(stringContainsInOrder("aria-label=\"e4, empty\"", "disabled")));
+                .andExpect(content().string(stringContainsInOrder("aria-label=\"d4, empty\"", "disabled")));
     }
 
     @Test

@@ -90,6 +90,9 @@ class JdbcDrillRepositoryTest {
         for (int i = 0; i < count; i++) {
             Map<String, Object> game = TestData.aGame(white, black);
             game.put("result", result);
+            if (result.equals("1/2-1/2")) {
+                game.put("ended_by", "agreement");
+            }
             data.insertMoves(data.insertGame(game), TestMoves.of(moves));
         }
     }
