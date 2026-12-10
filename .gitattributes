@@ -3,3 +3,6 @@ data/**/*.tsv -text
 
 # Third-party files kept exactly as published (see THIRD_PARTY_NOTICES.md).
 src/main/resources/static/js/*.min.js -text
+
+# The chess pieces are kept byte for byte as published, so their checksums hold.
+src/main/resources/static/pieces/** -text
