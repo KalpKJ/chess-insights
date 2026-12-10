@@ -6,3 +6,6 @@ src/main/resources/static/js/*.min.js -text
 
 # The chess pieces are kept byte for byte as published, so their checksums hold.
 src/main/resources/static/pieces/** -text
+
+# gchessboard, kept exactly as published.
+src/main/resources/static/js/vendor/** -text
