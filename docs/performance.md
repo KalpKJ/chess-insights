@@ -172,6 +172,37 @@ The whole leaks query, with each leak's line and usual move, stays at
 30–45 ms. Dates aren't kept in the view: a range of days needs each game's
 own row, which is the work the view exists to save.
 
+## Whole pages, and why their timings jump (#28)
+
+Every page request now logs how long the app spends on it
+(`RequestTimingFilter`): `GET /players/x/leaks -> 200 in 61.0 ms`. On the dev
+machine, 80 requests across five pages gave:
+
+| Page | Usually | Worst |
+|---|---|---|
+| Results, games, tree | 10 to 60 ms | 650 ms (once) |
+| Dashboard, leaks | 55 to 200 ms | 980 ms |
+
+The app's own time matched what the client measured to within a few
+milliseconds, so the time is spent inside the app. Narrowing it down:
+
+1. **Not garbage collection:** one 4 ms pause in 20 requests (`jstat`).
+2. **Not the app's code:** Flight Recorder took 8 CPU samples in 25
+   requests; the request threads were waiting on the database's socket. Most
+   waits were 20 to 90 ms, the slow ones 400 to 957 ms.
+3. **Not the query plan:** run as a prepared statement, with the planner's
+   general plan or its specific one, the leaks query took 28 ms. No JIT (its
+   cost, 8,163, is far below `jit_above_cost`).
+4. **The machine:** psql ran the leaks query 12 times back to back at a
+   steady 21 ms. With a 150 ms pause before each of 25 runs, as page
+   requests have, it took 45 to 116 ms, with spikes of 771, 887 and 1,013 ms.
+
+The pauses let the machine turn to other work, and getting the CPU back is
+slow: the power plan is Balanced, and OneDrive's sync service had used 8.7
+hours of CPU, more than any other process. Pages with the heaviest query
+(leaks, and the dashboard's top three) show it most. No code change fixes
+that; on a quiet server the timings in the table above hold.
+
 ## Correction
 
 Sprint 2's notes on #24 said `moves.from_position_id` had no index and

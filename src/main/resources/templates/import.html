@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Import games · Chess Insights</title>
-  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
   <!-- htmx (THIRD_PARTY_NOTICES.md): lets the progress below ask the server for
        itself again every couple of seconds. Served by this app, not a CDN. -->
-  <script src="/js/htmx.min.js" defer></script>
+  <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
   <main class="page">

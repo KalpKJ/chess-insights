@@ -1,13 +1,17 @@
 package io.github.kalpkj.chessinsights.home;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesRegex;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -127,5 +131,25 @@ class HomePageTest {
         StubGameTotalsRepository gameTotalsRepository() {
             return new StubGameTotalsRepository(new GameTotals(0, null));
         }
+    }
+
+    // #28: a stylesheet's address carries a hash of what is in it, so a changed
+    // file gets a new address and no browser keeps showing its old copy.
+    private static final Pattern VERSIONED_CSS = Pattern.compile("href=\"(/css/app-[0-9a-f]{32}\\.css)\"");
+
+    @Test
+    void linksTheStylesheetByAHashOfWhatIsInIt() throws Exception {
+        mvc.perform(get("/")).andExpect(content().string(matchesRegex("(?s).*" + VERSIONED_CSS.pattern() + ".*")));
+    }
+
+    @Test
+    void letsBrowsersKeepAVersionedFileForAYear() throws Exception {
+        String page = mvc.perform(get("/")).andReturn().getResponse().getContentAsString();
+        Matcher css = VERSIONED_CSS.matcher(page);
+        org.assertj.core.api.Assertions.assertThat(css.find()).as("a versioned stylesheet link").isTrue();
+
+        mvc.perform(get(css.group(1)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", containsString("max-age=31536000")));
     }
 }
