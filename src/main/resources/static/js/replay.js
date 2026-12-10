@@ -21,6 +21,9 @@ if (data && figure && window.customElements && customElements.get('g-chess-board
   board.setAttribute('orientation', orientation);
   board.setAttribute('coordinates', 'inside');
   board.setAttribute('fen', steps[ply].placement);
+  // Only to look at: the caption below says the position in words, so screen
+  // readers skip the board's own table of 64 squares.
+  board.setAttribute('aria-hidden', 'true');
   figure.insertBefore(board, figure.querySelector('figcaption'));
   figure.classList.add('enhanced');
 
@@ -97,5 +100,5 @@ if (data && figure && window.customElements && customElements.get('g-chess-board
     }
   });
 
-  mark(steps[ply]);
+  go(ply);  // marks the last move and brings it into view in the scoresheet
 }

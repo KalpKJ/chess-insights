@@ -17,6 +17,9 @@ function setUp() {
   if (answering) {
     board.setAttribute('interactive', '');
     board.setAttribute('turn', frame.dataset.orientation);
+  } else {
+    // Answered, it's only to look at, and the verdict beside it says the move.
+    board.setAttribute('aria-hidden', 'true');
   }
   // The answered move's two squares, tinted, as on the replay.
   (frame.dataset.marked || '').split(' ').filter(Boolean).forEach(function (square) {
