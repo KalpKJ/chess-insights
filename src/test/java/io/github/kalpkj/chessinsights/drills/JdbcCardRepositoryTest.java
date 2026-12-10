@@ -47,8 +47,8 @@ class JdbcCardRepositoryTest {
 
     @Test
     void addsACardOnlyOnce() {
-        assertThat(cards.add(alice, "white", afterE4E5, NOON)).isTrue();
-        assertThat(cards.add(alice, "white", afterE4E5, NOON.plusSeconds(60))).isFalse();
+        assertThat(cards.add(alice, "white", afterE4E5, 1.0, NOON)).isTrue();
+        assertThat(cards.add(alice, "white", afterE4E5, 1.0, NOON.plusSeconds(60))).isFalse();
 
         assertThat(cards.cardsOf("Alice_Test")).singleElement()
                 .satisfies(card -> assertThat(card.createdAt()).isEqualTo(NOON));
@@ -56,13 +56,21 @@ class JdbcCardRepositoryTest {
 
     @Test
     void listsAPlayersCardsOldestFirst() {
-        cards.add(alice, "black", afterE4, NOON.plusSeconds(60));
-        cards.add(alice, "white", afterE4E5, NOON);
-        cards.add(bob, "white", afterE4E5, NOON);
+        cards.add(alice, "black", afterE4, 1.0, NOON.plusSeconds(60));
+        cards.add(alice, "white", afterE4E5, 1.0, NOON);
+        cards.add(bob, "white", afterE4E5, 1.0, NOON);
 
         assertThat(cards.cardsOf("alice_test"))
                 .extracting(DrillCard::color, DrillCard::positionId)
                 .containsExactly(org.assertj.core.groups.Tuple.tuple("white", afterE4E5),
                                  org.assertj.core.groups.Tuple.tuple("black", afterE4));
+    }
+
+    @Test
+    void keepsTheLeaksLatestCostOnTheCard() {
+        cards.add(alice, "white", afterE4E5, 1.0, NOON);
+        cards.add(alice, "white", afterE4E5, 3.5, NOON.plusSeconds(60));
+
+        assertThat(jdbc.queryForObject("SELECT cost FROM drill_cards", Double.class)).isEqualTo(3.5);
     }
 }
