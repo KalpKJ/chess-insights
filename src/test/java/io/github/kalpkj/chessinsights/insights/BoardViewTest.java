@@ -89,4 +89,13 @@ class BoardViewTest {
         assertThat(board.square("a8").fileLabel()).isEqualTo("a");  // bottom right
         assertThat(board.square("a1").rankLabel()).isNull();
     }
+
+    @Test
+    void namesEachPieceInWordsForScreenReaders() {
+        BoardView board = BoardView.of(Line.START, true, null);
+
+        assertThat(board.square("e2").pieceName()).isEqualTo("white pawn");
+        assertThat(board.square("g8").pieceName()).isEqualTo("black knight");
+        assertThat(board.square("e4").pieceName()).isNull();
+    }
 }
