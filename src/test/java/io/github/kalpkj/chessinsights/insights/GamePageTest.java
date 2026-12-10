@@ -21,6 +21,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,6 +33,8 @@ import io.github.kalpkj.chessinsights.players.StubImportedPlayerRepository;
 @WebMvcTest(GameController.class)
 @Import(GamePageTest.Stubs.class)
 @RecordApplicationEvents
+// No engine here, whatever local.properties says: the review is the analyser's job.
+@TestPropertySource(properties = "stockfish.path=")
 class GamePageTest {
 
     private static final String AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -";
@@ -135,13 +138,13 @@ class GamePageTest {
     void announcesThePositionFromInsideTheCaption() throws Exception {
         // A <figcaption> may not take role="status" (Lighthouse, #28); a span inside it may.
         mvc.perform(get("/players/Alice_Test/games/7"))
-                .andExpect(content().string(containsString("<figcaption><span role=\"status\">")));
+                .andExpect(content().string(matchesRegex("(?s).*<figcaption>\\s*<span role=\"status\">.*")));
     }
 
     @Test
-    void movesWithTheArrowKeysThroughASmallScript() throws Exception {
+    void stepsThroughTheGameWithASmallScript() throws Exception {
         mvc.perform(get("/players/Alice_Test/games/7"))
-                .andExpect(content().string(matchesRegex("(?s).*<script src=\"/js/replay-[0-9a-f]{32}\\.js\" defer></script>.*")));
+                .andExpect(content().string(matchesRegex("(?s).*<script type=\"module\" src=\"/js/replay-[0-9a-f]{32}\\.js\"></script>.*")));
     }
 
     // --- the review (#29 follow-up) ---
