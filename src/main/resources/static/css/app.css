@@ -255,6 +255,9 @@ summary:focus-visible,
 }
 
 .head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin: 0 0 1rem;
 }
 
@@ -886,4 +889,28 @@ details summary {
 
 .leak-links .button + .button {
   margin-left: 0.4rem;
+}
+
+/* The cards due today (#30): a numbered list to work down. */
+.due-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: due;
+}
+
+.due-list a {
+  display: block;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.due-list a:hover {
+  background: var(--surface-2);
 }
