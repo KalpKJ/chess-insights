@@ -1,6 +1,7 @@
 package io.github.kalpkj.chessinsights.drills;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ class CardMakingWiringTest {
     void makesCardsWhenTheAnalyserIsDone() {
         events.publishEvent(new LeaksAnalysed());
 
-        verify(maker).leaksAnalysed(any());
+        // At least: the analyser's own run when the app started announces too.
+        verify(maker, atLeastOnce()).leaksAnalysed(any());
     }
 }

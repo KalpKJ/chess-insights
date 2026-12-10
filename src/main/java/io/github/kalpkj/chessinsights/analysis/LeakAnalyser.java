@@ -14,6 +14,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -28,6 +29,7 @@ import io.github.kalpkj.chessinsights.insights.PositionResultsRefreshed;
  * Asks the engine about every leak that hasn't been analysed yet, and saves
  * what it says. Runs in the background, after each import's leaks are
  * refreshed and once when the app starts (to catch up on any it missed).
+ * Each run ends by announcing {@link LeaksAnalysed}.
  */
 @Component
 class LeakAnalyser {
@@ -44,21 +46,23 @@ class LeakAnalyser {
     private final Supplier<Engine> engine;
     private final Executor executor;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     @Autowired
     LeakAnalyser(LeakPositions leaks, AnalysisRepository analyses, ObjectProvider<Engine> engines,
-            @Qualifier("analysisExecutor") Executor executor, Clock clock) {
+            @Qualifier("analysisExecutor") Executor executor, Clock clock, ApplicationEventPublisher events) {
         // getIfAvailable: the engine if one is set up (stockfish.path), else null.
-        this(leaks, analyses, engines::getIfAvailable, executor, clock);
+        this(leaks, analyses, engines::getIfAvailable, executor, clock, events);
     }
 
     LeakAnalyser(LeakPositions leaks, AnalysisRepository analyses, Supplier<Engine> engine, Executor executor,
-            Clock clock) {
+            Clock clock, ApplicationEventPublisher events) {
         this.leaks = leaks;
         this.analyses = analyses;
         this.engine = engine;
         this.executor = executor;
         this.clock = clock;
+        this.events = events;
     }
 
     @EventListener
@@ -76,11 +80,19 @@ class LeakAnalyser {
     }
 
     /**
-     * Analyses every leak that needs it, most costly first, and says how many
-     * it did. Runs on one thread at a time (the executor has one), so two runs
-     * never ask the engine at once.
+     * Analyses every leak that needs it, most costly first, says how many it
+     * did, and announces that it's done. Runs on one thread at a time (the
+     * executor has one), so two runs never ask the engine at once.
      */
     int analyseWaiting() {
+        int done = analyseWhatsWaiting();
+        // Also after a run that analysed nothing: analyses saved earlier may
+        // still have no cards (the first run after #29, say).
+        events.publishEvent(new LeaksAnalysed());
+        return done;
+    }
+
+    private int analyseWhatsWaiting() {
         List<LeakPosition> waiting = waiting();
         if (waiting.isEmpty()) {
             return 0;
