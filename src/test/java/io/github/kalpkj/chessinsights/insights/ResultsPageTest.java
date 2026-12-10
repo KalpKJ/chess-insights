@@ -48,6 +48,13 @@ class ResultsPageTest {
     }
 
     @Test
+    void marksResultsAsTheCurrentPageInTheNavigation() throws Exception {
+        mvc.perform(get("/players/Alice_Test/results"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/results\" aria-current=\"page\"")))
+                .andExpect(content().string(not(containsString("href=\"/players/Alice_Test\" aria-current"))));
+    }
+
+    @Test
     void showsEachColourAndTimeControlWithItsShareAndScore() throws Exception {
         mvc.perform(get("/players/Alice_Test/results"))
                 .andExpect(status().isOk())

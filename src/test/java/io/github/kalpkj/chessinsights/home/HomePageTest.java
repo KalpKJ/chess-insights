@@ -63,6 +63,14 @@ class HomePageTest {
     }
 
     @Test
+    void sharesTheSiteHeaderWithoutAPlayersNavigation() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("<header class=\"site-header\">")))
+                .andExpect(content().string(containsString("class=\"brand\" href=\"/\"")))
+                .andExpect(content().string(not(containsString("player-nav"))));
+    }
+
+    @Test
     void linksToTheImportPage() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(content().string(containsString("href=\"/import\"")));
