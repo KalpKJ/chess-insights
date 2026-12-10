@@ -26,12 +26,25 @@ class JdbcGameReplayRepository implements GameReplayRepository {
               AND lower(p.username) = lower(?)
             """;
 
-    // Every move in order, with the position it leads to (lesson 5's graph).
+    // Every move in order, with the position it leads to (lesson 5's graph),
+    // and Stockfish's evaluations of the positions before and after it, once
+    // the game is reviewed (V20). Both as one number by move_score (V18). A
+    // position after a move with no best move is the end of the game: mate
+    // (the SAN ends in #) is as bad as it gets for the side to move there,
+    // and stalemate is level.
     private static final String MOVES = """
-            SELECT gm.ply, m.san, m.uci, p.fen
+            SELECT gm.ply, m.san, m.uci, p.fen,
+                   CASE WHEN before.best_uci IS NOT NULL
+                        THEN move_score(before.centipawns, before.mate) END AS before,
+                   CASE WHEN after.position_id IS NULL THEN NULL
+                        WHEN after.best_uci IS NULL THEN CASE WHEN m.san LIKE '%#' THEN -100000 ELSE 0 END
+                        ELSE move_score(after.centipawns, after.mate) END AS after,
+                   before.best_san, before.best_uci
             FROM game_moves gm
             JOIN moves m     ON m.id = gm.move_id
             JOIN positions p ON p.id = m.to_position_id
+            LEFT JOIN position_evaluations before ON before.position_id = m.from_position_id
+            LEFT JOIN position_evaluations after  ON after.position_id = m.to_position_id
             WHERE gm.game_id = ?
             ORDER BY gm.ply
             """;
@@ -45,7 +58,9 @@ class JdbcGameReplayRepository implements GameReplayRepository {
     @Override
     public Optional<Replay> replay(String username, long gameId) {
         List<ReplayMove> moves = jdbc.query(MOVES, (row, n) -> new ReplayMove(
-                row.getInt("ply"), row.getString("san"), row.getString("uci"), row.getString("fen")), gameId);
+                row.getInt("ply"), row.getString("san"), row.getString("uci"), row.getString("fen"),
+                row.getObject("before", Integer.class), row.getObject("after", Integer.class),
+                row.getString("best_san"), row.getString("best_uci")), gameId);
         return jdbc.query(GAME, (row, n) -> new Replay(
                 row.getLong("id"),
                 row.getString("url"),

@@ -1,6 +1,7 @@
 package io.github.kalpkj.chessinsights.insights;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -51,5 +52,73 @@ public record Replay(long id, String url, Instant endedAt, String timeClass, Str
     /** Only links to Chess.com are shown as links (the same allow list as the import page). */
     public boolean linkable() {
         return url.startsWith("https://www.chess.com/");
+    }
+
+    // --- the review (#29 follow-up) ---
+
+    /** How many moves Stockfish has judged so far. */
+    public int reviewedMoves() {
+        return (int) moves.stream().filter(m -> m.quality() != null).count();
+    }
+
+    /** True once every move is judged. */
+    public boolean reviewed() {
+        return reviewedMoves() == moves.size();
+    }
+
+    /**
+     * One side's slips in words: "2 inaccuracies, 1 blunder", or "no
+     * inaccuracies, mistakes or blunders"; null until the game is reviewed.
+     */
+    public String flawsOf(boolean white) {
+        if (!reviewed() || moves.isEmpty()) {
+            return null;
+        }
+        List<String> parts = new ArrayList<>();
+        for (MoveQuality quality : List.of(MoveQuality.INACCURACY, MoveQuality.MISTAKE, MoveQuality.BLUNDER)) {
+            long count = moves.stream().filter(m -> m.white() == white && m.quality() == quality).count();
+            if (count > 0) {
+                String word = quality == MoveQuality.INACCURACY && count > 1 ? "inaccuracies"
+                        : quality.word() + (count > 1 ? "s" : "");
+                parts.add(count + " " + word);
+            }
+        }
+        return parts.isEmpty() ? "no inaccuracies, mistakes or blunders" : String.join(", ", parts);
+    }
+
+    /** The moves in pairs, one row per move number, as in a scoresheet. */
+    public List<MoveRow> rows() {
+        List<MoveRow> rows = new ArrayList<>();
+        for (int i = 0; i < moves.size(); i += 2) {
+            rows.add(new MoveRow(moves.get(i).number(), moves.get(i), i + 1 < moves.size() ? moves.get(i + 1) : null));
+        }
+        return rows;
+    }
+
+    /** Every position, for the scripted board to step through without reloading. */
+    public List<Step> steps() {
+        List<Step> steps = new ArrayList<>();
+        for (int ply = 0; ply <= lastPly(); ply++) {
+            ReplayMove last = lastMoveAt(ply);
+            steps.add(new Step(ply, fenAt(ply).split(" ")[0],
+                    last == null ? null : last.uci().substring(0, 2),
+                    last == null ? null : last.uci().substring(2, 4),
+                    describe(ply), last == null ? null : last.note()));
+        }
+        return steps;
+    }
+
+    /** A move number's White and Black move; {@code black} is null after White's last move. */
+    public record MoveRow(int number, ReplayMove white, ReplayMove black) {
+    }
+
+    /**
+     * One position for the scripted board.
+     *
+     * @param placement the first field of its FEN, all gchessboard needs
+     * @param from      where the last move started, or null at the start
+     * @param note      what Stockfish made of the last move, or null
+     */
+    public record Step(int ply, String placement, String from, String to, String description, String note) {
     }
 }
