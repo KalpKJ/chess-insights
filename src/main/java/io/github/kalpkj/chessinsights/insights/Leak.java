@@ -9,8 +9,15 @@ package io.github.kalpkj.chessinsights.insights;
  * @param points    the points they scored in those games (a win 1, a draw ½)
  * @param overall   their overall score with that colour, as a fraction (0.5 = 50%)
  * @param usualMove the move they played most often there, or null if every game ended there
+ * @param gameId    the newest game that reached it: {@code line} is that game's moves up to there
  */
-public record Leak(String color, Line line, int games, double points, double overall, UsualMove usualMove) {
+public record Leak(String color, Line line, int games, double points, double overall, UsualMove usualMove,
+        long gameId) {
+
+    /** Where in that game it reached the position, so its replay opens there (#26). */
+    public int ply() {
+        return line.steps().size();
+    }
 
     /** The score in this position, as a percentage. */
     public double score() {
