@@ -23,9 +23,9 @@
   height: auto;
 }
 
-.square.light { fill: var(--board-light, #ece3d0); }
-.square.dark { fill: var(--board-dark, #b08c64); }
-.square.last-move { fill: var(--board-move, #d9c46a); }
+.square.light { fill: var(--board-light); }
+.square.dark { fill: var(--board-dark); }
+.square.last-move { fill: var(--board-move); }
 
 .piece {
   font-size: 38px;
@@ -34,13 +34,13 @@
 }
 
 .piece.white {
-  fill: #fdfcf8;
-  stroke: #1d1b18;
+  fill: var(--piece-white);
+  stroke: var(--piece-black);
   stroke-width: 1;
 }
 
 .piece.black {
-  fill: #1d1b18;
+  fill: var(--piece-black);
 }
 
 .coord {
