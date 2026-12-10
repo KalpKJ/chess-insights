@@ -27,6 +27,8 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
     //   moves up to there, so the page can link to the position;
     // - usual: the move the player made most often from it. LEFT JOIN ...
     //   ON true keeps the leak when every game ended there (no move).
+    // Then what the engine makes of that move (V18), if it has analysed the
+    // position: a LEFT JOIN, so an unanalysed leak still shows.
     private static final String SQL = """
             WITH me AS (
                 SELECT ip.player_id
@@ -59,7 +61,8 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
             SELECT l.color, l.position_id, l.games, l.points, l.overall, l.total,
                    p.fen, op.name AS opening,
                    reach.game_id, line.sans, line.ucis,
-                   usual.san AS usual_san, usual.uci AS usual_uci, usual.games AS usual_games
+                   usual.san AS usual_san, usual.uci AS usual_uci, usual.games AS usual_games,
+                   ml.loss AS usual_loss
             FROM leaks l
             JOIN positions p      ON p.id = l.position_id
             LEFT JOIN openings op ON op.id = p.opening_id
@@ -96,12 +99,14 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
                 ORDER BY games DESC, m.san
                 LIMIT 1
             ) usual ON true
+            LEFT JOIN move_losses ml ON ml.position_id = l.position_id AND ml.uci = usual.uci
             ORDER BY l.cost DESC, l.position_id
             """.formatted(Filters.SQL);
 
     // Every imported player's leaks, unfiltered: the same rule as above, for
     // all of them at once (overall is per player and colour), and only what
-    // the engine analysis needs: where each leak is and the usual move there.
+    // the engine analysis and the drill cards need: whose leak it is, where,
+    // the usual move there and, once analysed, what that move loses.
     private static final String EVERY_LEAK = """
             WITH overall AS (
                 SELECT pg.player_id, pg.color,
@@ -119,7 +124,7 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
                   AND pr.games >= ?
                   AND pr.points < pr.games * o.score
             )
-            SELECT l.position_id, p.fen, usual.uci AS usual_uci
+            SELECT l.player_id, l.color, l.position_id, p.fen, usual.uci AS usual_uci, ml.loss AS usual_loss
             FROM leaks l
             JOIN positions p ON p.id = l.position_id
             LEFT JOIN LATERAL (
@@ -134,6 +139,7 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
                 ORDER BY count(DISTINCT gm.game_id) DESC, m.san
                 LIMIT 1
             ) usual ON true
+            LEFT JOIN move_losses ml ON ml.position_id = l.position_id AND ml.uci = usual.uci
             ORDER BY l.cost DESC, l.position_id
             """;
 
@@ -160,8 +166,9 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
 
     @Override
     public List<LeakPosition> everyLeak() {
-        return jdbc.query(EVERY_LEAK, (row, rowNumber) -> new LeakPosition(
-                row.getLong("position_id"), row.getString("fen"), row.getString("usual_uci")), MIN_GAMES);
+        return jdbc.query(EVERY_LEAK, (row, rowNumber) -> new LeakPosition(row.getLong("player_id"),
+                row.getString("color"), row.getLong("position_id"), row.getString("fen"),
+                row.getString("usual_uci"), row.getObject("usual_loss", Integer.class)), MIN_GAMES);
     }
 
     /** One row: a leak, and the total that every row repeats. */
@@ -178,7 +185,8 @@ class JdbcLeaksRepository implements LeaksRepository, LeakPositions {
         Line line = new Line(row.getLong("position_id"), row.getString("fen"), row.getString("opening"), steps);
         String usualSan = row.getString("usual_san");
         UsualMove usual = usualSan == null ? null
-                : new UsualMove(usualSan, row.getString("usual_uci"), row.getInt("usual_games"));
+                : new UsualMove(usualSan, row.getString("usual_uci"), row.getInt("usual_games"),
+                        row.getObject("usual_loss", Integer.class));
         return new Leak(row.getString("color"), line, row.getInt("games"), row.getDouble("points"),
                 row.getDouble("overall"), usual, row.getLong("game_id"));
     }

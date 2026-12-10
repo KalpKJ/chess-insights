@@ -58,8 +58,12 @@
               <td th:replace="~{fragments/tally :: score(${leak.score()}, ${leak.fewGames()})}"></td>
               <td class="num" th:text="|${#numbers.formatDecimal(leak.overallScore(), 1, 1)}%|">50.0%</td>
               <td class="num" th:text="${#numbers.formatDecimal(leak.cost(), 1, 1)}">4.0</td>
-              <td class="usual" th:if="${leak.usualMove() != null}"
-                  th:text="|${leak.usualMove().san()}, ${#numbers.formatInteger(leak.usualMove().games(), 1, 'COMMA')} of ${#numbers.formatInteger(leak.games(), 1, 'COMMA')}|">Nf3, 12 of 20</td>
+              <td th:if="${leak.usualMove() != null}">
+                <span class="usual"
+                      th:text="|${leak.usualMove().san()}, ${#numbers.formatInteger(leak.usualMove().games(), 1, 'COMMA')} of ${#numbers.formatInteger(leak.games(), 1, 'COMMA')}|">Nf3, 12 of 20</span>
+                <!--/* The engine's verdict (#29): no drill for a move that's already right. */-->
+                <span class="leak-note" th:if="${leak.usualMove().fine()}">Your move is fine here: the trouble comes later.</span>
+              </td>
               <td th:unless="${leak.usualMove() != null}">Every game ended here</td>
               <td class="leak-links">
                 <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Tree</a>

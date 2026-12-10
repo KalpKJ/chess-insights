@@ -68,6 +68,25 @@ class LeaksPageTest {
     }
 
     @Test
+    void saysWhenTheUsualMoveIsFineAndTheTroubleComesLater() throws Exception {
+        leaks.willReturn(new Leaks(1, List.of(
+                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, new UsualMove("Nf3", "g1f3", 12, 0), 42))));
+
+        mvc.perform(get("/players/Alice_Test/leaks"))
+                .andExpect(content().string(containsString("Your move is fine here: the trouble comes later.")));
+    }
+
+    @Test
+    void saysNothingOfTheKindWhenTheUsualMoveIsAMistakeOrNotYetJudged() throws Exception {
+        leaks.willReturn(new Leaks(2, List.of(
+                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, new UsualMove("Qh5", "d1h5", 12, 65), 42),
+                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, new UsualMove("Nf3", "g1f3", 12), 42))));
+
+        mvc.perform(get("/players/Alice_Test/leaks"))
+                .andExpect(content().string(not(containsString("the trouble comes later"))));
+    }
+
+    @Test
     void linksToTheOpeningTreeAndTheGames() throws Exception {
         mvc.perform(get("/players/Alice_Test/leaks"))
                 .andExpect(content().string(containsString("href=\"/players/Alice_Test/tree?color=white&amp;moves=e2e4,e7e5\"")))
