@@ -3,6 +3,7 @@ package io.github.kalpkj.chessinsights.insights;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -64,6 +65,23 @@ class JdbcLeaksRepositoryTest {
         assertThat(leak.score()).isCloseTo(20.0, within(0.001));
         assertThat(leak.overallScore()).isCloseTo(600.0 / 14, within(0.001));
         assertThat(leak.usualMove()).isEqualTo(new UsualMove("Nf3", "g1f3", 3));
+    }
+
+    @Test
+    void listsEveryImportedPlayersLeakPositionsWithTheirUsualMoves() {
+        // Alice as White: 1.e4 e5 costs 3 points (0 in 5), 1.d4 d5 costs 1
+        // (2 in 5), against 12 points in 20 overall. Bob, never imported,
+        // has leaks of his own as Black, which don't count.
+        games(5, alice, bob, "0-1", "1. e4 e5 2. Nf3");
+        games(2, alice, bob, "1-0", "1. d4 d5 2. c4");
+        games(3, alice, bob, "0-1", "1. d4 d5 2. Bf4");
+        games(10, alice, bob, "1-0", "1. c4");
+        new PositionResultsRefresher(jdbc).refresh();
+
+        List<LeakPosition> positions = new JdbcLeaksRepository(jdbc).everyLeak();
+
+        assertThat(positions).extracting(LeakPosition::usualUci).containsExactly("g1f3", "c1f4");
+        assertThat(positions.get(0).fen()).isEqualTo("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -");
     }
 
     @Test
