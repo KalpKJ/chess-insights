@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Test;
 class LeakTest {
 
     // 20 games, 6 points; usually 50%.
-    private static final Leak LEAK = new Leak("white", new Line(3, Line.START, null, List.of()), 20, 6.0, 0.5, null);
+    private static final Leak LEAK = new Leak("white", new Line(3, Line.START, null, List.of()), 20, 6.0, 0.5, null, 42);
 
     @Test
     void callsFewerThanTwentyGamesFewLikeEveryOtherScore() {
         Line start = new Line(3, Line.START, null, java.util.List.of());
 
-        assertThat(new Leak("white", start, Tally.FEW_GAMES - 1, 1.0, 0.5, null).fewGames()).isTrue();
-        assertThat(new Leak("white", start, Tally.FEW_GAMES, 1.0, 0.5, null).fewGames()).isFalse();
+        assertThat(new Leak("white", start, Tally.FEW_GAMES - 1, 1.0, 0.5, null, 42).fewGames()).isTrue();
+        assertThat(new Leak("white", start, Tally.FEW_GAMES, 1.0, 0.5, null, 42).fewGames()).isFalse();
     }
 
     @Test

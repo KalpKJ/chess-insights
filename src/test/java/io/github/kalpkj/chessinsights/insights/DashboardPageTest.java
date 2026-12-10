@@ -65,7 +65,7 @@ class DashboardPageTest {
                         new RatingPoint("blitz", LocalDate.parse("2026-11-14"), 1490)),
                 List.of());
         leaks.willReturn(new Leaks(7, List.of(
-                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, new UsualMove("Nf3", "g1f3", 12)))));
+                new Leak("white", AFTER_E4_E5, 20, 6.0, 0.5, new UsualMove("Nf3", "g1f3", 12), 42))));
     }
 
     // --- the dashboard (#25) ---
@@ -104,6 +104,12 @@ class DashboardPageTest {
                 .andExpect(content().string(containsString("All 7 leaks")));
 
         assertThat(leaks.askedLimit).isEqualTo(3);
+    }
+
+    @Test
+    void opensAGameAtEachTopLeaksPosition() throws Exception {
+        mvc.perform(get("/players/Alice_Test"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/games/42?ply=2\"")));
     }
 
     @Test

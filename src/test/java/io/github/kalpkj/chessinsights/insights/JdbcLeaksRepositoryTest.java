@@ -67,6 +67,23 @@ class JdbcLeaksRepositoryTest {
     }
 
     @Test
+    void namesTheNewestGameThatReachedTheLeakForItsReplay() {
+        games(4, alice, bob, "0-1", "1. e4 e5");
+        Map<String, Object> newest = TestData.aGame(alice, bob);
+        newest.put("result", "0-1");
+        newest.put("ended_at", java.time.OffsetDateTime.parse("2026-11-30T12:00:00Z"));
+        long newestId = data.insertGame(newest);
+        data.insertMoves(newestId, TestMoves.of("1. e4 e5"));
+        games(5, alice, bob, "1-0", "1. d4 d5");
+        new PositionResultsRefresher(jdbc).refresh();
+
+        Leak leak = repository.leaksOf("Alice_Test", 20).shown().get(0);
+
+        assertThat(leak.gameId()).isEqualTo(newestId);
+        assertThat(leak.ply()).isEqualTo(2);
+    }
+
+    @Test
     void putsTheMostCostlyFirst() {
         // Overall 12 points in 20. After 1.e4 e5: 0 in 5, costing 3 points.
         // After 1.d4 d5: 2 in 5, costing 1.
