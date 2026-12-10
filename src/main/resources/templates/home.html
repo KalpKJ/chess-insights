@@ -8,39 +8,44 @@
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(null, null)}"></header>
   <main class="page">
-    <h1>Chess Insights</h1>
+    <div class="page-head">
+      <h1>Chess Insights</h1>
+      <p class="lede">Your Chess.com games, read move by move: where you score well, where you leak points, and what to practise next.</p>
+    </div>
 
     <!-- th:block groups elements without adding one of its own to the page. -->
     <th:block th:if="${totals.games() > 0}">
       <p class="total"
          th:text="${totals.games() == 1 ? '1 game' : #numbers.formatInteger(totals.games(), 1, 'COMMA') + ' games'}">3,130 games</p>
-      <p>Latest game:
+      <p class="muted">Latest game:
         <span th:text="${#temporals.format(totals.latestEndedAt(), 'd MMMM yyyy')}">15 November 2026</span>.
         <a href="/import">Import more</a> from Chess.com.</p>
     </th:block>
-    <th:block th:unless="${#lists.isEmpty(players)}">
-      <h2>Imported players</h2>
+    <section class="panel" th:unless="${#lists.isEmpty(players)}" aria-labelledby="players-heading">
+      <h2 id="players-heading">Imported players</h2>
       <ul class="players">
         <li th:each="player : ${players}">
           <a th:href="@{/players/{username}(username=${player.username()})}" th:text="${player.username()}">Alice_Test</a>
           <span th:text="|${player.games() == 1 ? '1 game' : #numbers.formatInteger(player.games(), 1, 'COMMA') + ' games'}${player.latestEndedAt() == null ? '' : ', latest ' + #temporals.format(player.latestEndedAt(), 'd MMMM yyyy')}|">583 games, latest 15 November 2026</span>
         </li>
       </ul>
-    </th:block>
-    <p th:unless="${totals.games() > 0}">No games yet. <a href="/import">Import games</a> from Chess.com.</p>
-
-    <h2>The database</h2>
+    </section>
+    <p th:unless="${totals.games() > 0}">No games yet. <a class="button" href="/import">Import games</a> from Chess.com.</p>
 
     <!-- th:text replaces the placeholder text with a value from Java. -->
-    <dl class="facts">
-      <dt>Database</dt>
-      <dd th:text="${db.name()}">chess_insights</dd>
-      <dt>Server</dt>
-      <dd th:text="${db.version()}">PostgreSQL</dd>
-      <dt>Checked at</dt>
-      <dd th:text="${#temporals.format(db.checkedAt(), 'yyyy-MM-dd HH:mm:ss')}">2026-01-01 12:00:00</dd>
-    </dl>
+    <section class="quiet" aria-labelledby="db-heading">
+      <h2 id="db-heading">The database</h2>
+      <dl class="facts">
+        <dt>Database</dt>
+        <dd th:text="${db.name()}">chess_insights</dd>
+        <dt>Server</dt>
+        <dd th:text="${db.version()}">PostgreSQL</dd>
+        <dt>Checked at</dt>
+        <dd th:text="${#temporals.format(db.checkedAt(), 'yyyy-MM-dd HH:mm:ss')}">2026-01-01 12:00:00</dd>
+      </dl>
+    </section>
   </main>
 </body>
 </html>
