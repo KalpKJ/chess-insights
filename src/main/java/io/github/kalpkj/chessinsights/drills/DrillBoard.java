@@ -2,6 +2,8 @@ package io.github.kalpkj.chessinsights.drills;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import io.github.kalpkj.chessinsights.insights.BoardView;
 
@@ -22,10 +24,14 @@ public final class DrillBoard {
 
     private final List<Cell> cells;
     private final String selected;
+    private final String fen;
+    private final Map<String, List<String>> legal;
 
-    private DrillBoard(List<Cell> cells, String selected) {
+    private DrillBoard(List<Cell> cells, String selected, String fen, Map<String, List<String>> legal) {
         this.cells = cells;
         this.selected = selected;
+        this.fen = fen;
+        this.legal = legal;
     }
 
     /**
@@ -58,17 +64,18 @@ public final class DrillBoard {
         }
         String described = from == null ? null
                 : from.pieceName().substring(6) + " on " + from.name();  // "white knight" less "white "
-        return new DrillBoard(cells, described);
+        return new DrillBoard(cells, described, fen, Moves.legalTargets(fen));
     }
 
     /** The board once answered: after the move (a legal one), no buttons, and the move marked. */
     public static DrillBoard answered(String fen, String color, String uci) {
-        BoardView view = BoardView.of(Moves.after(fen, uci), color.equals("white"), uci);
+        String after = Moves.after(fen, uci);
+        BoardView view = BoardView.of(after, color.equals("white"), uci);
         List<Cell> cells = new ArrayList<>();
         for (BoardView.Square square : view.squares()) {
             cells.add(cell(square, null, false, square.lastMove()));
         }
-        return new DrillBoard(cells, null);
+        return new DrillBoard(cells, null, after, Map.of());
     }
 
     // A pawn reaching the last rank becomes a queen: almost always the move
@@ -92,6 +99,27 @@ public final class DrillBoard {
 
     public Cell cell(String name) {
         return cells.stream().filter(c -> c.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    /** The squares the answered move left and reached, "g8 f6", for the scripted board; else "". */
+    public String marked() {
+        return cells.stream().filter(Cell::marked).map(Cell::name).collect(Collectors.joining(" "));
+    }
+
+    /** The position shown, for the scripted board (drill.js). */
+    public String fen() {
+        return fen;
+    }
+
+    /**
+     * Where each piece can go, as JSON for the scripted board: {"g1":["f3","h3"]}.
+     * Empty once answered. Square names need no escaping.
+     */
+    public String legalJson() {
+        return legal.entrySet().stream()
+                .map(e -> "\"" + e.getKey() + "\":" + e.getValue().stream()
+                        .map(to -> "\"" + to + "\"").collect(Collectors.joining(",", "[", "]")))
+                .collect(Collectors.joining(",", "{", "}"));
     }
 
     /** The chosen piece in words, "knight on g1", or null if none is chosen. */

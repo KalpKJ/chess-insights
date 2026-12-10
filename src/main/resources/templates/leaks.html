@@ -11,7 +11,10 @@
   <header th:replace="~{fragments/layout :: header(${player.username()}, 'leaks')}"></header>
   <main class="page" th:with="name=${player.username()}">
     <h1>Leaks</h1>
-    <p th:text="|Positions where it was your move, reached in at least ${minGames} of your games, where you scored below your usual score with that colour. The cost is the points those games scored below your usual: 20 games at 30% instead of 50% cost 4 points.|">
+    <p class="lede">A leak is a position you reach often and score badly from: below your usual score with
+       that colour. The most costly come first. Replay a game to see where it went wrong, or practise a better
+       move under Drills.</p>
+    <p class="hint" th:text="|Positions where it was your move, reached in at least ${minGames} of your games, where you scored below your usual score with that colour. The cost is the points those games scored below your usual: 20 games at 30% instead of 50% cost 4 points.|">
       Positions where it was your move...
     </p>
 
@@ -66,9 +69,9 @@
               </td>
               <td th:unless="${leak.usualMove() != null}">Every game ended here</td>
               <td class="leak-links">
-                <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Tree</a>
-                <a th:href="@{/players/{username}/games(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Games</a>
-                <a th:href="@{/players/{username}/games/{id}(username=${name},id=${leak.gameId()},ply=${leak.ply()})}">Replay</a>
+                <a class="button secondary small" th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Tree</a>
+                <a class="button secondary small" th:href="@{/players/{username}/games(username=${name},color=${leak.color()},moves=${moves})} + ${filters.withoutColour().and()}">Games</a>
+                <a class="button small" th:href="@{/players/{username}/games/{id}(username=${name},id=${leak.gameId()},ply=${leak.ply()})}">Replay</a>
               </td>
             </tr>
           </tbody>

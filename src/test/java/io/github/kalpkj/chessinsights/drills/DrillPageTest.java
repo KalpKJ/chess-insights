@@ -97,6 +97,16 @@ class DrillPageTest {
     }
 
     @Test
+    void preparesTheDraggableBoardForTheScript() throws Exception {
+        mvc.perform(get("/players/Alice_Test/drills/7"))
+                .andExpect(content().string(containsString("data-fen=\"" + AFTER_E4_E5 + "\"")))
+                .andExpect(content().string(containsString("data-orientation=\"white\"")))
+                .andExpect(content().string(containsString("&quot;g1&quot;:[&quot;e2&quot;,&quot;f3&quot;,&quot;h3&quot;]")))
+                .andExpect(content().string(containsString("/js/vendor/gchessboard-1.4.0/index.es")))
+                .andExpect(content().string(containsString("/js/drill")));
+    }
+
+    @Test
     void afterAPieceIsChosenOffersWhereItCanGo() throws Exception {
         mvc.perform(get("/players/Alice_Test/drills/7").param("move", "g1"))
                 .andExpect(content().string(containsString("Moving the knight on g1")))

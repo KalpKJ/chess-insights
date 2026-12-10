@@ -79,4 +79,20 @@ class DrillBoardTest {
         assertThat(board.cell("f3").marked()).isTrue();
         assertThat(board.cell("e2").marked()).isFalse();
     }
+
+    @Test
+    void givesTheScriptedBoardThePositionAndWhereEachPieceCanGo() {
+        DrillBoard board = DrillBoard.choosing(START, "white", null);
+
+        assertThat(board.fen()).isEqualTo(START);
+        assertThat(board.legalJson()).startsWith("{").contains("\"g1\":[\"f3\",\"h3\"]");
+    }
+
+    @Test
+    void givesTheScriptedBoardThePositionAfterAnAnswer() {
+        DrillBoard board = DrillBoard.answered(START, "white", "g1f3");
+
+        assertThat(board.fen()).startsWith("rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b");
+        assertThat(board.legalJson()).isEqualTo("{}");
+    }
 }

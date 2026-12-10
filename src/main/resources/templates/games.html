@@ -11,6 +11,8 @@
   <header th:replace="~{fragments/layout :: header(${player.username()}, 'games')}"></header>
   <main class="page" th:with="name=${player.username()}">
     <h1 th:text="${#lists.isEmpty(line.steps())} ? 'Your games' : |Your games after ${line.text()}|">Your games after 1. e4 e5</h1>
+    <p class="lede">Your games, newest first. Open one to replay it: Stockfish marks each move as best, an
+       inaccuracy, a mistake or a blunder.</p>
     <form th:replace="~{fragments/filters :: bar(@{/players/{username}/games(username=${name})}, ${filters}, ${keep}, false, true)}"></form>
 
     <!--/* Everything the filters change; htmx swaps just this part. */-->
@@ -19,7 +21,7 @@
     <p>
       <span th:text="|As ${#strings.capitalize(color)}.|">As White.</span>
       <span th:if="${line.opening() != null}" th:text="|${line.opening()}.|">King's Pawn Game.</span>
-      <a th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.moves()})} + ${filters.and()}">See it in the opening tree</a>
+      <a class="button secondary small" th:href="@{/players/{username}/tree(username=${name},color=${color},moves=${line.moves()})} + ${filters.and()}">See it in the opening tree</a>
     </p>
 
     <p th:if="${#lists.isEmpty(list.games())}" th:text="${filters.any()} ? 'None of your games with this colour and these filters reached this position.' : 'None of your games with this colour reached this position.'">None of your games with this colour reached this position.</p>
@@ -47,7 +49,7 @@
               <td th:text="${#strings.capitalize(game.timeClass())}">Blitz</td>
               <td th:text="${game.opponent()}">bob_test</td>
               <td class="num" th:text="${#numbers.formatInteger(game.opponentRating(), 1, 'COMMA')}">1,480</td>
-              <td th:text="${#strings.capitalize(game.outcome())}">Loss</td>
+              <td th:class="|outcome ${game.outcome()}|" th:text="${#strings.capitalize(game.outcome())}">Loss</td>
               <td>
                 <a th:if="${game.linkable()}" th:href="${game.url()}">On Chess.com</a>
               </td>

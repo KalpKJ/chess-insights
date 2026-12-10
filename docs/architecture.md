@@ -68,6 +68,7 @@ flowchart TB
         importJobs["ImportJobs<br/>(runs imports in the background, keeps their progress)"]
         importS["GameImportService"]
         analyser["LeakAnalyser<br/>(analyses leaks in the background)"]
+        reviewer["GameReviewer<br/>(reviews a game when it's opened)"]
         cardMaker["CardMaker<br/>(a card for each leak whose usual move is a mistake)"]
         drillS["DrillScheduler"]:::planned
     end
@@ -88,6 +89,7 @@ flowchart TB
         refresher["PositionResultsRefresher"]
         drillR["CardRepository<br/>JdbcCardRepository"]
         drillPagesR["DrillRepository<br/>JdbcDrillRepository"]
+        reviewsR["GameReviews<br/>JdbcGameReviews"]
     end
 
     client["ChessComClient<br/>(interface)<br/>HttpChessComClient"]
@@ -133,6 +135,9 @@ flowchart TB
     analyser --> engine
     engine --> stockfish
     analyser -- "LeaksAnalysed (event)" --> cardMaker
+    gameC -- "GameOpened (event)" --> reviewer
+    reviewer --> reviewsR
+    reviewer --> engine
     cardMaker --> leaksR
     cardMaker --> drillR
     drillsC --> playersR
@@ -156,6 +161,7 @@ flowchart TB
     analysisR --> db
     drillR --> db
     drillPagesR --> db
+    reviewsR --> db
     client --> chesscom
     pgn --> chesslib
 

@@ -44,7 +44,8 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Leaks](../scripts/queries/leaks.sql) | #23, #27, #29 | 31 ms (28–45) | the saved `position_results` view's `any` rows, found by the `position_results_by_games` index (V16); then two `LATERAL` lookups for each of the 20 leaks shown, and the usual move's loss from `move_losses` (V18) by key lookups |
 | [Leaks, filtered](../scripts/queries/leaks-filtered.sql) | #27, #29 | 35 ms (31–41) | blitz: that time control's rows of the view, against the blitz score |
 | Dashboard (#25): results + 90 days of ratings + top 3 leaks | #25 | about 46 ms together | three of the queries above (9 + 9 + 28 ms), each with the filters it can use |
-| [Replay a game](../scripts/queries/replay-game.sql) | #26 | 3.6 ms | one game's moves (the script also finds the latest game first) by the primary key `(game_id, ply)`, each joined to its move and position by primary key |
+| [Replay a game](../scripts/queries/replay-game.sql) | #26, #29 | 4.5 ms (3.7–13) | one game's moves by the primary key `(game_id, ply)`, each joined to its move and position by primary key, and to the evaluations of the positions before and after it (V20) by theirs |
+| [Positions to review](../scripts/queries/positions-to-review.sql) | #29 | 5.7 ms (4.9–16) | one game's positions by `(game_id, ply)`, less those in `position_evaluations` |
 | [Every leak position](../scripts/queries/every-leak-position.sql) | #80, #29: what the engine analyses and what gets a card | 42 ms (37–57) | the saved `position_results` view's `any` rows for every imported player; one `LATERAL` usual-move lookup per leak (268) by `one_row_per_move` and `game_moves_move_id`, then its loss from `move_losses`. Runs in the background after an import, not on a page |
 | [A player's drill cards](../scripts/queries/drill-cards-of-a-player.sql) | #29 | 2.2 ms | the whole `drill_cards` table (79 rows) |
 | [A player's cards, for the Drills page](../scripts/queries/drills-of-a-player.sql) | #29 | 18 ms (16–28) | `drill_cards` (79 rows), then the leaks page's two `LATERAL` lookups (newest game and its line) and the usual move with its score, once per card |
@@ -218,6 +219,15 @@ into the query. Now each leak reads a few rows by their keys
 
 Both versions of the view agree: 79 usual moves lose more than 30 centipawns, 189 don't, and
 the app made 79 cards (32 as White, 47 as Black).
+
+## Reviewing a game with Stockfish (#29 follow-up)
+
+Opening a game asks Stockfish for the best move in each of its positions,
+12 half-moves deep, on the analysis thread. The first game reviewed, 80
+moves, took **1.3 s** for its 81 positions. A position is evaluated once,
+whatever game reaches it, so the next game of the same player needed only
+34 new positions: the openings were done already. The page asks every 3
+seconds whether the review is done, and reloads itself when it is.
 
 ## Whole pages, and why their timings jump (#28)
 

@@ -60,6 +60,43 @@ class JdbcGameReplayRepositoryTest {
     }
 
     @Test
+    void bringsEachMovesEvaluationsBeforeAndAfterOnceReviewed() {
+        long id = game(bob, alice, "0-1", "1. e4 e5");
+        evaluated("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", "d2d4", "d4", 35, null);
+        evaluated("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -", "c7c5", "c5", -30, null);
+
+        Replay replay = repository.replay("Alice_Test", id).orElseThrow();
+
+        ReplayMove e4 = replay.moves().get(0);
+        assertThat(e4.before()).isEqualTo(35);
+        assertThat(e4.after()).isEqualTo(-30);
+        assertThat(e4.bestSan()).isEqualTo("d4");
+        assertThat(e4.quality()).isEqualTo(MoveQuality.GOOD);
+        assertThat(replay.moves().get(1).quality()).isNull();  // the position after e5 isn't reviewed
+    }
+
+    @Test
+    void countsTheEndOfAGameAsAMate() {
+        long id = game(bob, alice, "0-1", "1. f3 e5 2. g4 Qh4#");
+        jdbc.update("""
+                INSERT INTO position_evaluations (position_id, engine, depth, evaluated_at)
+                SELECT id, 'Stockfish 19', 12, now() FROM positions
+                WHERE fen = 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq -'
+                """);
+
+        ReplayMove mate = repository.replay("Alice_Test", id).orElseThrow().moves().get(3);
+
+        assertThat(mate.after()).isEqualTo(-100_000);
+    }
+
+    private void evaluated(String fen, String uci, String san, Integer centipawns, Integer mate) {
+        jdbc.update("""
+                INSERT INTO position_evaluations (position_id, engine, depth, best_uci, best_san, centipawns, mate, evaluated_at)
+                SELECT id, 'Stockfish 19', 12, ?, ?, ?, ?, now() FROM positions WHERE fen = ?
+                """, uci, san, centipawns, mate, fen);
+    }
+
+    @Test
     void findsNothingForAGameThePlayerDidNotPlay() {
         long carol = data.insertPlayer("carol_test");
         long id = game(bob, carol, "1-0", "1. e4");

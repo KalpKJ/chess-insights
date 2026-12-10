@@ -29,6 +29,18 @@
   --shadow: rgb(0 0 0 / 0.07);
   --mark-light: oklch(0.91 0.045 80); /* the logo's four squares: wood */
   --mark-dark: oklch(0.58 0.1 60);
+  /* How good a move was (#29 follow-up): a tint behind, strong ink on it. */
+  --best-ink: oklch(0.42 0.1 160);
+  --best-bg: oklch(0.93 0.05 160);
+  --inaccuracy-ink: oklch(0.45 0.1 85);
+  --inaccuracy-bg: oklch(0.94 0.07 95);
+  --mistake-ink: oklch(0.47 0.13 55);
+  --mistake-bg: oklch(0.93 0.06 60);
+  --blunder-ink: oklch(0.45 0.16 25);
+  --blunder-bg: oklch(0.92 0.05 25);
+  /* Text for a good or bad result: --won and --lost darkened to read on white. */
+  --up-ink: oklch(0.45 0.11 150);
+  --down-ink: oklch(0.48 0.15 30);
 
   /* The replay board's wood, kept until the board's own stylesheet
      declares it (#84, part 1). */
@@ -71,6 +83,16 @@
     --shadow: rgb(0 0 0 / 0.35);
     --mark-light: oklch(0.86 0.05 80);
     --mark-dark: oklch(0.6 0.1 60);
+    --best-ink: oklch(0.85 0.1 160);
+    --best-bg: oklch(0.32 0.06 160);
+    --inaccuracy-ink: oklch(0.9 0.1 95);
+    --inaccuracy-bg: oklch(0.33 0.06 90);
+    --mistake-ink: oklch(0.86 0.1 60);
+    --mistake-bg: oklch(0.33 0.07 55);
+    --blunder-ink: oklch(0.85 0.09 25);
+    --blunder-bg: oklch(0.33 0.09 25);
+    --up-ink: oklch(0.8 0.11 155);
+    --down-ink: oklch(0.77 0.12 30);
   }
 }
 
@@ -832,10 +854,6 @@ details summary {
   white-space: nowrap;
 }
 
-.leak-links a + a {
-  margin-left: 0.75rem;
-}
-
 /* ---------- Motion, only for those who want it ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -844,4 +862,28 @@ details summary {
   *::after {
     transition: none !important;
   }
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A score well above or below even, and a game's result: green up, red
+   down. The number or word says it too, so colour is never the only sign. */
+.score-up,
+.outcome.win { color: var(--up-ink); font-weight: 600; }
+.score-down,
+.outcome.loss { color: var(--down-ink); font-weight: 600; }
+
+.leak-links .button + .button {
+  margin-left: 0.4rem;
 }

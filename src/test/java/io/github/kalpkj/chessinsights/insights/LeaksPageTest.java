@@ -87,6 +87,19 @@ class LeaksPageTest {
     }
 
     @Test
+    void explainsWhatALeakIsAndOffersButtonsToFollowOne() throws Exception {
+        mvc.perform(get("/players/Alice_Test/leaks"))
+                .andExpect(content().string(containsString("A leak is a position you reach often and score badly from")))
+                .andExpect(content().string(containsString("<a class=\"button small\" href=\"/players/Alice_Test/games/42?ply=2\">Replay</a>")));
+    }
+
+    @Test
+    void coloursAScoreWellBelowEven() throws Exception {
+        mvc.perform(get("/players/Alice_Test/leaks"))
+                .andExpect(content().string(containsString("class=\"num score-down\"")));
+    }
+
+    @Test
     void linksToTheOpeningTreeAndTheGames() throws Exception {
         mvc.perform(get("/players/Alice_Test/leaks"))
                 .andExpect(content().string(containsString("href=\"/players/Alice_Test/tree?color=white&amp;moves=e2e4,e7e5\"")))

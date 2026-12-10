@@ -1,5 +1,11 @@
 package io.github.kalpkj.chessinsights.drills;
 
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
@@ -15,6 +21,21 @@ final class Moves {
             return false;
         }
         return board(fen).legalMoves().stream().map(Move::toString).anyMatch(uci::equals);
+    }
+
+    /**
+     * Where each piece of the side to move can go: "g1" to ["f3", "h3"]. A
+     * promotion counts once (the board makes it a queen). Sorted, so pages
+     * and tests see the same order.
+     */
+    static Map<String, List<String>> legalTargets(String fen) {
+        Map<String, TreeSet<String>> targets = new TreeMap<>();
+        for (Move move : board(fen).legalMoves()) {
+            String uci = move.toString();
+            targets.computeIfAbsent(uci.substring(0, 2), from -> new TreeSet<>()).add(uci.substring(2, 4));
+        }
+        return targets.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey,
+                entry -> List.copyOf(entry.getValue()), (a, b) -> a, TreeMap::new));
     }
 
     /** The position after a legal move, as a FEN. */

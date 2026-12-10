@@ -7,6 +7,10 @@
   <link rel="stylesheet" th:href="@{/css/app.css}">
   <link rel="stylesheet" th:href="@{/css/replay.css}">
   <link rel="stylesheet" th:href="@{/css/drill.css}">
+  <!--/* The draggable board (gchessboard) and the script that sets it up.
+         Without them, the button board below works on its own. */-->
+  <script type="module" th:src="@{/js/vendor/gchessboard-1.4.0/index.es.js}"></script>
+  <script type="module" th:src="@{/js/drill.js}"></script>
 </head>
 <body>
   <header th:replace="~{fragments/layout :: header(${player.username()}, 'drills')}"></header>
@@ -23,7 +27,7 @@
 
     <div class="replay-body">
       <figure class="board-figure">
-        <div class="drill-frame">
+        <div class="drill-frame" th:attr="data-fen=${board.fen()},data-orientation=${drill.color()},data-legal=${board.legalJson()},data-marked=${board.marked()},data-here=${here}">
           <!--/* Answering: a form of 64 buttons, each submitting one "move"
                  (DrillBoard says which). A button that does nothing yet is
                  disabled, so Tab skips it but a screen reader still reads it. */-->
@@ -60,14 +64,14 @@
       <div class="drill-side">
         <th:block th:if="${answer == null}">
           <p class="prompt"><strong th:text="|${side} to play.|">White to play.</strong>
-             What’s the better move here? Choose a piece, then its square.</p>
+             What’s the better move here? Drag a piece, or click it and then its square.</p>
           <p th:if="${illegal}" class="drill-error" role="alert">That isn’t a legal move here. Try another.</p>
           <p th:if="${board.selected() != null}" th:text="|Moving the ${board.selected()}: choose its square, or another piece.|">
             Moving the knight on g1: choose its square, or another piece.</p>
         </th:block>
 
         <th:block th:unless="${answer == null}">
-          <h2 th:class="|verdict ${answer.right() ? 'right' : 'wrong'}|"
+          <h2 id="verdict" tabindex="-1" th:class="|verdict ${answer.right() ? 'right' : 'wrong'}|"
               th:text="${answer.right()} ? |Right: ${answer.san()} is one of the best moves here.| : |Not this time: ${answer.san()} isn’t one of the best moves here.|">
             Right: Nf3 is one of the best moves here.</h2>
           <dl class="answer-facts">

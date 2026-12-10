@@ -129,3 +129,14 @@
     transition: none;
   }
 }
+
+/* Once drill.js has put the draggable board in, the button board steps aside. */
+.drill-frame.enhanced > :not(g-chess-board) {
+  display: none;
+}
+
+/* Focus moves here after an answer arrives, for screen readers; the heading
+   isn't a control, so no ring. */
+.verdict:focus {
+  outline: none;
+}

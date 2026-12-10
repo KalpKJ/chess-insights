@@ -48,6 +48,16 @@ The pieces drawn on every board (#84).
 - Files: `src/main/resources/static/pieces/fantasy/`, unchanged; checksums in
   that folder's `README.md`
 
+## gchessboard
+
+The chess board on the drill and replay pages, when JavaScript runs.
+
+- Source: <https://github.com/mganjoo/gchessboard>, version 1.4.0, from the npm registry
+- Licence: [MIT](https://github.com/mganjoo/gchessboard/blob/main/LICENSE)
+- Copyright: Milind Ganjoo
+- Files: `src/main/resources/static/js/vendor/gchessboard-1.4.0/`, unchanged; checksums in
+  its `README.md`
+
 ## Stockfish (used, not included)
 
 The chess engine that finds the better move for each leak (#80). It is **not**
