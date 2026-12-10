@@ -232,21 +232,8 @@ g-chess-board {
   --move-target-marker-color-dark-square: var(--board-dot);
   --coords-font-family: var(--font);
   --coords-font-size: clamp(0.55rem, 1.6vw, 0.75rem);
-  --piece-padding: 0%;
 }
 
-g-chess-board::part(piece-wk) { background-image: url(../pieces/fantasy/wK.svg); }
-g-chess-board::part(piece-wq) { background-image: url(../pieces/fantasy/wQ.svg); }
-g-chess-board::part(piece-wr) { background-image: url(../pieces/fantasy/wR.svg); }
-g-chess-board::part(piece-wb) { background-image: url(../pieces/fantasy/wB.svg); }
-g-chess-board::part(piece-wn) { background-image: url(../pieces/fantasy/wN.svg); }
-g-chess-board::part(piece-wp) { background-image: url(../pieces/fantasy/wP.svg); }
-g-chess-board::part(piece-bk) { background-image: url(../pieces/fantasy/bK.svg); }
-g-chess-board::part(piece-bq) { background-image: url(../pieces/fantasy/bQ.svg); }
-g-chess-board::part(piece-br) { background-image: url(../pieces/fantasy/bR.svg); }
-g-chess-board::part(piece-bb) { background-image: url(../pieces/fantasy/bB.svg); }
-g-chess-board::part(piece-bn) { background-image: url(../pieces/fantasy/bN.svg); }
-g-chess-board::part(piece-bp) { background-image: url(../pieces/fantasy/bP.svg); }
 
 .board-mark {
   width: 100%;

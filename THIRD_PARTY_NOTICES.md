@@ -37,16 +37,16 @@ Downloaded by Maven from Maven Central under their own licences (mostly
 Apache 2.0, the PostgreSQL driver under the BSD-2-Clause licence). See each
 library's entry in `pom.xml`.
 
-## Fantasy chess pieces
+## Cburnett chess pieces
 
-The pieces drawn on every board (#84).
+The pieces drawn on every board: gchessboard's own set, also saved as files
+for the server-drawn board.
 
-- Source: <https://github.com/maurimo/chess-art>, as published in Lichess's
-  repository at commit `5b44d719ec5913dd62aa965f4b8d21e60a00c2c1`
-- Licence: [MIT](https://github.com/maurimo/chess-art/blob/main/LICENSE)
-- Copyright: Maurizio Monge
-- Files: `src/main/resources/static/pieces/fantasy/`, unchanged; checksums in
-  that folder's `README.md`
+- Source: [User:Cburnett](https://commons.wikimedia.org/wiki/User:Cburnett) on
+  Wikimedia Commons, as adapted (SVGO) and bundled in gchessboard 1.4.0
+- Licence: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Files: `src/main/resources/static/pieces/cburnett/`, unchanged from the bundle;
+  checksums in that folder's `README.md`. The bundle itself carries them too.
 
 ## gchessboard
 
