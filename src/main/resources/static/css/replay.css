@@ -9,6 +9,10 @@
   --board-move-light: #e2d27a;
   --board-move-dark: #bf9a3e;
   --board-shadow: rgb(0 0 0 / 0.18);
+  --board-mark: rgb(236 200 60 / 0.5);   /* the last move's squares */
+  --board-dot: rgb(40 30 15 / 0.45);     /* where a chosen piece can go */
+  --board-hover-light: #f6ead0;
+  --board-hover-dark: #b9844f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -95,4 +99,49 @@
 .move-list [aria-current] {
   font-weight: 700;
   background: var(--accent-soft);
+}
+
+/* The scripted board (gchessboard, #29 follow-up), on the drill and replay
+   pages: the same wood, pieces and marks as the server-drawn board. */
+g-chess-board {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px var(--board-shadow), 0 6px 8px var(--board-shadow);
+  --square-color-light: var(--board-light);
+  --square-color-dark: var(--board-dark);
+  --square-color-light-hover: var(--board-hover-light);
+  --square-color-dark-hover: var(--board-hover-dark);
+  --square-color-light-active: var(--board-move-light);
+  --square-color-dark-active: var(--board-move-dark);
+  --outline-color-light-active: var(--board-move-light);
+  --outline-color-dark-active: var(--board-move-dark);
+  --outline-color-focus: var(--focus);
+  --inner-border-color: var(--board-dark);
+  --move-target-marker-color-light-square: var(--board-dot);
+  --move-target-marker-color-dark-square: var(--board-dot);
+  --coords-font-family: var(--font);
+  --coords-font-size: clamp(0.55rem, 1.6vw, 0.75rem);
+  --piece-padding: 0%;
+}
+
+g-chess-board::part(piece-wk) { background-image: url(../pieces/fantasy/wK.svg); }
+g-chess-board::part(piece-wq) { background-image: url(../pieces/fantasy/wQ.svg); }
+g-chess-board::part(piece-wr) { background-image: url(../pieces/fantasy/wR.svg); }
+g-chess-board::part(piece-wb) { background-image: url(../pieces/fantasy/wB.svg); }
+g-chess-board::part(piece-wn) { background-image: url(../pieces/fantasy/wN.svg); }
+g-chess-board::part(piece-wp) { background-image: url(../pieces/fantasy/wP.svg); }
+g-chess-board::part(piece-bk) { background-image: url(../pieces/fantasy/bK.svg); }
+g-chess-board::part(piece-bq) { background-image: url(../pieces/fantasy/bQ.svg); }
+g-chess-board::part(piece-br) { background-image: url(../pieces/fantasy/bR.svg); }
+g-chess-board::part(piece-bb) { background-image: url(../pieces/fantasy/bB.svg); }
+g-chess-board::part(piece-bn) { background-image: url(../pieces/fantasy/bN.svg); }
+g-chess-board::part(piece-bp) { background-image: url(../pieces/fantasy/bP.svg); }
+
+.board-mark {
+  width: 100%;
+  height: 100%;
+  background: var(--board-mark);
 }

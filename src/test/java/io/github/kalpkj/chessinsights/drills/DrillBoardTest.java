@@ -92,7 +92,7 @@ class DrillBoardTest {
     void givesTheScriptedBoardThePositionAfterAnAnswer() {
         DrillBoard board = DrillBoard.answered(START, "white", "g1f3");
 
-        assertThat(board.fen()).startsWith("rnbqkb1r/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b");
+        assertThat(board.fen()).startsWith("rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b");
         assertThat(board.legalJson()).isEqualTo("{}");
     }
 }
