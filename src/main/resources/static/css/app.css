@@ -816,10 +816,15 @@ details summary {
   color: var(--muted);
 }
 
-.leak-opening {
+.leak-opening,
+.leak-note {
   display: block;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.leak-note {
+  max-width: 16rem;
 }
 
 .leak-links,
