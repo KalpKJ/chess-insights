@@ -87,9 +87,9 @@ boolean right = yours != null && yours.rank() != null
         && best.evaluation().asCentipawns() - yours.evaluation().asCentipawns() <= MISTAKE_CENTIPAWNS;
 ```
 
-Why both? Stockfish's third choice can be much worse than its first (say
-+0.45, +0.15 and −0.60). "In the top 3" alone would accept a
-real mistake.
+Why both? Stockfish's third choice can be much worse than its first: say
+its three were worth +0.45, +0.15 and −0.60. "In the top 3" alone would
+accept a real mistake.
 
 A move Stockfish never looked at has no evaluation. The page says it's
 "not among Stockfish's top 3" rather than inventing a number: asking the
