@@ -26,6 +26,8 @@ An issue is done when:
 - the code follows the rules below;
 - the lesson, README or architecture diagram is updated if the change
   affects them;
+- a new or changed page fits a 375 px wide screen without sideways
+  scrolling, and scores 100 for accessibility in Lighthouse;
 - no secrets were committed;
 - the pull request is reviewed and merged.
 

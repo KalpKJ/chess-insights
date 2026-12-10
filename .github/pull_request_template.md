@@ -14,5 +14,6 @@ Closes #
 - [ ] All tests pass on CI
 - [ ] Follows CONTRIBUTING.md: small commits, one job per class, SQL only in repositories
 - [ ] Lesson, README or architecture diagram updated if this changes them
+- [ ] A new or changed page: fits 375 px, Lighthouse accessibility 100
 - [ ] No secrets committed
 - [ ] Reviewed
