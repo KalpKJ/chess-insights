@@ -8,10 +8,9 @@
   <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'tree')}"></header>
   <main class="page" th:with="name=${player.username()}, other=${color == 'white' ? 'black' : 'white'},
                               mine=${line.whiteToMove() == (color == 'white')}">
-    <p><a href="/">Chess Insights</a> ›
-       <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
     <h1>Opening tree</h1>
 
     <form th:replace="~{fragments/filters :: bar(@{/players/{username}/tree(username=${name})}, ${filters}, ${keep}, false, true)}"></form>

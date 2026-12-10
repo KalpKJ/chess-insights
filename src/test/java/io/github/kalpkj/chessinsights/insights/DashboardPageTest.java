@@ -71,6 +71,22 @@ class DashboardPageTest {
     // --- the dashboard (#25) ---
 
     @Test
+    void spellsOutWinsDrawsAndLossesBesideTheBar() throws Exception {
+        // The bar is drawn for the eye; the words carry the numbers (#84).
+        mvc.perform(get("/players/Alice_Test"))
+                .andExpect(content().string(containsString("11 won, 2 drawn, 7 lost")))
+                .andExpect(content().string(containsString("class=\"wdl\" aria-hidden=\"true\"")));
+    }
+
+    @Test
+    void navigatesBetweenThePlayersPagesMarkingThisOne() throws Exception {
+        mvc.perform(get("/players/Alice_Test"))
+                .andExpect(content().string(containsString("<nav class=\"player-nav\" aria-label=\"Alice_Test’s pages\"")))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test\" aria-current=\"page\"")))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/games\"")));
+    }
+
+    @Test
     void showsTheScoreAsWhiteAndAsBlack() throws Exception {
         // White: 20 games, 11 won, 2 drawn: 60.0%. Black: 5 games, 1 won: 20.0%, few games.
         mvc.perform(get("/players/Alice_Test"))

@@ -7,9 +7,8 @@
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'games')}"></header>
   <main class="page">
-    <p><a href="/">Chess Insights</a> ›
-       <a th:href="@{/players/{username}(username=${player.username()})}" th:text="${player.username()}">Alice_Test</a></p>
     <h1>No such game</h1>
     <p th:text="|${player.username()} didn’t play a game with that number, or it was never imported.|">
       Alice didn’t play a game with that number.</p>

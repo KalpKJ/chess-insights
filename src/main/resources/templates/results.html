@@ -8,9 +8,8 @@
   <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'results')}"></header>
   <main class="page">
-    <p><a href="/">Chess Insights</a> ›
-       <a th:href="@{/players/{username}(username=${player.username()})}" th:text="${player.username()}">Alice_Test</a></p>
     <h1>Results by colour and time control</h1>
     <p>Score counts a win as 1 and a draw as ½. Won, drawn and lost are rounded so each row adds up to 100%.</p>
 

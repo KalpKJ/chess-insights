@@ -8,20 +8,21 @@
   <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
-  <main class="page" th:with="name=${player.username()}">
-    <p><a href="/">Chess Insights</a></p>
-    <h1 th:text="${name}">Alice_Test</h1>
-
-    <p class="total" th:text="${player.games() == 1 ? '1 game' : #numbers.formatInteger(player.games(), 1, 'COMMA') + ' games'}">3,130 games</p>
-
-    <dl class="facts">
-      <dt>Latest game</dt>
-      <dd th:text="${player.latestEndedAt() == null ? 'none yet' : #temporals.format(player.latestEndedAt(), 'd MMMM yyyy')}">15 November 2026</dd>
-      <dt>First imported</dt>
-      <dd th:text="${#temporals.format(player.firstImportedAt(), 'd MMMM yyyy')}">30 November 2026</dd>
-      <dt>Last imported</dt>
-      <dd th:text="${#temporals.format(player.lastImportedAt(), 'd MMMM yyyy')}">2 December 2026</dd>
-    </dl>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'dashboard')}"></header>
+  <main class="page page-wide" th:with="name=${player.username()}">
+    <div class="page-head">
+      <h1 th:text="${name}">Alice_Test</h1>
+      <p class="lede">
+        <strong th:text="${player.games() == 1 ? '1 game' : #numbers.formatInteger(player.games(), 1, 'COMMA') + ' games'}">3,130 games</strong><th:block
+          th:if="${player.latestEndedAt() != null}">, the latest on
+          <span th:text="${#temporals.format(player.latestEndedAt(), 'd MMMM yyyy')}">15 November 2026</span></th:block>.
+      </p>
+      <p class="head-actions"><a class="button secondary small" href="/import">Import newer games</a></p>
+      <dl class="facts-inline">
+        <div><dt>First imported</dt> <dd th:text="${#temporals.format(player.firstImportedAt(), 'd MMMM yyyy')}">30 November 2026</dd></div>
+        <div><dt>Last imported</dt> <dd th:text="${#temporals.format(player.lastImportedAt(), 'd MMMM yyyy')}">2 December 2026</dd></div>
+      </dl>
+    </div>
 
     <form th:replace="~{fragments/filters :: bar(@{/players/{username}(username=${name})}, ${filters}, null, true, true)}"></form>
 
@@ -29,65 +30,62 @@
     <div id="results" class="dashboard">
       <p th:replace="~{fragments/filters :: showing(${filters})}"></p>
 
-      <!--/* Results: the score with each colour, across time controls. */-->
-      <section class="card">
-        <h2>Results</h2>
+      <!--/* Results: the score with each colour, across time controls. The
+             bar shows won, drawn and lost for the eye; the sentence under it
+             says the same in words, so nothing depends on the colours. */-->
+      <section class="panel results-panel" aria-labelledby="results-heading">
+        <h2 id="results-heading">Results</h2>
         <p th:if="${#lists.isEmpty(scores)}"
            th:text="${filters.any()} ? 'No games match these filters.' : 'No games yet.'">No games yet.</p>
-        <dl class="scores" th:unless="${#lists.isEmpty(scores)}">
-          <th:block th:each="s : ${scores}">
-            <dt th:text="|As ${#strings.capitalize(s.color())}|">As White</dt>
-            <dd>
-              <span th:text="${s.games() == 1 ? '1 game' : #numbers.formatInteger(s.games(), 1, 'COMMA') + ' games'}">20 games</span>,
-              score <span th:classappend="${s.fewGames()} ? 'few'" th:text="|${#numbers.formatDecimal(s.score(), 1, 1)}%|">60.0%</span>
+        <div class="colour-scores" th:unless="${#lists.isEmpty(scores)}">
+          <div class="colour-score" th:each="s : ${scores}" th:with="shares=${s.percentages()}">
+            <p class="colour-line">
+              <span class="colour-name" th:text="|As ${#strings.capitalize(s.color())}|">As White</span>
+              <span class="muted" th:text="${s.games() == 1 ? '1 game' : #numbers.formatInteger(s.games(), 1, 'COMMA') + ' games'}">20 games</span>
+            </p>
+            <p class="score-big">
+              <span th:classappend="${s.fewGames()} ? 'few'" th:text="|${#numbers.formatDecimal(s.score(), 1, 1)}%|">60.0%</span>
               <span th:if="${s.fewGames()}" class="few-label">few games</span>
-            </dd>
-          </th:block>
-        </dl>
-        <p><a th:href="@{/players/{username}/results(username=${name})} + ${filters.query()}">All results</a></p>
+            </p>
+            <div class="wdl" aria-hidden="true">
+              <span class="won" th:style="|width: ${shares[0]}%|"></span><span class="drawn" th:style="|width: ${shares[1]}%|"></span><span class="lost" th:style="|width: ${shares[2]}%|"></span>
+            </div>
+            <p class="wdl-words" th:text="|${#numbers.formatInteger(s.wins(), 1, 'COMMA')} won, ${#numbers.formatInteger(s.draws(), 1, 'COMMA')} drawn, ${#numbers.formatInteger(s.losses(), 1, 'COMMA')} lost|">11 won, 2 drawn, 7 lost</p>
+          </div>
+        </div>
+        <p class="panel-foot"><a th:href="@{/players/{username}/results(username=${name})} + ${filters.query()}">All results</a></p>
       </section>
 
       <!--/* Rating: one small trend per time control, described in words too. */-->
-      <section class="card">
-        <h2 th:text="${filters.from() == null and filters.to() == null} ? |Rating, last ${trendDays} days| : 'Rating, chosen days'">Rating, last 90 days</h2>
+      <section class="panel rating-panel-small" aria-labelledby="rating-heading">
+        <h2 id="rating-heading" th:text="${filters.from() == null and filters.to() == null} ? |Rating, last ${trendDays} days| : 'Rating, chosen days'">Rating, last 90 days</h2>
         <p th:if="${#lists.isEmpty(trends)}">No games in these days.</p>
         <figure class="trend" th:each="t : ${trends}">
           <svg th:attr="viewBox=${t.viewBox()},aria-label=${t.describe()}" role="img" class="sparkline"
-               width="160" height="40">
+               width="160" height="40" preserveAspectRatio="none">
             <polyline th:points="${t.points()}" fill="none"/>
           </svg>
           <figcaption th:text="${t.describe()}">Blitz: from 1,523 to 1,490, down 33</figcaption>
         </figure>
-        <p><a th:href="@{/players/{username}/ratings(username=${name})} + ${filters.query()}">Rating over time</a></p>
+        <p class="panel-foot"><a th:href="@{/players/{username}/ratings(username=${name})} + ${filters.query()}">Rating over time</a></p>
       </section>
 
       <!--/* Leaks: the most costly few. Dates don't apply (see the leaks page). */-->
-      <section class="card">
-        <h2>Top leaks</h2>
+      <section class="panel leaks-panel" aria-labelledby="leaks-heading">
+        <h2 id="leaks-heading">Top leaks</h2>
         <p th:if="${#lists.isEmpty(leaks.shown())}">No leaks: nowhere you reach often do you score below your usual.</p>
         <ol class="top-leaks" th:unless="${#lists.isEmpty(leaks.shown())}">
           <li th:each="leak : ${leaks.shown()}">
-            <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${leak.line().moves()})} + ${filters.withoutColour().and()}"
+            <a class="leak-line" th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${leak.line().moves()})} + ${filters.withoutColour().and()}"
                th:text="${leak.line().text()}">1. e4 e5</a>
-            <span th:text="|as ${#strings.capitalize(leak.color())}, costing ${#numbers.formatDecimal(leak.cost(), 1, 1)} points|">as White, costing 4.0 points</span>
-            (<a th:href="@{/players/{username}/games/{id}(username=${name},id=${leak.gameId()},ply=${leak.ply()})}">replay a game</a>)
+            <span class="muted" th:text="|as ${#strings.capitalize(leak.color())}, costing ${#numbers.formatDecimal(leak.cost(), 1, 1)} points|">as White, costing 4.0 points</span>
+            <a class="button small secondary" th:href="@{/players/{username}/games/{id}(username=${name},id=${leak.gameId()},ply=${leak.ply()})}">Replay a game</a>
           </li>
         </ol>
-        <p><a th:href="@{/players/{username}/leaks(username=${name})} + ${filters.query()}"
+        <p class="panel-foot"><a th:href="@{/players/{username}/leaks(username=${name})} + ${filters.query()}"
               th:text="|All ${#numbers.formatInteger(leaks.total(), 1, 'COMMA')} leaks|">All 268 leaks</a></p>
       </section>
-
-      <!--/* The other insight pages. */-->
-      <section class="card">
-        <h2>Explore</h2>
-        <ul>
-          <li><a th:href="@{/players/{username}/openings(username=${name})} + ${filters.query()}">Results by opening</a></li>
-          <li><a th:href="@{/players/{username}/tree(username=${name})} + ${filters.query()}">Opening tree</a></li>
-        </ul>
-      </section>
     </div>
-
-    <p><a href="/import">Import again</a> to add newer games.</p>
   </main>
 </body>
 </html>

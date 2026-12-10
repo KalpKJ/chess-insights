@@ -34,8 +34,8 @@
       <label>From <input type="date" name="from" th:value="${filters.from()}"></label>
       <label>To <input type="date" name="to" th:value="${filters.to()}"></label>
     </th:block>
-    <button type="submit">Apply</button>
-    <a th:if="${filters.any()}" th:href="${action}">Clear filters</a>
+    <button class="button" type="submit">Apply</button>
+    <a class="clear-filters" th:if="${filters.any()}" th:href="${action}">Clear filters</a>
   </form>
 
   <!--/* Says which filters are on, inside #results so it changes with them. */-->

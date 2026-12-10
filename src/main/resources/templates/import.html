@@ -10,8 +10,8 @@
   <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(null, null)}"></header>
   <main class="page">
-    <p><a href="/">Chess Insights</a></p>
     <h1>Import games</h1>
     <p>Type a Chess.com username to copy that player’s games into the database.
        Games stored before are recognised, so importing again only adds new ones.</p>
@@ -23,7 +23,7 @@
       <div class="import-row">
         <input id="username" name="username" type="text" required maxlength="25"
                autocomplete="off" spellcheck="false" th:value="${username}">
-        <button type="submit">Import</button>
+        <button class="button" type="submit">Import</button>
       </div>
       <p class="hint">A long history can take a few minutes. It carries on if you leave this page; come back to see how it went.</p>
     </form>

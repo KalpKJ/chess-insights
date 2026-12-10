@@ -8,9 +8,8 @@
   <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'ratings')}"></header>
   <main class="page">
-    <p><a href="/">Chess Insights</a> ›
-       <a th:href="@{/players/{username}(username=${player.username()})}" th:text="${player.username()}">Alice_Test</a></p>
     <h1>Rating over time</h1>
     <p>One point per day you played: your rating after your last game of the day.
        Point at a day to see its rating.</p>
