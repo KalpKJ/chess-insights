@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jdbc.test.autoconfigure.JdbcTest;
@@ -50,21 +52,21 @@ class AnalysesSchemaTest {
         assertThat(jdbc.queryForObject("SELECT rank FROM analysed_moves", Integer.class)).isNull();
     }
 
-    @Test
-    void refusesBothCentipawnsAndAMateOrNeither() {
-        assertThatThrownBy(() -> move("g1f3", "Nf3", 1, 20, 3)).isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> move("g1f3", "Nf3", 1, null, null)).isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    @Test
-    void refusesMateInNothing() {
-        assertThatThrownBy(() -> move("g1f3", "Nf3", 1, null, 0)).isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    @Test
-    void refusesRanksOutsideOneToThree() {
-        assertThatThrownBy(() -> move("g1f3", "Nf3", 0, 20, null)).isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> move("g1f3", "Nf3", 4, 20, null)).isInstanceOf(DataIntegrityViolationException.class);
+    // One broken rule per run: once PostgreSQL refuses a statement, it
+    // refuses everything else in that transaction too.
+    @ParameterizedTest(name = "{0} {1} rank {2}, cp {3}, mate {4}")
+    @CsvSource(nullValues = "null", value = {
+            "g1f3, Nf3,    1, 20,   3",    // both centipawns and a mate
+            "g1f3, Nf3,    1, null, null", // neither
+            "g1f3, Nf3,    1, null, 0",    // mate in nothing
+            "g1f3, Nf3,    0, 20,   null", // rank below 1
+            "g1f3, Nf3,    4, 20,   null", // rank above 3
+            "Nf3,  Nf3,    1, 20,   null", // SAN where UCI belongs
+            "g1f3, g1f3,   1, 20,   null", // UCI where SAN belongs
+    })
+    void refusesAMoveThatBreaksARule(String uci, String san, Integer rank, Integer centipawns, Integer mate) {
+        assertThatThrownBy(() -> move(uci, san, rank, centipawns, mate))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
@@ -72,12 +74,6 @@ class AnalysesSchemaTest {
         move("g1f3", "Nf3", 1, 20, null);
 
         assertThatThrownBy(() -> move("b1c3", "Nc3", 1, 10, null)).isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    @Test
-    void refusesMovesThatArentUciAndSan() {
-        assertThatThrownBy(() -> move("Nf3", "Nf3", 1, 20, null)).isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> move("g1f3", "g1f3", 1, 20, null)).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
