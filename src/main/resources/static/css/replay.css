@@ -1,0 +1,69 @@
+/* The replay page (#26). Its own file, so it's loaded only where it's used. */
+
+.replay-body {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 44rem) {
+  .replay-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.board-figure {
+  margin: 0;
+}
+
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.square.light { fill: var(--board-light, #ece3d0); }
+.square.dark { fill: var(--board-dark, #b08c64); }
+.square.last-move { fill: var(--board-move, #d9c46a); }
+
+.piece {
+  font-size: 38px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.piece.white {
+  fill: #fdfcf8;
+  stroke: #1d1b18;
+  stroke-width: 1;
+}
+
+.piece.black {
+  fill: #1d1b18;
+}
+
+.coord {
+  font-size: 11px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--muted);
+}
+
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.move-list {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.2rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.move-list [aria-current] {
+  font-weight: 700;
+}

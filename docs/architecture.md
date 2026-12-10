@@ -55,6 +55,7 @@ flowchart TB
         openingsC["OpeningsController<br/>+ OpeningTable"]
         treeC["OpeningTreeController"]
         leaksC["LeaksController"]
+        gameC["GameController<br/>+ BoardView"]
         notImported["PlayerNotImportedHandler<br/>(one 404 for every player page)"]
         drillsC["DrillsController"]:::planned
     end
@@ -76,6 +77,7 @@ flowchart TB
         treeR["OpeningTreeRepository<br/>JdbcOpeningTreeRepository"]
         leaksR["LeaksRepository<br/>JdbcLeaksRepository"]
         gamesListR["GamesRepository<br/>JdbcGamesRepository"]
+        replayR["GameReplayRepository<br/>JdbcGameReplayRepository"]
         refresher["PositionResultsRefresher"]
         drillR["DrillRepository"]:::planned
     end
@@ -112,6 +114,8 @@ flowchart TB
     gamesC --> playersR
     gamesC --> treeR
     gamesC --> gamesListR
+    gameC --> playersR
+    gameC --> replayR
     importS -- "GamesImported (event)" --> refresher
     drillsC -.-> drillS
     drillS -.-> drillR
@@ -126,6 +130,7 @@ flowchart TB
     treeR --> db
     leaksR --> db
     gamesListR --> db
+    replayR --> db
     refresher --> db
     drillR -.-> db
     client --> chesscom

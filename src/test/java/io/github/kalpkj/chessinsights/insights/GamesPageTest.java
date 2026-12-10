@@ -49,7 +49,7 @@ class GamesPageTest {
                 Instant.parse("2026-11-30T12:00:00Z"), Instant.parse("2026-12-02T12:00:00Z")));
         tree.willReturn(Optional.of(AFTER_E4_E5), List.of());
         games.willReturn(new GamesList(120, List.of(
-                new GameSummary("https://www.chess.com/game/live/2", Instant.parse("2026-10-03T10:00:00Z"),
+                new GameSummary(2, 2, "https://www.chess.com/game/live/2", Instant.parse("2026-10-03T10:00:00Z"),
                         "blitz", "bob_test", 1480, "loss"))));
     }
 
@@ -69,6 +69,12 @@ class GamesPageTest {
     }
 
     @Test
+    void linksEachGameToItsReplayAtThePosition() throws Exception {
+        mvc.perform(get("/players/Alice_Test/games").param("moves", "e2e4,e7e5"))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/games/2?ply=2\"")));
+    }
+
+    @Test
     void saysHowManyGamesThereAreInAll() throws Exception {
         mvc.perform(get("/players/Alice_Test/games").param("moves", "e2e4,e7e5"))
                 .andExpect(content().string(containsString("The 1 most recent of 120 games")));
@@ -83,7 +89,7 @@ class GamesPageTest {
     @Test
     void linksOnlyToChessComGames() throws Exception {
         games.willReturn(new GamesList(1, List.of(
-                new GameSummary("javascript:alert(1)", Instant.parse("2026-10-03T10:00:00Z"),
+                new GameSummary(3, 2, "javascript:alert(1)", Instant.parse("2026-10-03T10:00:00Z"),
                         "blitz", "bob_test", 1480, "win"))));
 
         mvc.perform(get("/players/Alice_Test/games").param("moves", "e2e4,e7e5"))

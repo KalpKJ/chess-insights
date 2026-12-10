@@ -55,11 +55,29 @@ class JdbcGamesRepositoryTest {
         GamesList list = repository.gamesReaching("Alice_Test", "white", afterE4E5(), 50);
 
         assertThat(list.total()).isEqualTo(2);
-        assertThat(list.games()).containsExactly(
-                new GameSummary("https://www.chess.com/game/live/2", Instant.parse("2026-10-03T10:00:00Z"),
+        assertThat(list.games()).usingRecursiveFieldByFieldElementComparatorIgnoringFields("id").containsExactly(
+                new GameSummary(0, 2, "https://www.chess.com/game/live/2", Instant.parse("2026-10-03T10:00:00Z"),
                         "blitz", "bob_test", 1480, "loss"),
-                new GameSummary("https://www.chess.com/game/live/1", Instant.parse("2026-10-01T10:00:00Z"),
+                new GameSummary(0, 2, "https://www.chess.com/game/live/1", Instant.parse("2026-10-01T10:00:00Z"),
                         "blitz", "bob_test", 1480, "win"));
+    }
+
+    @Test
+    void givesEachGameItsIdForTheReplayLink() {
+        long id = game(alice, bob, "1-0", "1. e4 e5", "2026-10-01T10:00:00Z", "https://www.chess.com/game/live/1");
+
+        assertThat(repository.gamesReaching("Alice_Test", "white", afterE4E5(), 50).games())
+                .extracting(GameSummary::id).containsExactly(id);
+    }
+
+    @Test
+    void givesTheMoveAtWhichEachGameReachedThePosition() {
+        // The knights go out and back first: the position after 1.e4 e5 comes at ply 6.
+        game(alice, bob, "1-0", "1. Nf3 Nf6 2. Ng1 Ng8 3. e4 e5", "2026-10-01T10:00:00Z",
+                "https://www.chess.com/game/live/1");
+
+        assertThat(repository.gamesReaching("Alice_Test", "white", afterE4E5(), 50).games())
+                .extracting(GameSummary::ply).containsExactly(6);
     }
 
     @Test
@@ -114,11 +132,13 @@ class JdbcGamesRepositoryTest {
         return tree.line(List.of("e2e4", "e7e5")).orElseThrow().positionId();
     }
 
-    private void game(long white, long black, String result, String moves, String endedAt, String url) {
+    private long game(long white, long black, String result, String moves, String endedAt, String url) {
         Map<String, Object> game = TestData.aGame(white, black);
         game.put("result", result);
         game.put("ended_at", OffsetDateTime.parse(endedAt));
         game.put("url", url);
-        data.insertMoves(data.insertGame(game), TestMoves.of(moves));
+        long id = data.insertGame(game);
+        data.insertMoves(id, TestMoves.of(moves));
+        return id;
     }
 }

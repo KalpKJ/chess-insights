@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${game.white()} v ${game.black()} · Chess Insights|">bob v alice · Chess Insights</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/replay.css">
+  <script src="/js/replay.js" defer></script>
+</head>
+<body>
+  <main class="page replay" th:with="name=${player.username()},
+        base=@{/players/{username}/games/{id}(username=${player.username()},id=${game.id()})},
+        flipped=${flip} ? '&flip=true' : ''">
+    <p><a href="/">Chess Insights</a> ›
+       <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
+    <h1 th:text="|${game.white()} v ${game.black()}|">bob_test v Alice_Test</h1>
+
+    <dl class="facts">
+      <dt>White</dt>
+      <dd th:text="|${game.white()} (${#numbers.formatInteger(game.whiteRating(), 1, 'COMMA')})|">bob_test (1,500)</dd>
+      <dt>Black</dt>
+      <dd th:text="|${game.black()} (${#numbers.formatInteger(game.blackRating(), 1, 'COMMA')})|">Alice_Test (1,480)</dd>
+      <dt>Result</dt>
+      <dd th:text="|${#strings.capitalize(game.outcome())} for ${name}, ${game.result()} by ${#strings.replace(game.endedBy(), '_', ' ')}|">Win for Alice_Test, 0-1 by resignation</dd>
+      <dt>Played</dt>
+      <dd th:text="|${#strings.capitalize(game.timeClass())}, ${#temporals.format(game.endedAt(), 'd MMMM yyyy')}|">Blitz, 2 October 2026</dd>
+    </dl>
+
+    <div class="replay-body">
+      <figure class="board-figure">
+        <!--/* The board, drawn by the server (BoardView). role="img" and the
+               description below tell a screen reader whose move it is and what
+               was just played; the pieces themselves are decoration to it. */-->
+        <svg class="board" role="img" th:attr="viewBox=|-16 0 ${board.size() + 16} ${board.size() + 16}|,aria-label=${description}">
+          <th:block th:each="s : ${board.squares()}">
+            <rect th:data-square="${s.name()}" th:class="|square ${s.light() ? 'light' : 'dark'}${s.lastMove() ? ' last-move' : ''}|"
+                  th:x="${s.x()}" th:y="${s.y()}" th:width="${board.squareSize()}" th:height="${board.squareSize()}"/>
+            <text th:if="${s.piece() != null}" th:class="|piece ${s.whitePiece() ? 'white' : 'black'}|"
+                  th:x="${s.cx()}" th:y="${s.cy()}" aria-hidden="true" th:text="${s.piece()}">♟</text>
+          </th:block>
+          <text th:each="f, at : ${board.files()}" class="coord" aria-hidden="true"
+                th:x="${at.index * board.squareSize() + board.squareSize() / 2}" th:y="${board.size() + 12}" th:text="${f}">a</text>
+          <text th:each="r, at : ${board.ranks()}" class="coord" aria-hidden="true"
+                x="-8" th:y="${at.index * board.squareSize() + board.squareSize() / 2}" th:text="${r}">8</text>
+        </svg>
+        <figcaption role="status" th:text="${description}">The starting position. White to move.</figcaption>
+      </figure>
+
+      <div class="replay-side">
+        <!--/* Plain links: each one is the address of a position. data-key says
+               which arrow key follows it (replay.js). */-->
+        <nav class="replay-controls" aria-label="Step through the game">
+          <a th:if="${ply > 0}" th:href="${base} + '?ply=0' + ${flipped}" data-key="first">First</a>
+          <a th:if="${ply > 0}" th:href="${base} + '?ply=' + ${ply - 1} + ${flipped}" data-key="prev">Previous</a>
+          <a th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${ply + 1} + ${flipped}" data-key="next">Next</a>
+          <a th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${game.lastPly()} + ${flipped}" data-key="last">Last</a>
+        </nav>
+        <p class="hint">Or use the ← and → keys (Home and End for the first and last move).</p>
+        <p>
+          <a th:href="${base} + '?ply=' + ${ply} + ${flip ? '' : '&flip=true'}">Flip the board</a>
+          <th:block th:if="${game.linkable()}"> · <a th:href="${game.url()}">On Chess.com</a></th:block>
+        </p>
+
+        <h2>Moves</h2>
+        <ol class="move-list">
+          <li th:each="m : ${game.moves()}" th:class="${m.ply() % 2 == 1} ? 'white-move' : 'black-move'">
+            <span th:if="${m.ply() == ply}" aria-current="step" th:text="${m.label()}">e5</span>
+            <a th:unless="${m.ply() == ply}" th:href="${base} + '?ply=' + ${m.ply()} + ${flipped}" th:text="${m.label()}">1. e4</a>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
