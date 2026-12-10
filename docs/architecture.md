@@ -48,7 +48,7 @@ flowchart TB
     subgraph web ["Web layer: URLs, forms, templates"]
         homeC["HomeController"]
         importC["ImportController"]
-        playerC["PlayerController"]
+        playerC["DashboardController<br/>(the player page)"]
         gamesC["GamesController"]
         resultsC["ResultsController"]
         ratingsC["RatingsController<br/>+ RatingChart"]
@@ -92,6 +92,9 @@ flowchart TB
     homeC --> totalsR
     homeC --> playersR
     playerC --> playersR
+    playerC --> resultsR
+    playerC --> ratingsR
+    playerC --> leaksR
     importC --> importJobs
     importJobs -- "GameImporter, on a background thread" --> importS
     importS --> client
