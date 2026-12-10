@@ -8,9 +8,8 @@
   <script th:src="@{/js/htmx.min.js}" defer></script>
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'leaks')}"></header>
   <main class="page" th:with="name=${player.username()}">
-    <p><a href="/">Chess Insights</a> ›
-       <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
     <h1>Leaks</h1>
     <p th:text="|Positions where it was your move, reached in at least ${minGames} of your games, where you scored below your usual score with that colour. The cost is the points those games scored below your usual: 20 games at 30% instead of 50% cost 4 points.|">
       Positions where it was your move...
@@ -59,7 +58,7 @@
               <td th:replace="~{fragments/tally :: score(${leak.score()}, ${leak.fewGames()})}"></td>
               <td class="num" th:text="|${#numbers.formatDecimal(leak.overallScore(), 1, 1)}%|">50.0%</td>
               <td class="num" th:text="${#numbers.formatDecimal(leak.cost(), 1, 1)}">4.0</td>
-              <td th:if="${leak.usualMove() != null}"
+              <td class="usual" th:if="${leak.usualMove() != null}"
                   th:text="|${leak.usualMove().san()}, ${#numbers.formatInteger(leak.usualMove().games(), 1, 'COMMA')} of ${#numbers.formatInteger(leak.games(), 1, 'COMMA')}|">Nf3, 12 of 20</td>
               <td th:unless="${leak.usualMove() != null}">Every game ended here</td>
               <td class="leak-links">

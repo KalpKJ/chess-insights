@@ -1,52 +1,258 @@
-/* Colours and fonts in one place (#28): nothing below names a colour or a
-   font, only these. Contrast, light: ink 15.5:1 on paper, muted 5.1:1,
-   error 6.8:1 (text needs 4.5:1); the chart line 3.7:1 (lines need 3:1). */
+/* Chess Insights' look (#84): a calm study room at night, the wooden board
+   under a lamp. Every colour and font is a variable here (#28); nothing
+   below names one. Dark is the favourite; light is its daytime twin.
+
+   Colours are OKLCH: lightness, chroma (how colourful), hue. One accent,
+   brass, like lamp light on a fitting, marks actions and the current page;
+   everything else is warm-tinted neutral. */
 :root {
   color-scheme: light dark; /* the browser's own controls follow the theme */
-  --paper: #f6f3ec;
-  --surface: #ffffff; /* text boxes */
-  --ink: #1d1b18;
-  --muted: #6b665d;
-  --rule: #ddd6c8;
-  --error: #9b2c1f;
-  --series-1: #257de0; /* chart line */
-  --focus: var(--ink);
-  /* The board keeps its wood in both themes; pieces stay white and black. */
-  --board-light: #ece3d0;
-  --board-dark: #b08c64;
-  --board-move: #d9c46a;
+
+  /* Light. Contrast on --bg: ink 14:1, muted 6.6:1, accent 6.1:1,
+     error 6.9:1 (text needs 4.5:1). */
+  --bg: oklch(0.975 0.003 70);
+  --surface: oklch(1 0 0);            /* panels, the filter bar, tables */
+  --surface-2: oklch(0.955 0.005 70); /* fields, hovered rows */
+  --ink: oklch(0.24 0.012 60);
+  --muted: oklch(0.47 0.014 60);
+  --rule: oklch(0.89 0.007 70);
+  --accent: oklch(0.5 0.105 62);
+  --accent-hover: oklch(0.45 0.1 62);
+  --on-accent: oklch(0.99 0.003 70);  /* text on an accent button */
+  --accent-soft: oklch(0.94 0.03 75); /* the current page's tab */
+  --error: oklch(0.5 0.16 30);
+  --series-1: oklch(0.52 0.11 62);    /* chart lines */
+  --won: oklch(0.6 0.1 150);
+  --drawn: oklch(0.78 0.01 70);
+  --lost: oklch(0.58 0.14 30);
+  --focus: var(--accent);
+  --shadow: rgb(0 0 0 / 0.07);
+  --mark-light: oklch(0.91 0.045 80); /* the logo's four squares: wood */
+  --mark-dark: oklch(0.58 0.1 60);
+
+  /* The replay board's wood, kept until the board's own stylesheet
+     declares it (#84, part 1). */
+  --board-light: #f0e0bc;
+  --board-dark: #a97440;
+  --board-move: #e2d27a;
   --piece-white: #fdfcf8;
   --piece-black: #1d1b18;
-  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* One family for everything you read and click; a book serif for page
+     titles, like the heading of a chess annotation. Both are already on the
+     computer: nothing is downloaded. */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+
+  --radius: 8px;
+  --radius-panel: 12px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Dark, when the browser asks for it. Its own colours, not the light ones
-   inverted. Contrast on paper: ink 14.4:1, muted 7.0:1, error 7.3:1, the
-   chart line 7.6:1. */
+/* Dark: its own values, not light inverted. Contrast on --bg: ink 14.6:1,
+   muted 8.3:1, accent 10:1, error 8.3:1. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #191816;
-    --surface: #24221f;
-    --ink: #ece7dd;
-    --muted: #a8a296;
-    --rule: #3a3731;
-    --error: #f08a7e;
-    --series-1: #6aaef5;
+    --bg: oklch(0.175 0.007 60);
+    --surface: oklch(0.215 0.009 60);
+    --surface-2: oklch(0.26 0.011 60);
+    --ink: oklch(0.93 0.01 80);
+    --muted: oklch(0.74 0.014 75);
+    --rule: oklch(0.31 0.012 60);
+    --accent: oklch(0.8 0.115 78);
+    --accent-hover: oklch(0.86 0.1 80);
+    --on-accent: oklch(0.2 0.02 60);
+    --accent-soft: oklch(0.3 0.045 75);
+    --error: oklch(0.76 0.13 30);
+    --series-1: oklch(0.8 0.115 78);
+    --won: oklch(0.72 0.11 155);
+    --drawn: oklch(0.52 0.01 70);
+    --lost: oklch(0.65 0.14 30);
+    --shadow: rgb(0 0 0 / 0.35);
+    --mark-light: oklch(0.86 0.05 80);
+    --mark-dark: oklch(0.6 0.1 60);
   }
+}
+
+/* ---------- Base ---------- */
+
+html,
+body {
+  overflow-x: clip; /* nothing may push the page sideways on a phone */
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-.page {
-  max-width: 44rem;
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.25rem;
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.375rem;
+  margin: 2rem 0 0.75rem;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 150ms ease;
+}
+
+a:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* Every control shows where the keyboard is (#28), at once, never animated. */
+a:focus-visible,
+input:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- The header every page shares ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.site-header-inner {
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 4rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.brand-mark {
+  flex: none;
+  border-radius: 4px;
+}
+
+.brand-mark .light { fill: var(--mark-light); }
+.brand-mark .dark { fill: var(--mark-dark); }
+
+.header-action {
+  margin-left: auto;
+}
+
+/* A player's pages, as a row of tabs that wraps on a phone. */
+.player-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.player-nav a {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.player-nav a:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.player-nav a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
+/* ---------- Page layout ---------- */
+
+.page {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+/* Running text keeps a readable line length even on a wide page. */
+.page > p,
+.page-head .lede {
+  max-width: 70ch;
+}
+
+.page-head {
+  margin-bottom: 1.5rem;
+}
+
+.lede {
+  font-size: 1.125rem;
+  margin: 0 0 0.75rem;
+}
+
+.head-actions {
+  margin: 0 0 1rem;
+}
+
+.facts-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.facts-inline div {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.facts-inline dd {
+  margin: 0;
+  color: var(--ink);
 }
 
 .facts {
@@ -66,54 +272,143 @@ body {
   overflow-wrap: anywhere;
 }
 
-a {
-  color: inherit;
-  text-underline-offset: 0.2em;
+/* A panel: a surface a step above the page, for a group that belongs together. */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  padding: 1.25rem 1.5rem;
 }
 
-/* Every control shows where the keyboard is (#28). */
-a:focus-visible,
-input:focus-visible,
-button:focus-visible,
-select:focus-visible,
-summary:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+.panel h2 {
+  margin-top: 0;
+}
+
+.panel-foot {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+}
+
+/* Background facts, set back from the page's own content. */
+.quiet {
+  margin-top: 3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.quiet h2 {
+  font-size: 1rem;
+}
+
+/* ---------- Buttons ---------- */
+
+/* One button, wherever it appears: a <button> or a link that acts like one.
+   Pressing it shrinks it a touch, so it feels heard. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out);
+}
+
+.button:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* The quieter kind: for actions beside the main one. */
+.button.secondary {
+  background: var(--surface);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+
+.button.secondary:hover {
+  background: var(--surface-2);
+  border-color: var(--muted);
+}
+
+.button.small {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* ---------- Fields ---------- */
+
+input[type="text"],
+input[type="date"],
+select {
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background-color: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  transition: border-color 150ms ease;
+}
+
+input[type="text"]:hover,
+input[type="date"]:hover,
+select:hover {
+  border-color: var(--muted);
+}
+
+/* A select draws its own small arrow, two gradients meeting at a point, so
+   it matches the theme in every browser. */
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.1rem) 52%,
+    calc(100% - 0.8rem) 52%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
 }
 
 /* The import form: a label, then the box and the button on one row. */
 .import-form label {
   display: block;
   font-weight: 600;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.4rem;
 }
 
 .import-row {
   display: flex;
   gap: 0.5rem;
+  max-width: 32rem;
 }
 
 .import-row input {
   flex: 1;
   min-width: 0;
-  font: inherit;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--muted);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.import-row button {
-  font: inherit;
-  font-weight: 600;
-  padding: 0.5rem 1.25rem;
-  border: 0;
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--paper);
-  cursor: pointer;
 }
 
 .hint {
@@ -130,12 +425,289 @@ summary:focus-visible,
   color: var(--error);
 }
 
+/* ---------- The filter bar (#27) ---------- */
+
+/* Labelled fields on a panel of their own: a row on a wide screen, two by
+   two on a phone. */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.filters select,
+.filters input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.clear-filters {
+  align-self: center;
+  justify-self: start;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.filters-showing {
+  font-weight: 600;
+}
+
+/* ---------- Tables of numbers ---------- */
+
+/* On a narrow screen a table scrolls sideways inside its panel rather than
+   squashing; the page itself never does. */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.results {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums; /* digits of equal width line up in columns */
+}
+
+.results th,
+.results td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.results tbody tr:last-child th,
+.results tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.results thead th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--surface-2);
+}
+
+.results tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.results tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.results .num {
+  text-align: right;
+}
+
+/* A score from few games (#65): faded, and labelled in words. */
+.results .few,
+.few {
+  color: var(--muted);
+}
+
+/* On its own line under the score, so a narrow cell never splits it. */
+.few-label {
+  display: block;
+  font-size: 0.8em;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.few-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- The dashboard (#25) ---------- */
+
+/* Results and rating side by side on a wide screen, the leaks below them
+   across the width; one column on a phone. */
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 56rem) {
+  .dashboard {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .dashboard > .filters-showing,
+  .dashboard > .leaks-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+.colour-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1.25rem 2rem;
+}
+
+.colour-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+}
+
+.colour-name {
+  font-weight: 600;
+}
+
+.score-big {
+  margin: 0.15rem 0 0.6rem;
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Won, drawn and lost as one bar. A thin gap of the panel's own colour
+   separates the parts. The words below carry the numbers. */
+.wdl {
+  display: flex;
+  gap: 2px;
+  height: 0.6rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.wdl .won { background: var(--won); }
+.wdl .drawn { background: var(--drawn); }
+.wdl .lost { background: var(--lost); }
+
+.wdl-words {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend {
+  margin: 0 0 1rem;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+}
+
+.sparkline polyline {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke; /* stays 2px however wide the line is stretched */
+}
+
+.trend figcaption {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.top-leaks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: leak;
+}
+
+.top-leaks li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "n line action"
+    "n meta action";
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--rule);
+  counter-increment: leak;
+}
+
+.top-leaks li:first-child {
+  border-top: 0;
+}
+
+/* The leak's place in the list, in the display face: the list is an order. */
+.top-leaks li::before {
+  content: counter(leak);
+  grid-area: n;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+
+.leak-line {
+  grid-area: line;
+  font-weight: 600;
+}
+
+.top-leaks .muted {
+  grid-area: meta;
+  font-size: 0.9rem;
+}
+
+.top-leaks .button {
+  grid-area: action;
+}
+
+/* ---------- Home and import ---------- */
+
 /* The home page's game count, set large: it's the page's main fact. */
 .total {
+  font-family: var(--font-display);
   font-size: 2.5rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   margin: 1.5rem 0 0.25rem;
+}
+
+.players {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.players li {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.players li:first-child {
+  border-top: 0;
+}
+
+.players a {
+  font-weight: 600;
+}
+
+.players span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 /* Each failed game: its link, then the reason on the line below. */
@@ -156,48 +728,15 @@ summary:focus-visible,
   color: var(--muted);
 }
 
-/* The home page's imported players: the name, then its games on the line below. */
-.players {
-  padding-left: 1.25rem;
-}
-
-.players li + li {
-  margin-top: 0.5rem;
-}
-
-.players span {
-  display: block;
-  color: var(--muted);
-}
-
-/* Tables of numbers: scroll sideways on a narrow screen rather than squash. */
-.table-wrap {
-  overflow-x: auto;
-}
-
-.results {
+/* Import progress (#52). */
+.import-progress progress {
   width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums; /* digits of equal width line up in columns */
+  max-width: 28rem;
+  accent-color: var(--accent);
 }
 
-.results th,
-.results td {
-  padding: 0.4rem 0.6rem;
-  border-bottom: 1px solid var(--rule);
-  text-align: left;
-}
+/* ---------- Rating over time ---------- */
 
-.results thead th {
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.results .num {
-  text-align: right;
-}
-
-/* Rating over time: one panel per time control. */
 .rating-panel + .rating-panel {
   margin-top: 2.5rem;
 }
@@ -258,7 +797,9 @@ details summary {
   color: var(--muted);
 }
 
-/* Opening tree: the moves so far, as a row of steps that wraps. */
+/* ---------- Opening tree and leaks ---------- */
+
+/* The moves so far, as a row of steps that wraps. */
 .tree-path {
   display: flex;
   flex-wrap: wrap;
@@ -267,20 +808,22 @@ details summary {
 }
 
 .tree-path [aria-current] {
-  font-weight: 600;
+  font-weight: 650;
+  color: var(--accent);
 }
 
 .tree-opening {
   color: var(--muted);
 }
 
-/* Leaks: the opening's name under the moves, and two links side by side. */
 .leak-opening {
   display: block;
   color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.leak-links {
+.leak-links,
+.leaks .usual {
   white-space: nowrap;
 }
 
@@ -288,99 +831,12 @@ details summary {
   margin-left: 0.75rem;
 }
 
-/* A score from few games (#65): faded, and labelled in words. --muted on
-   --paper is 5.1:1 contrast (AA needs 4.5:1), so it stays readable. */
-.results .few {
-  color: var(--muted);
-}
+/* ---------- Motion, only for those who want it ---------- */
 
-/* On its own line under the score, so a narrow cell never splits it. */
-.few-label {
-  display: block;
-  font-size: 0.8em;
-  white-space: nowrap;
-}
-
-.few-note {
-  color: var(--muted);
-}
-
-/* Import progress (#52). */
-.import-progress progress {
-  width: 100%;
-  max-width: 28rem;
-  accent-color: var(--series-1);
-}
-
-/* The filter bar (#27): labelled fields in a row that wraps on a phone. */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: end;
-  margin: 1rem 0;
-}
-
-.filters label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  font-size: 0.9em;
-  color: var(--muted);
-}
-
-.filters select,
-.filters input {
-  font: inherit;
-  color: var(--ink);
-}
-
-.filters-showing {
-  font-weight: 600;
-}
-
-/* The dashboard (#25): cards side by side on a wide screen, one column on a phone. */
-.dashboard {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem 1.5rem;
-  align-items: start;
-}
-
-.dashboard > .filters-showing {
-  grid-column: 1 / -1;
-}
-
-.card h2 {
-  margin-top: 0;
-}
-
-.scores dd {
-  margin: 0 0 0.5rem;
-}
-
-.trend {
-  margin: 0 0 0.75rem;
-}
-
-.sparkline {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-.sparkline polyline {
-  fill: none;
-  stroke: var(--series-1);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-.trend figcaption {
-  font-size: 0.9em;
-  color: var(--muted);
-}
-
-.top-leaks li {
-  margin-bottom: 0.4rem;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }

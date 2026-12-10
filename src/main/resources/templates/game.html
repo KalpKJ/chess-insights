@@ -9,11 +9,10 @@
   <script th:src="@{/js/replay.js}" defer></script>
 </head>
 <body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'games')}"></header>
   <main class="page replay" th:with="name=${player.username()},
         base=@{/players/{username}/games/{id}(username=${player.username()},id=${game.id()})},
         flipped=${flip} ? '&flip=true' : ''">
-    <p><a href="/">Chess Insights</a> ›
-       <a th:href="@{/players/{username}(username=${name})}" th:text="${name}">Alice_Test</a></p>
     <h1 th:text="|${game.white()} v ${game.black()}|">bob_test v Alice_Test</h1>
 
     <dl class="facts">
@@ -51,10 +50,10 @@
         <!--/* Plain links: each one is the address of a position. data-key says
                which arrow key follows it (replay.js). */-->
         <nav class="replay-controls" aria-label="Step through the game">
-          <a th:if="${ply > 0}" th:href="${base} + '?ply=0' + ${flipped}" data-key="first">First</a>
-          <a th:if="${ply > 0}" th:href="${base} + '?ply=' + ${ply - 1} + ${flipped}" data-key="prev">Previous</a>
-          <a th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${ply + 1} + ${flipped}" data-key="next">Next</a>
-          <a th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${game.lastPly()} + ${flipped}" data-key="last">Last</a>
+          <a class="button secondary" th:if="${ply > 0}" th:href="${base} + '?ply=0' + ${flipped}" data-key="first">First</a>
+          <a class="button secondary" th:if="${ply > 0}" th:href="${base} + '?ply=' + ${ply - 1} + ${flipped}" data-key="prev">Previous</a>
+          <a class="button secondary" th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${ply + 1} + ${flipped}" data-key="next">Next</a>
+          <a class="button secondary" th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${game.lastPly()} + ${flipped}" data-key="last">Last</a>
         </nav>
         <p class="hint">Or use the ← and → keys (Home and End for the first and last move).</p>
         <p>
