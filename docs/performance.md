@@ -47,6 +47,8 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Replay a game](../scripts/queries/replay-game.sql) | #26 | 3.6 ms | one game's moves (the script also finds the latest game first) by the primary key `(game_id, ply)`, each joined to its move and position by primary key |
 | [Every leak position](../scripts/queries/every-leak-position.sql) | #80, #29: what the engine analyses and what gets a card | 42 ms (37–57) | the saved `position_results` view's `any` rows for every imported player; one `LATERAL` usual-move lookup per leak (268) by `one_row_per_move` and `game_moves_move_id`, then its loss from `move_losses`. Runs in the background after an import, not on a page |
 | [A player's drill cards](../scripts/queries/drill-cards-of-a-player.sql) | #29 | 2.2 ms | the whole `drill_cards` table (79 rows) |
+| [A player's cards, for the Drills page](../scripts/queries/drills-of-a-player.sql) | #29 | 18 ms (16–28) | `drill_cards` (79 rows), then the leaks page's two `LATERAL` lookups (newest game and its line) and the usual move with its score, once per card |
+| [One card's page](../scripts/queries/a-drill.sql) | #29 | 1.3 ms | the same, for one card by its primary key |
 | [One saved analysis](../scripts/queries/analysis-of-a-position.sql) | #80, for #29's cards | 0.18 ms | `analysed_moves` by its primary key `(position_id, uci)` |
 | [Games behind a position](../scripts/queries/games-behind-a-position.sql) | #23 | 18 ms | after 1.e4 as Black, the busiest Black position (1,143 games): V10 and V11 indexes backwards |
 | [Results, filtered](../scripts/queries/results-filtered.sql) | #27 | 4.5 ms | every filter on (blitz, White, 2025); each filter is "off, or matches", so one query serves every combination |
