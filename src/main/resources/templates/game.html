@@ -6,7 +6,12 @@
   <title th:text="|${game.white()} v ${game.black()} · Chess Insights|">bob v alice · Chess Insights</title>
   <link rel="stylesheet" th:href="@{/css/app.css}">
   <link rel="stylesheet" th:href="@{/css/replay.css}">
-  <script th:src="@{/js/replay.js}" defer></script>
+  <script th:src="@{/js/htmx.min.js}" defer></script>
+  <!--/* The scripted board (gchessboard) and replay.js, which steps through
+         the positions without reloading. Without them, every position is a
+         link and the server draws the board. */-->
+  <script type="module" th:src="@{/js/vendor/gchessboard-1.4.0/index.es.js}"></script>
+  <script type="module" th:src="@{/js/replay.js}"></script>
 </head>
 <body>
   <header th:replace="~{fragments/layout :: header(${player.username()}, 'games')}"></header>
@@ -46,33 +51,81 @@
                    th:x="${s.x()}" th:y="${s.y()}" th:width="${board.squareSize()}" th:height="${board.squareSize()}"/>
           </th:block>
         </svg>
-        <figcaption><span role="status" th:text="${description}">The starting position. White to move.</span></figcaption>
+        <figcaption>
+          <span role="status" th:text="${description}">The starting position. White to move.</span>
+          <span class="move-note" th:text="${note}">1... e5 was a blunder. Stockfish preferred c5.</span>
+        </figcaption>
       </figure>
 
       <div class="replay-side">
-        <!--/* Plain links: each one is the address of a position. data-key says
-               which arrow key follows it (replay.js). */-->
+        <!--/* Plain links: each one is the address of a position. data-ply says
+               which, and data-key which arrow key follows it (replay.js). */-->
         <nav class="replay-controls" aria-label="Step through the game">
-          <a class="button secondary" th:if="${ply > 0}" th:href="${base} + '?ply=0' + ${flipped}" data-key="first">First</a>
-          <a class="button secondary" th:if="${ply > 0}" th:href="${base} + '?ply=' + ${ply - 1} + ${flipped}" data-key="prev">Previous</a>
-          <a class="button secondary" th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${ply + 1} + ${flipped}" data-key="next">Next</a>
-          <a class="button secondary" th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${game.lastPly()} + ${flipped}" data-key="last">Last</a>
+          <a class="button secondary" th:if="${ply > 0}" th:href="${base} + '?ply=0' + ${flipped}" data-key="first" data-ply="0">First</a>
+          <a class="button secondary" th:if="${ply > 0}" th:href="${base} + '?ply=' + ${ply - 1} + ${flipped}" data-key="prev" th:data-ply="${ply - 1}">Previous</a>
+          <a class="button secondary" th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${ply + 1} + ${flipped}" data-key="next" th:data-ply="${ply + 1}">Next</a>
+          <a class="button secondary" th:if="${ply < game.lastPly()}" th:href="${base} + '?ply=' + ${game.lastPly()} + ${flipped}" data-key="last" th:data-ply="${game.lastPly()}">Last</a>
+          <a class="button secondary flip" th:href="${base} + '?ply=' + ${ply} + ${flip ? '' : '&flip=true'}">Flip the board</a>
         </nav>
         <p class="hint">Or use the ← and → keys (Home and End for the first and last move).</p>
-        <p>
-          <a th:href="${base} + '?ply=' + ${ply} + ${flip ? '' : '&flip=true'}">Flip the board</a>
-          <th:block th:if="${game.linkable()}"> · <a th:href="${game.url()}">On Chess.com</a></th:block>
-        </p>
+
+        <section class="review panel" aria-labelledby="review-heading">
+          <h2 id="review-heading">How each side played</h2>
+          <p th:if="${!engineSetUp and !game.reviewed()}" class="hint">Moves aren’t judged here: Stockfish isn’t set up.</p>
+          <p th:replace="~{:: review-status}"></p>
+          <dl class="review-sides" th:if="${game.reviewed() and game.lastPly() > 0}">
+            <dt th:text="|White, ${game.white()}|">White, bob_test</dt>
+            <dd th:text="${game.flawsOf(true)}">2 inaccuracies, 1 blunder</dd>
+            <dt th:text="|Black, ${game.black()}|">Black, Alice_Test</dt>
+            <dd th:text="${game.flawsOf(false)}">1 mistake</dd>
+          </dl>
+          <ul class="quality-key" th:if="${game.reviewedMoves() > 0}" aria-label="What the signs mean">
+            <li><span class="quality best" aria-hidden="true">✓</span> best</li>
+            <li><span class="quality inaccuracy" aria-hidden="true">?!</span> inaccuracy</li>
+            <li><span class="quality mistake" aria-hidden="true">?</span> mistake</li>
+            <li><span class="quality blunder" aria-hidden="true">??</span> blunder</li>
+          </ul>
+        </section>
 
         <h2>Moves</h2>
-        <ol class="move-list">
-          <li th:each="m : ${game.moves()}" th:class="${m.ply() % 2 == 1} ? 'white-move' : 'black-move'">
-            <span th:if="${m.ply() == ply}" aria-current="step" th:text="${m.label()}">e5</span>
-            <a th:unless="${m.ply() == ply}" th:href="${base} + '?ply=' + ${m.ply()} + ${flipped}" th:text="${m.label()}">1. e4</a>
-          </li>
-        </ol>
+        <!--/* A scoresheet: one row per move number. The box scrolls on its own
+               and keeps the current move in view (replay.js). */-->
+        <div class="moves-box" tabindex="0" role="region" aria-label="Moves">
+          <table class="moves">
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">White</th><th scope="col">Black</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="row : ${game.rows()}">
+                <th scope="row" th:text="${row.number()}">1</th>
+                <td th:each="m : ${ {row.white(), row.black()} }">
+                  <a th:if="${m != null}" th:href="${base} + '?ply=' + ${m.ply()} + ${flipped}" th:data-ply="${m.ply()}"
+                     th:aria-current="${m.ply() == ply} ? 'step' : null"
+                     th:with="q=${m.quality()}"><span class="san" th:text="${m.san()}">e4</span><span
+                     th:if="${q != null and q.name() != 'GOOD'}" th:class="|quality ${q.word()}|"><span aria-hidden="true" th:text="${q.sign()}">??</span><span
+                     class="visually-hidden" th:text="|, ${q.word()}|">, blunder</span></span></a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><th:block th:if="${game.linkable()}"><a th:href="${game.url()}">Open the game on Chess.com</a></th:block></p>
       </div>
     </div>
+    <!--/* Every position, for replay.js; JSON, so it runs nothing. */-->
+    <script id="replay-steps" type="application/json" th:inline="javascript">/*[[${game.steps()}]]*/ []</script>
   </main>
+
+  <!--/* The review's progress (#29 follow-up): htmx asks again every 3
+         seconds; when it's done, the answer reloads the page. Defined here,
+         drawn only where the panel above includes it (and by the review
+         address on its own), so the th:if around it keeps it off the page. */-->
+  <th:block th:if="false">
+  <p th:fragment="review-status" th:if="${(engineSetUp == null or engineSetUp) and !game.reviewed()}" class="review-status"
+     th:attr="hx-get=@{/players/{u}/games/{id}/review(u=${player.username()},id=${game.id()})}"
+     hx-trigger="every 3s" hx-swap="outerHTML" role="status"
+     th:text="|Stockfish is reviewing this game: ${game.reviewedMoves()} of ${game.lastPly()} moves.|">
+    Stockfish is reviewing this game: 0 of 80 moves.</p>
+  </th:block>
 </body>
 </html>

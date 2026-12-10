@@ -71,34 +71,142 @@
 .replay-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  gap: 0.5rem;
 }
 
-.move-list {
+.replay-side {
   display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 0.2rem 1rem;
+  gap: 1rem;
+  align-content: start;
+}
+
+.replay-side > * {
+  margin: 0;
+}
+
+/* The review: each side's slips, and what the signs mean. */
+.review h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.review-sides {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.review-sides dt { color: var(--muted); }
+.review-sides dd { margin: 0; }
+
+.quality-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.move-list a,
-.move-list [aria-current] {
-  display: block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 6px;
-  text-decoration: none;
+.review-status {
+  color: var(--muted);
+}
+
+/* The scoresheet: a number and two moves a row, in a box that scrolls on
+   its own beside the board instead of running down the page. */
+.moves-box {
+  max-height: 22rem;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.moves {
+  width: 100%;
+  border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.move-list a:hover {
+.moves thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.moves tbody th {
+  width: 2.75rem;
+  padding: 0.15rem 0.6rem;
+  color: var(--muted);
+  font-weight: 400;
+  text-align: left;
+  background: var(--surface-2);
+}
+
+.moves td {
+  padding: 0.15rem 0.25rem;
+}
+
+.moves a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.moves a:hover {
   background: var(--surface-2);
 }
 
 /* The move on the board now, marked like the current page in the header. */
-.move-list [aria-current] {
+.moves a[aria-current] {
   font-weight: 700;
   background: var(--accent-soft);
+}
+
+.quality {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.quality.best { color: var(--best-ink); background: var(--best-bg); }
+.quality.inaccuracy { color: var(--inaccuracy-ink); background: var(--inaccuracy-bg); }
+.quality.mistake { color: var(--mistake-ink); background: var(--mistake-bg); }
+.quality.blunder { color: var(--blunder-ink); background: var(--blunder-bg); }
+
+.move-note {
+  display: block;
+  margin-top: 0.35rem;
+  font-weight: 600;
+}
+
+.move-note:empty {
+  display: none;
+}
+
+/* With the scripted board in, the drawn one steps aside. */
+.board-figure.enhanced > svg.board {
+  display: none;
 }
 
 /* The scripted board (gchessboard, #29 follow-up), on the drill and replay
