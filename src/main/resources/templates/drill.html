@@ -23,28 +23,37 @@
 
     <div class="replay-body">
       <figure class="board-figure">
-        <!--/* Answering: a form of 64 buttons, each submitting one "move"
-               (DrillBoard says which). A button that does nothing yet is
-               disabled, so Tab skips it but a screen reader still reads it. */-->
-        <form th:if="${answer == null}" class="drill-board" method="get" th:action="${here}"
-              role="group" th:aria-label="|The board, from ${side}’s side|">
-          <button th:each="c : ${board.cells()}" type="submit"
-                  th:class="|cell ${c.light() ? 'light' : 'dark'}${c.selected() ? ' selected' : ''}|"
-                  th:aria-label="${c.label()}" name="move" th:value="${c.action()}"
-                  th:disabled="${c.action() == null}" th:aria-pressed="${c.selected()} ? 'true' : null">
-            <span th:if="${c.rankLabel() != null}" class="coord-label rank" aria-hidden="true" th:text="${c.rankLabel()}">8</span>
-            <span th:if="${c.fileLabel() != null}" class="coord-label file" aria-hidden="true" th:text="${c.fileLabel()}">a</span>
-            <img th:if="${c.piece() != null}" th:src="@{/pieces/fantasy/{p}.svg(p=${c.piece()})}" alt="">
-          </button>
-        </form>
-        <!--/* Answered: the same board, not pressable, with the move marked. */-->
-        <div th:unless="${answer == null}" class="drill-board" role="img"
-             th:aria-label="|The position, with your move ${answer.san()} marked|">
-          <span th:each="c : ${board.cells()}" th:class="|cell ${c.light() ? 'light' : 'dark'}${c.marked() ? ' marked' : ''}|">
-            <span th:if="${c.rankLabel() != null}" class="coord-label rank" th:text="${c.rankLabel()}">8</span>
-            <span th:if="${c.fileLabel() != null}" class="coord-label file" th:text="${c.fileLabel()}">a</span>
-            <img th:if="${c.piece() != null}" th:src="@{/pieces/fantasy/{p}.svg(p=${c.piece()})}" alt="">
-          </span>
+        <div class="drill-frame">
+          <!--/* Answering: a form of 64 buttons, each submitting one "move"
+                 (DrillBoard says which). A button that does nothing yet is
+                 disabled, so Tab skips it but a screen reader still reads it. */-->
+          <form th:if="${answer == null}" method="get" th:action="${here}">
+            <div class="drill-board" role="group" th:aria-label="|The board, from ${side}’s side|">
+              <button th:each="c : ${board.cells()}" type="submit"
+                      th:class="|cell ${c.light() ? 'light' : 'dark'}${c.selected() ? ' selected' : ''}|"
+                      th:aria-label="${c.label()}" name="move" th:value="${c.action()}"
+                      th:disabled="${c.action() == null}" th:aria-pressed="${c.selected()} ? 'true' : null">
+                <img th:if="${c.piece() != null}" th:src="@{/pieces/fantasy/{p}.svg(p=${c.piece()})}" alt="">
+              </button>
+            </div>
+          </form>
+          <!--/* Answered: the same board, not pressable, with the move marked. */-->
+          <div th:unless="${answer == null}" class="drill-board" role="img"
+               th:aria-label="|The position after your move, ${answer.san()}, which is marked|">
+            <span th:each="c : ${board.cells()}" th:class="|cell ${c.light() ? 'light' : 'dark'}${c.marked() ? ' marked' : ''}|">
+              <img th:if="${c.piece() != null}" th:src="@{/pieces/fantasy/{p}.svg(p=${c.piece()})}" alt="">
+            </span>
+          </div>
+          <!--/* The coordinates, a layer over the board rather than inside
+                 the buttons: a button's visible text should be part of its
+                 spoken name, and "1" isn't part of "a1, white rook". The
+                 squares' names already say where they are. */-->
+          <div class="drill-coords" aria-hidden="true">
+            <span th:each="c : ${board.cells()}" th:class="${c.light() ? 'light' : 'dark'}">
+              <span th:if="${c.rankLabel() != null}" class="coord-label rank" th:text="${c.rankLabel()}">8</span>
+              <span th:if="${c.fileLabel() != null}" class="coord-label file" th:text="${c.fileLabel()}">a</span>
+            </span>
+          </div>
         </div>
       </figure>
 

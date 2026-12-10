@@ -2,13 +2,30 @@
    replay's SVG, because a form's buttons can only be HTML. It uses the
    board's wood from replay.css, so it looks the same. */
 
-.drill-board {
+.drill-frame {
+  position: relative;
+}
+
+.drill-board,
+.drill-coords {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   aspect-ratio: 1;
   border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 1px 2px var(--board-shadow), 0 6px 8px var(--board-shadow);
+}
+
+/* Over the board, the same grid, letting every click through. */
+.drill-coords {
+  position: absolute;
+  inset: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.drill-coords > span {
+  position: relative;
 }
 
 .drill-board .cell {
@@ -74,8 +91,8 @@
 
 .coord-label.rank { top: 0.2em; left: 0.25em; }
 .coord-label.file { right: 0.25em; bottom: 0.2em; }
-.cell.light .coord-label { color: var(--board-dark); }
-.cell.dark .coord-label { color: var(--board-light); }
+.drill-coords .light .coord-label { color: var(--board-dark); }
+.drill-coords .dark .coord-label { color: var(--board-light); }
 
 .drill-side .prompt {
   font-size: 1.125rem;
