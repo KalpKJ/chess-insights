@@ -36,15 +36,23 @@ if (data && figure && window.customElements && customElements.get('g-chess-board
     return window.location.pathname + '?ply=' + to + (flip ? '&flip=true' : '');
   }
 
-  // The last move's two squares, tinted, through gchessboard's square slots.
+  // The last move's two squares, tinted, and how good it was as a badge on
+  // the square it reached, through gchessboard's square slots.
   function mark(step) {
-    board.querySelectorAll('.board-mark').forEach(function (old) { old.remove(); });
+    board.querySelectorAll('.board-mark, .board-badge').forEach(function (old) { old.remove(); });
     [step.from, step.to].filter(Boolean).forEach(function (square) {
       const tint = document.createElement('div');
       tint.slot = square;
       tint.className = 'board-mark';
       board.appendChild(tint);
     });
+    if (step.to && step.sign) {
+      const badge = document.createElement('div');
+      badge.slot = step.to;
+      badge.className = 'board-badge ' + step.quality;
+      badge.textContent = step.sign;
+      board.appendChild(badge);
+    }
   }
 
   function link(text, key, to) {

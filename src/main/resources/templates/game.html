@@ -50,6 +50,17 @@
             <image th:if="${s.piece() != null}" th:href="@{/pieces/cburnett/{piece}.svg(piece=${s.piece()})}" aria-hidden="true"
                    th:x="${s.x()}" th:y="${s.y()}" th:width="${board.squareSize()}" th:height="${board.squareSize()}"/>
           </th:block>
+          <!--/* How good the last move was, as a badge in the corner of the
+                 square it reached, as chess.com does. Decoration: the note
+                 under the board says it in words. */-->
+          <th:block th:with="lm=${game.lastMoveAt(ply)}">
+            <g th:if="${lm != null and lm.quality() != null and lm.quality().name() != 'GOOD'}"
+               th:with="sq=${board.square(lm.uci().substring(2, 4))}, q=${lm.quality()}"
+               th:class="|board-badge ${q.word()}|" aria-hidden="true">
+              <circle th:cx="${sq.x() + 36}" th:cy="${sq.y() + 9}" r="8.5"/>
+              <text th:x="${sq.x() + 36}" th:y="${sq.y() + 9}" th:text="${q.sign()}">??</text>
+            </g>
+          </th:block>
         </svg>
         <figcaption>
           <span role="status" th:text="${description}">The starting position. White to move.</span>

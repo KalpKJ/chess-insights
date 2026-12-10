@@ -11,6 +11,14 @@
   --board-shadow: rgb(0 0 0 / 0.18);
   --board-mark: rgb(236 200 60 / 0.5);   /* the last move's squares */
   --board-dot: rgb(40 30 15 / 0.45);     /* where a chosen piece can go */
+  /* The badges on the board, bold as on chess.com, the same in both themes. */
+  --badge-best: #5f9e3a;
+  --badge-inaccuracy: #f2c232;
+  --badge-mistake: #f2913d;
+  --badge-blunder: #d8392b;
+  --badge-ink-light: #ffffff;
+  --badge-ink-dark: #2a2014;
+  --badge-ring: rgb(0 0 0 / 0.35);
   --board-hover-light: #f6ead0;
   --board-hover-dark: #b9844f;
 }
@@ -240,3 +248,43 @@ g-chess-board {
   height: 100%;
   background: var(--board-mark);
 }
+
+/* How good the last move was, in the corner of the square it reached: an SVG
+   circle on the drawn board, a slotted div on the scripted one. */
+.board-badge circle { stroke: var(--badge-ring); stroke-width: 0.75; }
+.board-badge text {
+  font-family: var(--font);
+  font-size: 8.5px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.board-badge.best circle { fill: var(--badge-best); }
+.board-badge.inaccuracy circle { fill: var(--badge-inaccuracy); }
+.board-badge.mistake circle { fill: var(--badge-mistake); }
+.board-badge.blunder circle { fill: var(--badge-blunder); }
+.board-badge.best text,
+.board-badge.blunder text { fill: var(--badge-ink-light); }
+.board-badge.inaccuracy text,
+.board-badge.mistake text { fill: var(--badge-ink-dark); }
+
+div.board-badge {
+  position: absolute;
+  top: -8%;
+  right: -8%;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--badge-ring), 0 1px 3px var(--badge-ring);
+  font-family: var(--font);
+  font-size: clamp(0.55rem, 1.5vw, 0.85rem);
+  font-weight: 800;
+  line-height: 1;
+}
+div.board-badge.best { background: var(--badge-best); color: var(--badge-ink-light); }
+div.board-badge.inaccuracy { background: var(--badge-inaccuracy); color: var(--badge-ink-dark); }
+div.board-badge.mistake { background: var(--badge-mistake); color: var(--badge-ink-dark); }
+div.board-badge.blunder { background: var(--badge-blunder); color: var(--badge-ink-light); }
