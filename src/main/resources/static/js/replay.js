@@ -70,8 +70,8 @@ if (data && figure && window.customElements && customElements.get('g-chess-board
     if (current) {
       current.setAttribute('aria-current', 'step');
       // Into view inside the scoresheet's own box, not the whole page.
-      const top = current.offsetTop - box.offsetTop;
-      if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - current.offsetHeight) {
+      const top = current.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+      if (top < box.scrollTop + 40 || top > box.scrollTop + box.clientHeight - current.offsetHeight) {
         box.scrollTop = top - box.clientHeight / 2;
       }
     }
