@@ -70,6 +70,7 @@
             <a th:href="@{/players/{username}/tree(username=${name},color=${leak.color()},moves=${leak.line().moves()})} + ${filters.withoutColour().and()}"
                th:text="${leak.line().text()}">1. e4 e5</a>
             <span th:text="|as ${#strings.capitalize(leak.color())}, costing ${#numbers.formatDecimal(leak.cost(), 1, 1)} points|">as White, costing 4.0 points</span>
+            (<a th:href="@{/players/{username}/games/{id}(username=${name},id=${leak.gameId()},ply=${leak.ply()})}">replay a game</a>)
           </li>
         </ol>
         <p><a th:href="@{/players/{username}/leaks(username=${name})} + ${filters.query()}"
