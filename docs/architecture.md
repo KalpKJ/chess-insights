@@ -61,7 +61,7 @@ flowchart TB
         leaksC["LeaksController"]
         gameC["GameController<br/>+ BoardView"]
         notImported["PlayerNotImportedHandler<br/>(one 404 for every player page)"]
-        drillsC["DrillsController"]:::planned
+        drillsC["DrillsController<br/>+ DrillBoard, Answer"]
     end
 
     subgraph logic ["Service layer: rules, only where there are rules"]
@@ -87,6 +87,7 @@ flowchart TB
         replayR["GameReplayRepository<br/>JdbcGameReplayRepository"]
         refresher["PositionResultsRefresher"]
         drillR["CardRepository<br/>JdbcCardRepository"]
+        drillPagesR["DrillRepository<br/>JdbcDrillRepository"]
     end
 
     client["ChessComClient<br/>(interface)<br/>HttpChessComClient"]
@@ -134,6 +135,9 @@ flowchart TB
     analyser -- "LeaksAnalysed (event)" --> cardMaker
     cardMaker --> leaksR
     cardMaker --> drillR
+    drillsC --> playersR
+    drillsC --> drillPagesR
+    drillsC --> analysisR
     drillsC -.-> drillS
     drillS -.-> drillR
 
@@ -151,6 +155,7 @@ flowchart TB
     refresher --> db
     analysisR --> db
     drillR --> db
+    drillPagesR --> db
     client --> chesscom
     pgn --> chesslib
 

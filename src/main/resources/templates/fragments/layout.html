@@ -26,6 +26,7 @@
         <a th:href="@{/players/{u}/tree(u=${name})}" th:aria-current="${current == 'tree'} ? 'page' : null">Tree</a>
         <a th:href="@{/players/{u}/leaks(u=${name})}" th:aria-current="${current == 'leaks'} ? 'page' : null">Leaks</a>
         <a th:href="@{/players/{u}/games(u=${name})}" th:aria-current="${current == 'games'} ? 'page' : null">Games</a>
+        <a th:href="@{/players/{u}/drills(u=${name})}" th:aria-current="${current == 'drills'} ? 'page' : null">Drills</a>
       </nav>
       <a th:unless="${name != null}" class="header-action" href="/import">Import games</a>
     </div>

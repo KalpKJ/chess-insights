@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|Drill · ${player.username()} · Chess Insights|">Drill · Chess Insights</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/css/replay.css}">
+  <link rel="stylesheet" th:href="@{/css/drill.css}">
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'drills')}"></header>
+  <main class="page drill" th:with="name=${player.username()},
+        here=@{/players/{u}/drills/{id}(u=${player.username()},id=${drill.id()})},
+        side=${#strings.capitalize(drill.color())}">
+    <div class="page-head">
+      <h1>Find a better move</h1>
+      <p class="lede">
+        <th:block th:text="${#lists.isEmpty(drill.line().steps())} ? 'A position from your games' : ${drill.line().text()}">1. e4 e5</th:block>
+        <span class="leak-opening" th:if="${drill.line().opening() != null}" th:text="${drill.line().opening()}">King's Pawn Game</span>
+      </p>
+    </div>
+
+    <div class="replay-body">
+      <figure class="board-figure">
+        <div class="drill-frame">
+          <!--/* Answering: a form of 64 buttons, each submitting one "move"
+                 (DrillBoard says which). A button that does nothing yet is
+                 disabled, so Tab skips it but a screen reader still reads it. */-->
+          <form th:if="${answer == null}" method="get" th:action="${here}">
+            <div class="drill-board" role="group" th:aria-label="|The board, from ${side}’s side|">
+              <button th:each="c : ${board.cells()}" type="submit"
+                      th:class="|cell ${c.light() ? 'light' : 'dark'}${c.selected() ? ' selected' : ''}|"
+                      th:aria-label="${c.label()}" name="move" th:value="${c.action()}"
+                      th:disabled="${c.action() == null}" th:aria-pressed="${c.selected()} ? 'true' : null">
+                <img th:if="${c.piece() != null}" th:src="@{/pieces/fantasy/{p}.svg(p=${c.piece()})}" alt="">
+              </button>
+            </div>
+          </form>
+          <!--/* Answered: the same board, not pressable, with the move marked. */-->
+          <div th:unless="${answer == null}" class="drill-board" role="img"
+               th:aria-label="|The position after your move, ${answer.san()}, which is marked|">
+            <span th:each="c : ${board.cells()}" th:class="|cell ${c.light() ? 'light' : 'dark'}${c.marked() ? ' marked' : ''}|">
+              <img th:if="${c.piece() != null}" th:src="@{/pieces/fantasy/{p}.svg(p=${c.piece()})}" alt="">
+            </span>
+          </div>
+          <!--/* The coordinates, a layer over the board rather than inside
+                 the buttons: a button's visible text should be part of its
+                 spoken name, and "1" isn't part of "a1, white rook". The
+                 squares' names already say where they are. */-->
+          <div class="drill-coords" aria-hidden="true">
+            <span th:each="c : ${board.cells()}" th:class="${c.light() ? 'light' : 'dark'}">
+              <span th:if="${c.rankLabel() != null}" class="coord-label rank" th:text="${c.rankLabel()}">8</span>
+              <span th:if="${c.fileLabel() != null}" class="coord-label file" th:text="${c.fileLabel()}">a</span>
+            </span>
+          </div>
+        </div>
+      </figure>
+
+      <div class="drill-side">
+        <th:block th:if="${answer == null}">
+          <p class="prompt"><strong th:text="|${side} to play.|">White to play.</strong>
+             What’s the better move here? Choose a piece, then its square.</p>
+          <p th:if="${illegal}" class="drill-error" role="alert">That isn’t a legal move here. Try another.</p>
+          <p th:if="${board.selected() != null}" th:text="|Moving the ${board.selected()}: choose its square, or another piece.|">
+            Moving the knight on g1: choose its square, or another piece.</p>
+        </th:block>
+
+        <th:block th:unless="${answer == null}">
+          <h2 th:class="|verdict ${answer.right() ? 'right' : 'wrong'}|"
+              th:text="${answer.right()} ? |Right: ${answer.san()} is one of the best moves here.| : |Not this time: ${answer.san()} isn’t one of the best moves here.|">
+            Right: Nf3 is one of the best moves here.</h2>
+          <dl class="answer-facts">
+            <dt>Your move</dt>
+            <dd th:text="${answer.yours() != null} ? |${answer.san()}, ${answer.yours().evaluation().describe()}| : |${answer.san()}, not among Stockfish’s top 3|">Nf3, +0.45</dd>
+            <dt>Stockfish’s best</dt>
+            <dd th:text="|${answer.best().san()}, ${answer.best().evaluation().describe()}|">Nf3, +0.45</dd>
+            <th:block th:if="${drill.usual() != null}">
+              <dt>Your usual move</dt>
+              <dd th:with="u=${drill.usual()}"
+                  th:text="|${u.san()}${answer.usual() != null ? ', ' + answer.usual().evaluation().describe() : ''}; played in ${u.games() == 1 ? '1 game' : u.games() + ' games'}, scoring ${#numbers.formatDecimal(u.score(), 1, 0)}%|">
+                Qh5, -0.20; played in 3 games, scoring 0%</dd>
+            </th:block>
+          </dl>
+          <p class="hint">Evaluations are in pawns, from your side: +0.45 means you’re about half a pawn better.</p>
+          <p class="drill-actions">
+            <a class="button" th:href="${here}">Try again</a>
+            <a class="button secondary" th:href="@{/players/{u}/drills(u=${name})}">All cards</a>
+          </p>
+        </th:block>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
