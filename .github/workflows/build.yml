@@ -34,7 +34,12 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      # Stockfish, the chess engine (#80), from Ubuntu's own packages, so
+      # StockfishTest runs against the real program instead of being skipped.
+      - name: Install Stockfish
+        run: sudo apt-get install --yes --no-install-recommends stockfish
       - name: Build and run the tests
         run: mvn --batch-mode verify
         env:
           SPRING_DATASOURCE_PASSWORD: ci-only-password
+          STOCKFISH_PATH: /usr/games/stockfish
