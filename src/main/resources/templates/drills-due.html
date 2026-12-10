@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|Due today · ${player.username()} · Chess Insights|">Due today · Chess Insights</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${player.username()}, 'drills')}"></header>
+  <main class="page" th:with="name=${player.username()}">
+    <div class="page-head">
+      <h1>Due today</h1>
+      <p class="lede" th:if="${#lists.isEmpty(due)}">Nothing due today. Cards you got right come back later;
+         new ones join tomorrow.</p>
+      <th:block th:unless="${#lists.isEmpty(due)}">
+        <p class="lede" th:text="${due.size() == 1} ? '1 card due today, the most costly leak first.' : |${due.size()} cards due today, the most costly leak first.|">
+          10 cards due today, the most costly leak first.</p>
+        <p class="head-actions">
+          <a class="button" th:href="@{/players/{u}/drills/{id}(u=${name},id=${due[0].id()})}">Start</a>
+        </p>
+      </th:block>
+    </div>
+
+    <ol class="due-list" th:unless="${#lists.isEmpty(due)}">
+      <li th:each="drill : ${due}">
+        <a th:href="@{/players/{u}/drills/{id}(u=${name},id=${drill.id()})}">
+          <span th:text="${#lists.isEmpty(drill.line().steps())} ? 'A position from your games' : ${drill.line().text()}">1. e4 e5</span>
+          <span class="leak-opening" th:text="|${#strings.capitalize(drill.color())}${drill.line().opening() != null ? ', ' + drill.line().opening() : ''}|">White, King's Pawn Game</span>
+        </a>
+      </li>
+    </ol>
+    <p><a class="button secondary" th:href="@{/players/{u}/drills(u=${name})}">All cards</a></p>
+  </main>
+</body>
+</html>

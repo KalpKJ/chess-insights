@@ -13,6 +13,12 @@
       <h1>Drills</h1>
       <p class="lede">A card for each leak where your usual move loses more than 0.3 pawns against Stockfish’s
          best. Find a better move.</p>
+      <p class="head-actions">
+        <a class="button" th:href="@{/players/{u}/drills/due(u=${name})}"
+           th:text="${due == 0} ? 'Nothing due today' : (${due == 1} ? 'Practise the 1 card due today' : |Practise the ${due} cards due today|)">Practise the 10 cards due today</a>
+      </p>
+      <p class="hint">Cards come back on a schedule: right, and a card waits twice as long as last time, up to 32
+         days; wrong, and it’s back tomorrow. Up to 10 new cards join each day.</p>
     </div>
 
     <p th:if="${#lists.isEmpty(drills)}">No cards yet. They appear once Stockfish has looked at your leaks

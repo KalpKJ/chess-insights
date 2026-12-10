@@ -58,4 +58,13 @@ class CardMakerTest {
 
         assertThat(cards.added).hasSize(1);
     }
+
+    @Test
+    void passesTheLeaksCostOnSoDueCardsCanGoMostCostlyFirst() {
+        leaks.add(new LeakPosition(7, "white", 1, "fen", "d1h5", 65, 4.5));
+
+        maker.makeCards();
+
+        assertThat(cards.costs).containsExactly(4.5);
+    }
 }

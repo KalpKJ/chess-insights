@@ -210,8 +210,20 @@ class DashboardPageTest {
     }
 
     /** Hands Spring the stubs and a stopped clock, in place of the real repository. */
+    @Test
+    void saysHowManyDrillCardsAreDueToday() throws Exception {
+        mvc.perform(get("/players/Alice_Test"))
+                .andExpect(content().string(containsString("3 cards due today")))
+                .andExpect(content().string(containsString("href=\"/players/Alice_Test/drills/due\"")));
+    }
+
     @TestConfiguration
     static class Stubs {
+
+        @Bean
+        DueDrills dueDrills() {
+            return username -> 3;
+        }
 
         @Bean
         StubImportedPlayerRepository importedPlayerRepository() {

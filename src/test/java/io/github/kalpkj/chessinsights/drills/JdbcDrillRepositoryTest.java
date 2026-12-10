@@ -49,7 +49,7 @@ class JdbcDrillRepositoryTest {
         games(1, alice, bob, "1-0", "1. e4 e5 2. Nf3");
         games(1, alice, bob, "1/2-1/2", "1. e4 e5 2. Nf3");
         long position = jdbc.queryForObject("SELECT id FROM positions WHERE fen = ?", Long.class, AFTER_E4_E5);
-        new JdbcCardRepository(jdbc).add(alice, "white", position, NOON);
+        new JdbcCardRepository(jdbc).add(alice, "white", position, 1.0, NOON);
         card = jdbc.queryForObject("SELECT id FROM drill_cards", Long.class);
     }
 

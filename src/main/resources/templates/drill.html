@@ -35,7 +35,9 @@
             <div class="drill-board" role="group" th:aria-label="|The board, from ${side}’s side|">
               <button th:each="c : ${board.cells()}" type="submit"
                       th:class="|cell ${c.light() ? 'light' : 'dark'}${c.selected() ? ' selected' : ''}|"
-                      th:aria-label="${c.label()}" name="move" th:value="${c.action()}"
+                      th:aria-label="${c.label()}"
+                      th:formmethod="${c.action() != null and c.action().length() > 2} ? 'post' : null"
+                      name="move" th:value="${c.action()}"
                       th:disabled="${c.action() == null}" th:aria-pressed="${c.selected()} ? 'true' : null">
                 <img th:if="${c.piece() != null}" th:src="@{/pieces/cburnett/{p}.svg(p=${c.piece()})}" alt="">
               </button>
@@ -88,9 +90,11 @@
           </dl>
           <p class="hint">Evaluations are in pawns, from your side: +0.45 means you’re about half a pawn better.</p>
           <p class="drill-actions">
-            <a class="button" th:href="${here}">Try again</a>
-            <a class="button secondary" th:href="@{/players/{u}/drills(u=${name})}">All cards</a>
+            <a th:if="${next != null}" class="button" th:href="@{/players/{u}/drills/{id}(u=${name},id=${next.id()})}">Next card</a>
+            <a th:class="${next != null} ? 'button secondary' : 'button'" th:href="${here}">Try again</a>
+            <a class="button secondary" th:href="@{/players/{u}/drills/due(u=${name})}">Due today</a>
           </p>
+          <p class="hint" th:text="${left == 0} ? 'Nothing else is due today.' : |${left} more due today.|">2 more due today.</p>
         </th:block>
       </div>
     </div>

@@ -36,29 +36,35 @@ function setUp() {
     const { from, to, piece } = event.detail;
     // A pawn reaching the last rank becomes a queen, as on the button board.
     const promotion = piece.pieceType === 'pawn' && (to[1] === '8' || to[1] === '1') ? 'q' : '';
-    answer(frame.dataset.here + '?move=' + from + to + promotion);
+    answer(frame.dataset.here, from + to + promotion);
   });
 
   frame.classList.add('enhanced');
   frame.appendChild(board);
 }
 
-// Fetches the answer page and puts its main part in place of this one, so
-// the header and the scroll position stay. The address changes too, so the
-// back button returns to the question.
-async function answer(url) {
+// Sends the answer as the button board's form would (a POST, saved and
+// scheduled, #30), then puts the verdict page's main part in place of this
+// one, so the header and the scroll position stay. fetch follows the
+// redirect to the verdict; the address changes to it, so the back button
+// returns to the question.
+async function answer(here, move) {
   try {
-    const response = await fetch(url, { headers: { Accept: 'text/html' } });
+    const response = await fetch(here, {
+      method: 'POST',
+      headers: { Accept: 'text/html' },
+      body: new URLSearchParams({ move: move })
+    });
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
     document.querySelector('main').replaceWith(page.querySelector('main'));
-    history.pushState({ drill: true }, '', url);
+    history.pushState({ drill: true }, '', response.url);
     setUp();
     const verdict = document.getElementById('verdict');
     if (verdict) {
       verdict.focus();
     }
   } catch (error) {
-    window.location.href = url;  // the plain page, as without scripts
+    window.location.reload();  // back to the plain page
   }
 }
 

@@ -70,7 +70,7 @@ flowchart TB
         analyser["LeakAnalyser<br/>(analyses leaks in the background)"]
         reviewer["GameReviewer<br/>(reviews a game when it's opened)"]
         cardMaker["CardMaker<br/>(a card for each leak whose usual move is a mistake)"]
-        drillS["DrillScheduler"]:::planned
+        drillS["DrillScheduler<br/>(Leitner boxes)"]
     end
 
     subgraph data ["Repository layer: interfaces, with JDBC implementations holding the SQL"]
@@ -90,6 +90,7 @@ flowchart TB
         drillR["CardRepository<br/>JdbcCardRepository"]
         drillPagesR["DrillRepository<br/>JdbcDrillRepository"]
         reviewsR["GameReviews<br/>JdbcGameReviews"]
+        scheduleR["ScheduleRepository<br/>JdbcScheduleRepository"]
     end
 
     client["ChessComClient<br/>(interface)<br/>HttpChessComClient"]
@@ -143,8 +144,9 @@ flowchart TB
     drillsC --> playersR
     drillsC --> drillPagesR
     drillsC --> analysisR
-    drillsC -.-> drillS
-    drillS -.-> drillR
+    drillsC --> drillS
+    drillS --> scheduleR
+    playerC -- "DueDrills" --> drillS
 
     homeR --> db
     gamesR --> db
@@ -162,6 +164,7 @@ flowchart TB
     drillR --> db
     drillPagesR --> db
     reviewsR --> db
+    scheduleR --> db
     client --> chesscom
     pgn --> chesslib
 

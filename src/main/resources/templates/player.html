@@ -17,7 +17,13 @@
           th:if="${player.latestEndedAt() != null}">, the latest on
           <span th:text="${#temporals.format(player.latestEndedAt(), 'd MMMM yyyy')}">15 November 2026</span></th:block>.
       </p>
-      <p class="head-actions"><a class="button secondary small" href="/import">Import newer games</a></p>
+      <p class="head-actions">
+        <!--/* The drills due today (#30): the main thing to do here, when there is one. */-->
+        <a th:if="${due > 0}" class="button small" th:href="@{/players/{u}/drills/due(u=${name})}"
+           th:text="${due == 1} ? '1 card due today' : |${due} cards due today|">3 cards due today</a>
+        <a th:unless="${due > 0}" class="button secondary small" th:href="@{/players/{u}/drills(u=${name})}">No drills due today</a>
+        <a class="button secondary small" href="/import">Import newer games</a>
+      </p>
       <dl class="facts-inline">
         <div><dt>First imported</dt> <dd th:text="${#temporals.format(player.firstImportedAt(), 'd MMMM yyyy')}">30 November 2026</dd></div>
         <div><dt>Last imported</dt> <dd th:text="${#temporals.format(player.lastImportedAt(), 'd MMMM yyyy')}">2 December 2026</dd></div>
