@@ -25,6 +25,7 @@ class LeakAnalyserTest {
     private final List<LeakPosition> leaks = new ArrayList<>();
     private final FakeAnalysisRepository analyses = new FakeAnalysisRepository();
     private final List<Runnable> handedToExecutor = new ArrayList<>();
+    private final List<Object> announced = new ArrayList<>();
     private FakeEngine engine;
     private LeakAnalyser analyser;
 
@@ -44,7 +45,7 @@ class LeakAnalyserTest {
 
     @Test
     void savesTheTopThreeMovesOfEachLeakWithTheirNotation() {
-        leaks.add(new LeakPosition(1, AFTER_E4_E5, "f1c4"));
+        leaks.add(leak(1, AFTER_E4_E5, "f1c4"));
 
         int analysed = analyser.analyseWaiting();
 
@@ -58,7 +59,7 @@ class LeakAnalyserTest {
 
     @Test
     void alsoEvaluatesTheUsualMoveWhenItIsntAmongTheBest() {
-        leaks.add(new LeakPosition(1, AFTER_E4_E5, "d1h5"));
+        leaks.add(leak(1, AFTER_E4_E5, "d1h5"));
 
         analyser.analyseWaiting();
 
@@ -69,8 +70,8 @@ class LeakAnalyserTest {
 
     @Test
     void goesThroughTheLeaksInTheOrderGivenAndSkipsThoseAlreadyDone() {
-        leaks.add(new LeakPosition(2, AFTER_E4_C5, "g1f3"));
-        leaks.add(new LeakPosition(1, AFTER_E4_E5, "g1f3"));
+        leaks.add(leak(2, AFTER_E4_C5, "g1f3"));
+        leaks.add(leak(1, AFTER_E4_E5, "g1f3"));
         analyser.analyseWaiting();
         engine.asked.clear();
 
@@ -84,16 +85,16 @@ class LeakAnalyserTest {
     @Test
     void analysesAPositionTwiceOnlyOnceInOneRun() {
         // The same position can be a leak for two players.
-        leaks.add(new LeakPosition(1, AFTER_E4_E5, "g1f3"));
-        leaks.add(new LeakPosition(1, AFTER_E4_E5, "g1f3"));
+        leaks.add(leak(1, AFTER_E4_E5, "g1f3"));
+        leaks.add(leak(1, AFTER_E4_E5, "g1f3"));
 
         assertThat(analyser.analyseWaiting()).isEqualTo(1);
     }
 
     @Test
     void stopsAtTheFirstEngineFailureKeepingWhatItHad() {
-        leaks.add(new LeakPosition(1, AFTER_E4_E5, "g1f3"));
-        leaks.add(new LeakPosition(2, AFTER_E4_C5, "g1f3"));
+        leaks.add(leak(1, AFTER_E4_E5, "g1f3"));
+        leaks.add(leak(2, AFTER_E4_C5, "g1f3"));
         engine.failOn = AFTER_E4_C5;
 
         int analysed = analyser.analyseWaiting();
@@ -104,7 +105,7 @@ class LeakAnalyserTest {
 
     @Test
     void doesNothingWithoutAnEngine() {
-        leaks.add(new LeakPosition(1, AFTER_E4_E5, "g1f3"));
+        leaks.add(leak(1, AFTER_E4_E5, "g1f3"));
 
         assertThat(analyserWith(null).analyseWaiting()).isZero();
         assertThat(analyses.saved).isEmpty();
@@ -112,7 +113,7 @@ class LeakAnalyserTest {
 
     @Test
     void analysesInTheBackgroundWhenTheLeaksChange() {
-        leaks.add(new LeakPosition(1, AFTER_E4_E5, "g1f3"));
+        leaks.add(leak(1, AFTER_E4_E5, "g1f3"));
 
         analyser.positionResultsRefreshed();
 
@@ -129,8 +130,33 @@ class LeakAnalyserTest {
         assertThat(handedToExecutor).hasSize(1);
     }
 
+    @Test
+    void announcesWhenItsDoneSoCardsCanBeMade() {
+        leaks.add(leak(1, AFTER_E4_E5, "g1f3"));
+
+        analyser.analyseWaiting();
+
+        assertThat(announced).containsExactly(new LeaksAnalysed());
+    }
+
+    @Test
+    void announcesEvenWithNothingToAnalyseOrNoEngine() {
+        // Cards can still be made from analyses saved earlier.
+        analyser.analyseWaiting();
+        leaks.add(leak(1, AFTER_E4_E5, "g1f3"));
+        analyserWith(null).analyseWaiting();
+
+        assertThat(announced).hasSize(2);
+    }
+
     private LeakAnalyser analyserWith(FakeEngine anEngine) {
         Executor holding = handedToExecutor::add;
-        return new LeakAnalyser(() -> leaks, analyses, () -> anEngine, holding, Clock.fixed(NOON, ZoneOffset.UTC));
+        return new LeakAnalyser(() -> leaks, analyses, () -> anEngine, holding, Clock.fixed(NOON, ZoneOffset.UTC),
+                announced::add);
+    }
+
+    /** A leak of player 7 as White; the analyser only reads its position and usual move. */
+    private static LeakPosition leak(long positionId, String fen, String usualUci) {
+        return new LeakPosition(7, "white", positionId, fen, usualUci, null);
     }
 }

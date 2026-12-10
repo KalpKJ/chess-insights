@@ -23,6 +23,8 @@ import io.github.kalpkj.chessinsights.testsupport.TestData;
 @ActiveProfiles("test")
 class JdbcLeaksRepositoryTest {
 
+    private static final String AFTER_E4_E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -";
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -81,7 +83,46 @@ class JdbcLeaksRepositoryTest {
         List<LeakPosition> positions = new JdbcLeaksRepository(jdbc).everyLeak();
 
         assertThat(positions).extracting(LeakPosition::usualUci).containsExactly("g1f3", "c1f4");
-        assertThat(positions.get(0).fen()).isEqualTo("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -");
+        assertThat(positions).extracting(LeakPosition::playerId).containsOnly(alice);
+        assertThat(positions).extracting(LeakPosition::color).containsOnly("white");
+        assertThat(positions.get(0).fen()).isEqualTo(AFTER_E4_E5);
+        assertThat(positions).extracting(LeakPosition::usualLoss).containsOnlyNulls(); // nothing analysed
+    }
+
+    // --- the engine's judgement of the usual move (#29) ---
+
+    @Test
+    void saysHowMuchTheUsualMoveLosesAgainstTheEnginesBest() {
+        games(5, alice, bob, "0-1", "1. e4 e5 2. Qh5");
+        games(5, alice, bob, "1-0", "1. d4 d5");
+        new PositionResultsRefresher(jdbc).refresh();
+        long position = positionOf(AFTER_E4_E5);
+        analysed(position, "g1f3", "Nf3", 1, 45);
+        analysed(position, "d1h5", "Qh5", null, -20);
+
+        assertThat(repository.leaksOf("Alice_Test", 20).shown().get(0).usualMove())
+                .isEqualTo(new UsualMove("Qh5", "d1h5", 5, 65));
+        assertThat(new JdbcLeaksRepository(jdbc).everyLeak()).extracting(LeakPosition::usualLoss).containsExactly(65);
+    }
+
+    @Test
+    void saysTheUsualMoveLosesNothingWhenItIsTheBest() {
+        games(5, alice, bob, "0-1", "1. e4 e5 2. Nf3");
+        games(5, alice, bob, "1-0", "1. d4 d5");
+        new PositionResultsRefresher(jdbc).refresh();
+        analysed(positionOf(AFTER_E4_E5), "g1f3", "Nf3", 1, 45);
+
+        assertThat(repository.leaksOf("Alice_Test", 20).shown().get(0).usualMove().loss()).isZero();
+    }
+
+    private long positionOf(String fen) {
+        return jdbc.queryForObject("SELECT id FROM positions WHERE fen = ?", Long.class, fen);
+    }
+
+    private void analysed(long position, String uci, String san, Integer rank, int centipawns) {
+        jdbc.update("INSERT INTO position_analyses VALUES (?, 'Stockfish 19', 18, now()) ON CONFLICT DO NOTHING",
+                position);
+        jdbc.update("INSERT INTO analysed_moves VALUES (?, ?, ?, ?, ?, NULL)", position, uci, san, rank, centipawns);
     }
 
     @Test
