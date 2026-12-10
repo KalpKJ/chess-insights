@@ -41,11 +41,12 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [Results by opening](../scripts/queries/results-by-opening.sql) | #20 | 33 ms | indexes from the 372 named positions back to their games (V13); whole `games` table for the player's side |
 | [Opening tree: walk a line](../scripts/queries/opening-tree-line.sql) | #22 | 0.3 ms | a recursive query: one `one_row_per_move` index lookup per move |
 | [Opening tree: moves from a position](../scripts/queries/opening-tree-moves.sql) | #22 | 19 ms | the starting position, the busiest there is (1,569 games as White; 18.6 ms as Black): `one_row_per_move`, then `game_moves_move_id` (V11) |
-| [Leaks](../scripts/queries/leaks.sql) | #23, #27 | 30–35 ms | the saved `position_results` view's `any` rows, found by the `position_results_by_games` index (V16); then two `LATERAL` lookups for each of the 20 leaks shown |
-| [Leaks, filtered](../scripts/queries/leaks-filtered.sql) | #27 | 39–45 ms | blitz: that time control's rows of the view, against the blitz score |
+| [Leaks](../scripts/queries/leaks.sql) | #23, #27, #29 | 31 ms (28–45) | the saved `position_results` view's `any` rows, found by the `position_results_by_games` index (V16); then two `LATERAL` lookups for each of the 20 leaks shown, and the usual move's loss from `move_losses` (V18) by key lookups |
+| [Leaks, filtered](../scripts/queries/leaks-filtered.sql) | #27, #29 | 35 ms (31–41) | blitz: that time control's rows of the view, against the blitz score |
 | Dashboard (#25): results + 90 days of ratings + top 3 leaks | #25 | about 46 ms together | three of the queries above (9 + 9 + 28 ms), each with the filters it can use |
 | [Replay a game](../scripts/queries/replay-game.sql) | #26 | 3.6 ms | one game's moves (the script also finds the latest game first) by the primary key `(game_id, ply)`, each joined to its move and position by primary key |
-| [Every leak position](../scripts/queries/every-leak-position.sql) | #80: what the engine analyses | 36 ms | the saved `position_results` view's `any` rows for every imported player; one `LATERAL` usual-move lookup per leak (268) by `one_row_per_move` and `game_moves_move_id`. Runs in the background after an import, not on a page |
+| [Every leak position](../scripts/queries/every-leak-position.sql) | #80, #29: what the engine analyses and what gets a card | 42 ms (37–57) | the saved `position_results` view's `any` rows for every imported player; one `LATERAL` usual-move lookup per leak (268) by `one_row_per_move` and `game_moves_move_id`, then its loss from `move_losses`. Runs in the background after an import, not on a page |
+| [A player's drill cards](../scripts/queries/drill-cards-of-a-player.sql) | #29 | 2.2 ms | the whole `drill_cards` table (79 rows) |
 | [One saved analysis](../scripts/queries/analysis-of-a-position.sql) | #80, for #29's cards | 0.18 ms | `analysed_moves` by its primary key `(position_id, uci)` |
 | [Games behind a position](../scripts/queries/games-behind-a-position.sql) | #23 | 18 ms | after 1.e4 as Black, the busiest Black position (1,143 games): V10 and V11 indexes backwards |
 | [Results, filtered](../scripts/queries/results-filtered.sql) | #27 | 4.5 ms | every filter on (blitz, White, 2025); each filter is "off, or matches", so one query serves every combination |
@@ -193,6 +194,28 @@ Middlegame positions take longer than the opening position to reach depth
 swung between batches, the same machine noise as the page timings below. It
 happens once: after that, an import only analyses new leaks, or leaks whose
 usual move changed.
+
+## Judging the usual move: a WITH used twice (#29)
+
+A card goes to a leak whose usual move loses more than 30 centipawns
+against Stockfish's best. The `move_losses` view (V18) works that loss out
+for every analysed move. Its first version scored the moves in a `WITH` and
+joined that `WITH` to itself, for the best move. PostgreSQL works out a
+`WITH` used twice in full, once, and can't look into it by key: every-leak
+compared each of its 268 leaks with all 887 analysed moves (237,448
+comparisons). The second version is a plain join of `analysed_moves` to
+itself, with the scoring in a one-line SQL function that PostgreSQL copies
+into the query. Now each leak reads a few rows by their keys
+(`analysed_moves_pkey`, then `one_move_per_rank`).
+
+| Every leak position (median of 11 runs) | Median |
+|---|---|
+| Before #29, no loss | 40 ms |
+| First `move_losses`, a `WITH` used twice | 64 ms |
+| `move_losses` as a plain join | **42 ms** |
+
+Both versions of the view agree: 79 usual moves lose more than 30 centipawns, 189 don't, and
+the app made 79 cards (32 as White, 47 as Black).
 
 ## Whole pages, and why their timings jump (#28)
 
