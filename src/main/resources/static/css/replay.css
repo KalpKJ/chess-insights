@@ -19,12 +19,12 @@
 
 .replay-body {
   display: grid;
-  grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+  gap: 2rem;
   align-items: start;
 }
 
-@media (max-width: 44rem) {
+@media (max-width: 52rem) {
   .replay-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -78,6 +78,21 @@
   list-style: none;
 }
 
+.move-list a,
+.move-list [aria-current] {
+  display: block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-list a:hover {
+  background: var(--surface-2);
+}
+
+/* The move on the board now, marked like the current page in the header. */
 .move-list [aria-current] {
   font-weight: 700;
+  background: var(--accent-soft);
 }
