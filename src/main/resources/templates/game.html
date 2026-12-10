@@ -44,7 +44,7 @@
           <text th:each="r, at : ${board.ranks()}" class="coord" aria-hidden="true"
                 x="-8" th:y="${at.index * board.squareSize() + board.squareSize() / 2}" th:text="${r}">8</text>
         </svg>
-        <figcaption role="status" th:text="${description}">The starting position. White to move.</figcaption>
+        <figcaption><span role="status" th:text="${description}">The starting position. White to move.</span></figcaption>
       </figure>
 
       <div class="replay-side">

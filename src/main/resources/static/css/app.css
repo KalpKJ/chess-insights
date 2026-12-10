@@ -1,13 +1,38 @@
-/* Colours and fonts in one place, so the look can change later without
-   hunting through the file. */
+/* Colours and fonts in one place (#28): nothing below names a colour or a
+   font, only these. Contrast, light: ink 15.5:1 on paper, muted 5.1:1,
+   error 6.8:1 (text needs 4.5:1); the chart line 3.7:1 (lines need 3:1). */
 :root {
+  color-scheme: light dark; /* the browser's own controls follow the theme */
   --paper: #f6f3ec;
+  --surface: #ffffff; /* text boxes */
   --ink: #1d1b18;
   --muted: #6b665d;
   --rule: #ddd6c8;
   --error: #9b2c1f;
-  --series-1: #257de0; /* chart line; validated against --paper */
+  --series-1: #257de0; /* chart line */
+  --focus: var(--ink);
+  /* The board keeps its wood in both themes; pieces stay white and black. */
+  --board-light: #ece3d0;
+  --board-dark: #b08c64;
+  --board-move: #d9c46a;
+  --piece-white: #fdfcf8;
+  --piece-black: #1d1b18;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Dark, when the browser asks for it. Its own colours, not the light ones
+   inverted. Contrast on paper: ink 14.4:1, muted 7.0:1, error 7.3:1, the
+   chart line 7.6:1. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #191816;
+    --surface: #24221f;
+    --ink: #ece7dd;
+    --muted: #a8a296;
+    --rule: #3a3731;
+    --error: #f08a7e;
+    --series-1: #6aaef5;
+  }
 }
 
 body {
@@ -46,10 +71,14 @@ a {
   text-underline-offset: 0.2em;
 }
 
+/* Every control shows where the keyboard is (#28). */
 a:focus-visible,
 input:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--ink);
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -72,7 +101,7 @@ button:focus-visible {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--muted);
   border-radius: 4px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
 }
 
