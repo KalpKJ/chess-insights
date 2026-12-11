@@ -108,4 +108,13 @@ class DrillSchedulerTest {
 
         assertThat(at(AFTERNOON).countDueToday("alice")).isEqualTo(1);
     }
+
+    @Test
+    void asksForTheStreakUpToTodayInTheLocalTimeZone() {
+        cards.streak = new io.github.kalpkj.chessinsights.insights.Streak(3, 5);
+
+        assertThat(at(Instant.parse("2026-12-11T03:00:00Z")).streak("alice"))
+                .isEqualTo(new io.github.kalpkj.chessinsights.insights.Streak(3, 5));
+        assertThat(cards.streakAsked).isEqualTo("alice 2026-12-10 America/Chicago");
+    }
 }

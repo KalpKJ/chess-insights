@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
+import io.github.kalpkj.chessinsights.insights.Streak;
 import io.github.kalpkj.chessinsights.testsupport.TestData;
 
 /** Card schedules and answers (V21), against the real test database. */
@@ -89,6 +91,54 @@ class JdbcScheduleRepositoryTest {
     void keepsBoxesOneToSix() {
         assertThatThrownBy(() -> jdbc.update("UPDATE drill_cards SET box = 7, due_on = ? WHERE id = ?", TODAY, costly))
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    // --- the streak (#31): days with at least one answer, gaps and islands ---
+
+    private static final ZoneId UTC = ZoneId.of("UTC");
+
+    @Test
+    void countsDaysInARowUpToToday() {
+        answerOn("2026-12-08T10:00:00Z", "2026-12-09T10:00:00Z", "2026-12-10T10:00:00Z", "2026-12-10T11:00:00Z");
+
+        assertThat(schedule.streak("Alice_Test", TODAY, UTC)).isEqualTo(new Streak(3, 3));
+    }
+
+    @Test
+    void stillCountsUpToYesterdayBeforePractisingToday() {
+        answerOn("2026-12-08T10:00:00Z", "2026-12-09T10:00:00Z");
+
+        assertThat(schedule.streak("Alice_Test", TODAY, UTC)).isEqualTo(new Streak(2, 2));
+    }
+
+    @Test
+    void startsAgainAfterAMissedDayButRemembersTheLongest() {
+        answerOn("2026-12-01T10:00:00Z", "2026-12-02T10:00:00Z", "2026-12-03T10:00:00Z", "2026-12-10T10:00:00Z");
+
+        assertThat(schedule.streak("Alice_Test", TODAY, UTC)).isEqualTo(new Streak(1, 3));
+        assertThat(schedule.streak("Alice_Test", TODAY.plusDays(2), UTC)).isEqualTo(new Streak(0, 3));
+    }
+
+    @Test
+    void countsLocalDays() {
+        // 03:00 UTC on the 10th is the evening of the 9th in Chicago.
+        answerOn("2026-12-10T03:00:00Z", "2026-12-10T18:00:00Z");
+
+        assertThat(schedule.streak("Alice_Test", TODAY, ZoneId.of("America/Chicago"))).isEqualTo(new Streak(2, 2));
+        assertThat(schedule.streak("Alice_Test", TODAY, UTC)).isEqualTo(new Streak(1, 1));
+    }
+
+    @Test
+    void hasNoStreakWithoutAnswersAndCountsOnlyThePlayersOwn() {
+        jdbc.update("INSERT INTO drill_answers (card_id, uci, right_answer, answered_at) VALUES (?, 'e2e4', true, now())", bobs);
+
+        assertThat(schedule.streak("Alice_Test", TODAY, UTC)).isEqualTo(new Streak(0, 0));
+    }
+
+    private void answerOn(String... instants) {
+        for (String at : instants) {
+            schedule.saveAnswer(costly, "g1f3", true, Instant.parse(at), 2, TODAY.plusDays(2));
+        }
     }
 
     private long id(long player, long position) {

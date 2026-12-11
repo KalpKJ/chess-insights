@@ -94,6 +94,14 @@ class DrillPageTest {
                 .andExpect(content().string(containsString("No cards yet")));
     }
 
+    @Test
+    void showsThePracticeStreakAboveTheCards() throws Exception {
+        schedule.streak = new io.github.kalpkj.chessinsights.insights.Streak(2, 5);
+
+        mvc.perform(get("/players/Alice_Test/drills"))
+                .andExpect(content().string(containsString("2-day practice streak, longest 5 days")));
+    }
+
     // --- a card ---
 
     @Test
