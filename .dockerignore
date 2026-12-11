@@ -1,0 +1,4 @@
+# Only pom.xml and src go into the image build; never secrets or local data.
+*
+!pom.xml
+!src/

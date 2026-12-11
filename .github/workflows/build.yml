@@ -43,3 +43,49 @@ jobs:
         env:
           SPRING_DATASOURCE_PASSWORD: ci-only-password
           STOCKFISH_PATH: /usr/games/stockfish
+
+  # The Docker image Render will run (#32), built and started as online:
+  # the prod profile, Flyway migrating an empty database, then /ping. There's
+  # no Docker on the laptop, so this is where the Dockerfile is proven.
+  image:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: chess_insights
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: chess_insights_image_check
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U chess_insights"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build --tag chess-insights .
+      - name: Stockfish is in it
+        run: echo quit | docker run --rm --interactive --entrypoint /usr/games/stockfish chess-insights
+      - name: It starts as online, migrates an empty database, and answers /ping
+        run: |
+          docker run --detach --name app --network host --memory 512m \
+            --env PORT=8080 \
+            --env SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/chess_insights_image_check \
+            --env SPRING_DATASOURCE_USERNAME=chess_insights \
+            --env SPRING_DATASOURCE_PASSWORD=ci-only-password \
+            --env CHESS_INSIGHTS_OWNER_PASSWORD_HASH=not-a-real-hash \
+            chess-insights
+          for i in $(seq 1 60); do
+            if curl --silent --fail http://localhost:8080/ping; then echo; echo "up after about $((i * 3)) s"; exit 0; fi
+            sleep 3
+          done
+          docker logs app
+          exit 1
+      - name: The app's log
+        if: always()
+        run: docker logs app 2>&1 | tail -40

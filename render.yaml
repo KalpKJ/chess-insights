@@ -1,0 +1,21 @@
+# Render's Blueprint (#32): what docs/deploy.md's "New > Blueprint" reads.
+# The secret values are typed into Render's dashboard when the Blueprint is
+# applied (sync: false), never written here.
+services:
+  - type: web
+    name: chess-insights
+    runtime: docker
+    plan: free
+    region: ohio            # beside Neon's AWS US East 2 (Ohio)
+    branch: main
+    autoDeploy: true        # every merge to main deploys
+    healthCheckPath: /ping
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: CHESS_INSIGHTS_OWNER_PASSWORD_HASH
+        sync: false
