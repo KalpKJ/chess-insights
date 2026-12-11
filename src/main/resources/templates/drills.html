@@ -17,6 +17,7 @@
         <a class="button" th:href="@{/players/{u}/drills/due(u=${name})}"
            th:text="${due == 0} ? 'Nothing due today' : (${due == 1} ? 'Practise the 1 card due today' : |Practise the ${due} cards due today|)">Practise the 10 cards due today</a>
       </p>
+      <p class="streak" th:classappend="${streak.current() > 0} ? 'on'" th:text="|${streak.describe()}.|">2-day practice streak, longest 5 days.</p>
       <p class="hint">Cards come back on a schedule: right, and a card waits twice as long as last time, up to 32
          days; wrong, and it’s back tomorrow. Up to 10 new cards join each day.</p>
     </div>

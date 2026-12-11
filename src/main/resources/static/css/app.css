@@ -914,3 +914,14 @@ details summary {
 .due-list a:hover {
   background: var(--surface-2);
 }
+
+/* The practice streak (#31): quiet when there's none, warm when there is. */
+.streak {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.streak.on {
+  color: var(--ink);
+  font-weight: 600;
+}
