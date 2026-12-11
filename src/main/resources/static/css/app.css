@@ -925,3 +925,23 @@ details summary {
   color: var(--ink);
   font-weight: 600;
 }
+
+/* The owner's sign-in (#32): the header link, and the form. */
+.sign-in {
+  margin-left: auto;
+}
+
+.header-action + .sign-in {
+  margin-left: 1rem;
+}
+
+.sign-in-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 22rem;
+}
+
+.sign-in-form .button {
+  margin-top: 0.5rem;
+  justify-self: start;
+}

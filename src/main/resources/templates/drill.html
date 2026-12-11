@@ -7,6 +7,9 @@
   <link rel="stylesheet" th:href="@{/css/app.css}">
   <link rel="stylesheet" th:href="@{/css/replay.css}">
   <link rel="stylesheet" th:href="@{/css/drill.css}">
+  <!--/* For drill.js: the CSRF token its POST must carry (#32). */-->
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
   <!--/* The draggable board (gchessboard) and the script that sets it up.
          Without them, the button board below works on its own. */-->
   <script type="module" th:src="@{/js/vendor/gchessboard-1.4.0/index.es.js}"></script>
@@ -36,13 +39,17 @@
               <button th:each="c : ${board.cells()}" type="submit"
                       th:class="|cell ${c.light() ? 'light' : 'dark'}${c.selected() ? ' selected' : ''}|"
                       th:aria-label="${c.label()}"
-                      th:formmethod="${c.action() != null and c.action().length() > 2} ? 'post' : null"
+                      th:form="${c.action() != null and c.action().length() > 2} ? 'drill-answer' : null"
                       name="move" th:value="${c.action()}"
                       th:disabled="${c.action() == null}" th:aria-pressed="${c.selected()} ? 'true' : null">
                 <img th:if="${c.piece() != null}" th:src="@{/pieces/cburnett/{p}.svg(p=${c.piece()})}" alt="">
               </button>
             </div>
           </form>
+          <!--/* The answer: a move's button submits this form instead (its
+                 form attribute), as a POST with its CSRF token, which
+                 Thymeleaf adds to a posting form by itself. */-->
+          <form th:if="${answer == null}" id="drill-answer" method="post" th:action="${here}"></form>
           <!--/* Answered: the same board, not pressable, with the move marked. */-->
           <div th:unless="${answer == null}" class="drill-board" role="img"
                th:aria-label="|The position after your move, ${answer.san()}, which is marked|">
@@ -88,6 +95,7 @@
                 Qh5, -0.20; played in 3 games, scoring 0%</dd>
             </th:block>
           </dl>
+          <p th:unless="${ownership.mayWrite()}" class="hint">Answers are saved only for the owner, signed in.</p>
           <p class="hint">Evaluations are in pawns, from your side: +0.45 means you’re about half a pawn better.</p>
           <p class="drill-actions">
             <a th:if="${next != null}" class="button" th:href="@{/players/{u}/drills/{id}(u=${name},id=${next.id()})}">Next card</a>

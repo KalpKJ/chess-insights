@@ -6,6 +6,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,20 +33,31 @@ class SessionTrackingTest {
 
     @Test
     void neverPutsTheSessionIdInTheAddress() throws Exception {
-        // A first visit, with no cookie yet. "ab" is refused before Chess.com is asked.
+        HttpClient client = HttpClient.newHttpClient();
+
+        // A first visit, with no cookie yet: the form's CSRF token is kept in
+        // a new session, so this answer starts one.
+        HttpResponse<String> page = client.send(
+                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/import")).build(),
+                HttpResponse.BodyHandlers.ofString());
+        String cookie = page.headers().firstValue("Set-Cookie").orElseThrow();
+        assertThat(cookie).startsWith("JSESSIONID=");
+        assertThat(page.body()).doesNotContainIgnoringCase("jsessionid");
+
+        // Then the form, with its token and the cookie. "ab" is refused before Chess.com is asked.
+        Matcher token = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)\"").matcher(page.body());
+        assertThat(token.find()).isTrue();
         HttpRequest form = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/import"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString("username=ab"))
+                .header("Cookie", cookie.split(";")[0])
+                .POST(HttpRequest.BodyPublishers.ofString("username=ab&_csrf=" + token.group(1)))
                 .build();
 
         // Java's HttpClient doesn't follow redirects unless asked, so we see the redirect itself.
-        HttpResponse<Void> response = HttpClient.newHttpClient()
-                .send(form, HttpResponse.BodyHandlers.discarding());
+        HttpResponse<Void> response = client.send(form, HttpResponse.BodyHandlers.discarding());
 
         assertThat(response.statusCode()).isEqualTo(302);
         assertThat(response.headers().firstValue("Location")).hasValueSatisfying(location ->
                 assertThat(location).doesNotContainIgnoringCase("jsessionid"));
-        assertThat(response.headers().firstValue("Set-Cookie")).hasValueSatisfying(cookie ->
-                assertThat(cookie).startsWith("JSESSIONID="));
     }
 }

@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesRegex;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -70,7 +71,7 @@ class ImportPageTest {
 
     @Test
     void startsTheImportThenGoesToItsProgress() throws Exception {
-        mvc.perform(post("/import").param("username", "alice_test"))
+        mvc.perform(post("/import").with(csrf()).param("username", "alice_test"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/import?username=alice_test"));
 
@@ -81,7 +82,7 @@ class ImportPageTest {
     void answersAtOnceAndImportsInTheBackground() throws Exception {
         background.hold();
 
-        mvc.perform(post("/import").param("username", "alice_test"))
+        mvc.perform(post("/import").with(csrf()).param("username", "alice_test"))
                 .andExpect(redirectedUrl("/import?username=alice_test"));
         assertThat(importer.usernames()).as("nothing imported yet").isEmpty();
 
@@ -94,7 +95,7 @@ class ImportPageTest {
         String[] page = new String[1];
         importer.whileRunning(() -> page[0] = pageAt("/import?username=alice_test"));
 
-        mvc.perform(post("/import").param("username", "alice_test"));
+        mvc.perform(post("/import").with(csrf()).param("username", "alice_test"));
 
         assertThat(page[0])
                 .contains("October 2026")
@@ -111,7 +112,7 @@ class ImportPageTest {
         String[] fragment = new String[1];
         importer.whileRunning(() -> fragment[0] = pageAt("/import/progress?username=alice_test"));
 
-        mvc.perform(post("/import").param("username", "alice_test"));
+        mvc.perform(post("/import").with(csrf()).param("username", "alice_test"));
 
         assertThat(fragment[0]).contains("month 3 of 4").doesNotContain("<form").doesNotContain("<html");
     }
@@ -119,7 +120,7 @@ class ImportPageTest {
     @Test
     void stopsAskingForProgressOnceTheImportIsDone() throws Exception {
         importer.willReturn(new ImportSummary(583, 0, 4, List.of()));
-        mvc.perform(post("/import").param("username", "alice_test"));
+        mvc.perform(post("/import").with(csrf()).param("username", "alice_test"));
 
         mvc.perform(get("/import/progress").param("username", "alice_test"))
                 .andExpect(content().string(containsString("583 new games")))
@@ -135,9 +136,9 @@ class ImportPageTest {
     @Test
     void startsNothingNewWhileAnImportForThePlayerRuns() throws Exception {
         background.hold();
-        mvc.perform(post("/import").param("username", "alice_test"));
+        mvc.perform(post("/import").with(csrf()).param("username", "alice_test"));
 
-        MvcResult again = mvc.perform(post("/import").param("username", "Alice_Test"))
+        MvcResult again = mvc.perform(post("/import").with(csrf()).param("username", "Alice_Test"))
                 .andExpect(redirectedUrl("/import?username=Alice_Test"))
                 .andReturn();
 
@@ -203,7 +204,7 @@ class ImportPageTest {
 
     @Test
     void ignoresSpacesAroundTheUsername() throws Exception {
-        mvc.perform(post("/import").param("username", "  alice_test  "));
+        mvc.perform(post("/import").with(csrf()).param("username", "  alice_test  "));
 
         assertThat(importer.usernames()).containsExactly("alice_test");
     }
@@ -252,7 +253,7 @@ class ImportPageTest {
      * for the page again, carrying the "flash" values the POST left for it.
      */
     private ResultActions submitAndFollow(String username) throws Exception {
-        MvcResult posted = mvc.perform(post("/import").param("username", username))
+        MvcResult posted = mvc.perform(post("/import").with(csrf()).param("username", username))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
         return mvc.perform(get(posted.getResponse().getRedirectedUrl()).flashAttrs(posted.getFlashMap()))

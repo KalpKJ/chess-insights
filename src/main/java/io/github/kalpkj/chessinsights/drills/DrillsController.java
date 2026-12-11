@@ -20,6 +20,7 @@ import io.github.kalpkj.chessinsights.analysis.AnalysisRepository;
 import io.github.kalpkj.chessinsights.analysis.Notation;
 import io.github.kalpkj.chessinsights.players.ImportedPlayer;
 import io.github.kalpkj.chessinsights.players.ImportedPlayerRepository;
+import io.github.kalpkj.chessinsights.web.Ownership;
 
 /**
  * A player's drill cards (#29), and each card's page. A card's page is one
@@ -35,13 +36,15 @@ class DrillsController {
     private final DrillRepository drills;
     private final AnalysisRepository analyses;
     private final DrillScheduler scheduler;
+    private final Ownership ownership;
 
     DrillsController(ImportedPlayerRepository players, DrillRepository drills, AnalysisRepository analyses,
-            DrillScheduler scheduler) {
+            DrillScheduler scheduler, Ownership ownership) {
         this.players = players;
         this.drills = drills;
         this.analyses = analyses;
         this.scheduler = scheduler;
+        this.ownership = ownership;
     }
 
     @GetMapping("/players/{username}/drills")
@@ -79,7 +82,11 @@ class DrillsController {
             return page(player, drill).addObject("board", DrillBoard.choosing(fen, drill.color(), null))
                     .addObject("illegal", true);
         }
-        scheduler.answer(id, move, judge(drill, analysis.get(), move).right());
+        // Online, a visitor's answer is judged but not saved (#32): it isn't
+        // their practice to move along.
+        if (ownership.mayWrite()) {
+            scheduler.answer(id, move, judge(drill, analysis.get(), move).right());
+        }
         // 303: the browser follows with a GET, whatever the first request was.
         return new ModelAndView("redirect:/players/" + player.username() + "/drills/" + id + "?move=" + move,
                 HttpStatus.SEE_OTHER);
