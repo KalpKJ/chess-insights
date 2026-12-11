@@ -51,6 +51,7 @@ development laptop, with 3,130 games: 159,800 positions, 160,962 moves and
 | [A player's cards, for the Drills page](../scripts/queries/drills-of-a-player.sql) | #29 | 18 ms (16–28) | `drill_cards` (79 rows), then the leaks page's two `LATERAL` lookups (newest game and its line) and the usual move with its score, once per card |
 | [One card's page](../scripts/queries/a-drill.sql) | #29 | 1.3 ms | the same, for one card by its primary key |
 | [Cards due today](../scripts/queries/cards-due-today.sql) | #30 | 0.26 ms | `drill_cards` (79 rows) by the `drill_cards_due` index `(player_id, due_on)` (V21) |
+| [Practice streak](../scripts/queries/practice-streak.sql) | #31 | 3.0 ms (2.6–10) | on a year of made-up practice (4,079 answers on 300 days, added in a transaction and rolled back): `drill_answers` by `drill_answers_by_card`, one `row_number()` over the distinct days, then a `GROUP BY` per run |
 | [One saved analysis](../scripts/queries/analysis-of-a-position.sql) | #80, for #29's cards | 0.18 ms | `analysed_moves` by its primary key `(position_id, uci)` |
 | [Games behind a position](../scripts/queries/games-behind-a-position.sql) | #23 | 18 ms | after 1.e4 as Black, the busiest Black position (1,143 games): V10 and V11 indexes backwards |
 | [Results, filtered](../scripts/queries/results-filtered.sql) | #27 | 4.5 ms | every filter on (blitz, White, 2025); each filter is "off, or matches", so one query serves every combination |
