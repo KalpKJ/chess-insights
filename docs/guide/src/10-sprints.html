@@ -16,7 +16,7 @@
       <div class="node" style="--nc: var(--green)"><b>Sprint 2</b>import<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 3</b>insights<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 4</b>pages<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--amber)"><b>Sprint 5</b>drills<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 5</b>drills<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 6</b>ship</div>
     </div>
   </figure>
@@ -112,18 +112,24 @@
   <p><b>The review and retro</b> (<code>docs/sprints/sprint-4.md</code>): 7 issues done, tests up from 295 to 399, migrations from 15 to 16, every CI run green (77 so far). Went well: one pull request per job; hidden scope found at planning, none mid-story; <code>ANALYZE</code> at the end of V16; #63 first; measuring the slow pages down to the machine; accessibility measured on every page. To improve: a stacked pull request (#77) merged into its parent's old branch instead of <code>main</code>; the stale stylesheet waited three days for its fix; the laptop's noise makes whole-page times hard to compare; a long-lived branch conflicted on a shared file; phones and accessibility were checked only at the end. Actions: don't stack pull requests; fix what gets in the way of checking at once; judge speed by query medians; merge <code>main</code> into branches open more than a day; the Definition of Done now covers phones and accessibility for every page.</p>
   <p><b>You learned:</b> refactoring safely, a <code>@ControllerAdvice</code>, threads and an Executor, sharing state between threads, htmx (polling, swapping part of a page, keeping the address in step), filters as "off, or matches", <code>GROUPING SETS</code>, an index for a range, a clock you can stop, sparklines, drawing a board from a FEN in SVG, ARIA live regions, content-hashed file addresses and caching, a servlet filter, JFR and jstat, CSS variables, <code>prefers-color-scheme</code>, focus styles, Lighthouse and axe. <b>Lessons 20 to 28.</b></p>
 
-  <h3>Sprint 5: Drills <span class="pill p-amber">next</span></h3>
-  <p><b>Goal:</b> turn leaks into practice.</p>
-  <ul>
-    <li><b>#29 Drills from leaks</b>: each leak becomes a card: here's the position, what's the better move?</li>
-    <li><b>#30 Spaced repetition</b>: right answers push a card further into the future; wrong ones bring it back tomorrow. A <code>DrillScheduler</code> service with real rules, the best-tested class in the app.</li>
-    <li><b>#31 Practice streak</b>: days in a row practised, with the classic <b>gaps-and-islands</b> SQL query.</li>
-  </ul>
+  <h3>Sprint 5: Drills (10 December) <span class="pill p-green">closed</span></h3>
+  <p><b>Goal:</b> turn leaks into practice. <b>Met:</b> 79 cards, one for each leak where your usual move loses more than 0.3 pawns against Stockfish; answered on a board you can drag; coming back on Leitner boxes; a streak to keep.</p>
+  <div class="tw"><table>
+    <tr><th>Issue</th><th>What, and the idea behind it</th><th>PR</th></tr>
+    <tr><td>#80</td><td>Stockfish, a separate program, spoken to over <b>UCI</b> (lines of text in, lines out); every leak's position analysed once and saved</td><td>#82, #83</td></tr>
+    <tr><td>#84</td><td>One look, dark first, added mid-sprint: a header with tabs, buttons, fields, tables, a dashboard with a shape of its own</td><td>#85, #86</td></tr>
+    <tr><td>#29</td><td>Cards for the 79 leaks whose usual move is a mistake, measured by a view (<code>move_losses</code>); a board to answer on; right = Stockfish's top 3 and within 0.3 pawns. Then, from your feedback: <b>gchessboard</b> (draggable, legal-move dots, no reloads), every move of a game judged by winning chances as Lichess does, pages that explain themselves</td><td>#87, #88, #89, #90</td></tr>
+    <tr><td>#30</td><td><b>Leitner boxes</b>: right moves a card up a box, wrong back to box 1; 1 to 32 days; at most 10 new cards a day; answering is a POST, redirected to the verdict (<b>Post/Redirect/Get</b>)</td><td>#91</td></tr>
+    <tr><td>#31</td><td>The practice streak by <b>gaps and islands</b>: a day minus its row number names each run of days in a row</td><td>#92</td></tr>
+  </table></div>
+  <p><b>Found by looking:</b> a view using a <code>WITH</code> twice compared every leak with every move (64 ms; 42 ms as a plain join); the answered board showed the position before the move; accessibility fell to 99 and then 96 until coordinates and gchessboard's own table were kept away from screen readers.</p>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-5.md</code>): 5 issues done, tests up from 399 to 569, migrations from 16 to 21, every CI run green (104 so far). Went well: measuring before deciding (48 of 268, then 79 worth drilling); no stacked pull requests; looking at every page; rules tested apart from storage; work saved once per position; every query timed. To improve: pull requests passed the 1,000-line aim; the board was rebuilt four times because the look wasn't agreed first; "it's there" said without checking what was running; a check wrote to the real database; mistakes in red tests. Actions: agree a look from options first; check the running branch before saying it's done; check with test data or a rolled-back transaction; split requests with several parts.</p>
+  <p><b>You learned:</b> running another program from Java and talking to it (UCI), test doubles for a process, saving work once, a view and why a <code>WITH</code> used twice is slow, an inlined SQL function, <code>ON CONFLICT … DO UPDATE</code> and <code>xmax</code>, progressive enhancement and a web component, events between packages, winning chances, spaced repetition and Leitner boxes, Post/Redirect/Get, <code>formmethod</code>, gaps and islands, dependency inversion. <b>Lessons 29 to 35.</b></p>
 
-  <h3>Sprint 6: Ship <span class="pill p-gray">later</span></h3>
+  <h3>Sprint 6: Ship <span class="pill p-amber">next</span></h3>
   <p><b>Goal:</b> live on the internet, public, on your portfolio.</p>
   <ul>
-    <li><b>#32 Host the app and its database</b>: a hosting service for the Java app and a hosted PostgreSQL. Migrations run on deploy; secrets go in the host's settings, never in Git.</li>
+    <li><b>#32 Host the app and its database</b>: a hosting service for the Java app and a hosted PostgreSQL. Migrations run on deploy; secrets go in the host's settings, never in Git. Stockfish must be on the server too.</li>
     <li><b>#33 README and go public</b>: what it does, screenshots, how to run it, the architecture, what was learned. Check the history for secrets one last time, then make the repo public.</li>
     <li><b>#34 Portfolio and résumé</b>: into the portfolio's main project list, plus a résumé bullet.</li>
   </ul>

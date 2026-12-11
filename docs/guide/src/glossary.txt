@@ -191,3 +191,11 @@ GROUPING SETS|A SQL <code>GROUP BY</code> that groups the same rows several ways
 JFR (Java Flight Recorder)|A recorder built into Java that samples what every thread is doing with very little overhead. Used to show that slow pages were waiting on the database, not computing.
 Lighthouse|Google's open-source tool that scores a page for accessibility, speed and good practice, out of 100.
 Sparkline|A small line chart with no axes, about the height of a line of text, showing a trend at a glance.
+UCI (Universal Chess Interface)|The text protocol chess programs speak: send <code>position fen …</code> and <code>go depth 18</code>, read back <code>info</code> lines and a <code>bestmove</code>. How the app talks to Stockfish.
+Centipawn|A hundredth of a pawn, the unit engines score positions in. +45 means the side to move is almost half a pawn better.
+Progressive enhancement|Build the page so it works with plain HTML, then let a script improve it where it can. If the script fails, nothing breaks.
+Web component|A custom HTML element, such as <code>&lt;g-chess-board&gt;</code>, that brings its own drawing and behaviour, usable in any page.
+Leitner boxes|Spaced repetition on paper: cards in numbered boxes, each box reviewed less often; right moves a card up, wrong sends it back to box 1.
+Post/Redirect/Get|After a form changes something (a POST), the server answers with a redirect to a page that only shows (a GET), so a reload never repeats the change.
+Gaps and islands|A SQL pattern for runs of consecutive values: subtract a row number from each value, and every run shares one result.
+Dependency inversion|The D in SOLID: a part depends on an interface it owns, and others plug into it, so dependencies can point one way only.
