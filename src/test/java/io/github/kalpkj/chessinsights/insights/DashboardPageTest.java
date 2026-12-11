@@ -217,12 +217,29 @@ class DashboardPageTest {
                 .andExpect(content().string(containsString("href=\"/players/Alice_Test/drills/due\"")));
     }
 
+    @Test
+    void showsThePracticeStreak() throws Exception {
+        mvc.perform(get("/players/Alice_Test"))
+                .andExpect(content().string(containsString("4-day practice streak")))
+                .andExpect(content().string(containsString("longest 9 days")));
+    }
+
     @TestConfiguration
     static class Stubs {
 
         @Bean
-        DueDrills dueDrills() {
-            return username -> 3;
+        Practice practice() {
+            return new Practice() {
+                @Override
+                public int countDueToday(String username) {
+                    return 3;
+                }
+
+                @Override
+                public Streak streak(String username) {
+                    return new Streak(4, 9);
+                }
+            };
         }
 
         @Bean

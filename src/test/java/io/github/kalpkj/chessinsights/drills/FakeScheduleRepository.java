@@ -2,11 +2,14 @@ package io.github.kalpkj.chessinsights.drills;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import io.github.kalpkj.chessinsights.insights.Streak;
 
 /** Cards and answers in memory, for one player, with the same rules as the tables. */
 class FakeScheduleRepository implements ScheduleRepository {
@@ -27,6 +30,8 @@ class FakeScheduleRepository implements ScheduleRepository {
 
     final Map<Long, Card> cards = new LinkedHashMap<>();
     final List<String> answers = new ArrayList<>();
+    Streak streak = new Streak(0, 0);
+    String streakAsked;
 
     FakeScheduleRepository card(long id, double cost, Integer box, LocalDate due) {
         Card card = new Card(id, cost);
@@ -72,5 +77,11 @@ class FakeScheduleRepository implements ScheduleRepository {
         return cards.values().stream().filter(c -> c.due != null && !c.due.isAfter(day))
                 .sorted(Comparator.comparingDouble((Card c) -> -c.cost))
                 .map(c -> new DueCard(c.id, c.box, c.due)).toList();
+    }
+
+    @Override
+    public Streak streak(String username, LocalDate today, ZoneId zone) {
+        streakAsked = username + " " + today + " " + zone;
+        return streak;
     }
 }

@@ -24,6 +24,7 @@
         <a th:unless="${due > 0}" class="button secondary small" th:href="@{/players/{u}/drills(u=${name})}">No drills due today</a>
         <a class="button secondary small" href="/import">Import newer games</a>
       </p>
+      <p class="streak" th:classappend="${streak.current() > 0} ? 'on'" th:text="|${streak.describe()}.|">4-day practice streak, longest 9 days.</p>
       <dl class="facts-inline">
         <div><dt>First imported</dt> <dd th:text="${#temporals.format(player.firstImportedAt(), 'd MMMM yyyy')}">30 November 2026</dd></div>
         <div><dt>Last imported</dt> <dd th:text="${#temporals.format(player.lastImportedAt(), 'd MMMM yyyy')}">2 December 2026</dd></div>

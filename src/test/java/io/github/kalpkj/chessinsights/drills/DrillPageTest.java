@@ -32,6 +32,7 @@ import io.github.kalpkj.chessinsights.insights.Line;
 import io.github.kalpkj.chessinsights.insights.TreeStep;
 import io.github.kalpkj.chessinsights.players.ImportedPlayer;
 import io.github.kalpkj.chessinsights.players.StubImportedPlayerRepository;
+import io.github.kalpkj.chessinsights.insights.Streak;
 
 /** The drill pages, with stubs behind them. No database. */
 @WebMvcTest(DrillsController.class)
@@ -92,6 +93,14 @@ class DrillPageTest {
 
         mvc.perform(get("/players/Alice_Test/drills"))
                 .andExpect(content().string(containsString("No cards yet")));
+    }
+
+    @Test
+    void showsThePracticeStreakAboveTheCards() throws Exception {
+        schedule.streak = new Streak(2, 5);
+
+        mvc.perform(get("/players/Alice_Test/drills"))
+                .andExpect(content().string(containsString("2-day practice streak, longest 5 days")));
     }
 
     // --- a card ---

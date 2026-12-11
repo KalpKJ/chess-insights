@@ -8,7 +8,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import io.github.kalpkj.chessinsights.insights.DueDrills;
+import io.github.kalpkj.chessinsights.insights.Practice;
+import io.github.kalpkj.chessinsights.insights.Streak;
 
 /**
  * When each drill card comes back (#30): Leitner boxes. A right answer moves
@@ -17,7 +18,7 @@ import io.github.kalpkj.chessinsights.insights.DueDrills;
  * a day, most costly first. Days are local days, as on the rating chart.
  */
 @Service
-public class DrillScheduler implements DueDrills {
+public class DrillScheduler implements Practice {
 
     public static final int NEW_PER_DAY = 10;
     static final int TOP_BOX = 6;
@@ -62,6 +63,12 @@ public class DrillScheduler implements DueDrills {
     @Override
     public int countDueToday(String username) {
         return dueToday(username).size();
+    }
+
+    /** The practice streak up to today, in local days (#31). */
+    @Override
+    public Streak streak(String username) {
+        return schedule.streak(username, today(), zone);
     }
 
     private LocalDate today() {

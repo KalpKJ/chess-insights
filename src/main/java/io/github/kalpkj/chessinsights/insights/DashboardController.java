@@ -37,16 +37,16 @@ class DashboardController {
     private final ResultsRepository results;
     private final RatingsRepository ratings;
     private final LeaksRepository leaks;
-    private final DueDrills due;
+    private final Practice practice;
     private final Clock clock;
 
     DashboardController(ImportedPlayerRepository players, ResultsRepository results, RatingsRepository ratings,
-            LeaksRepository leaks, DueDrills due, Clock clock) {
+            LeaksRepository leaks, Practice practice, Clock clock) {
         this.players = players;
         this.results = results;
         this.ratings = ratings;
         this.leaks = leaks;
-        this.due = due;
+        this.practice = practice;
         this.clock = clock;
     }
 
@@ -65,7 +65,8 @@ class DashboardController {
                 .addObject("trends", trends(username, filters))
                 .addObject("trendDays", TREND_DAYS)
                 .addObject("leaks", leaks.leaksOf(username, TOP_LEAKS, filters.withoutDates()))
-                .addObject("due", due.countDueToday(username));
+                .addObject("due", practice.countDueToday(username))
+                .addObject("streak", practice.streak(username));
     }
 
     /** One small trend per time control, over the chosen days or the last 90. */

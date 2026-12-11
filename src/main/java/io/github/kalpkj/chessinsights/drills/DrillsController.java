@@ -49,7 +49,8 @@ class DrillsController {
         return new ModelAndView("drills")
                 .addObject("player", players.require(username))
                 .addObject("drills", drills.drillsOf(username))
-                .addObject("due", scheduler.countDueToday(username));
+                .addObject("due", scheduler.countDueToday(username))
+                .addObject("streak", scheduler.streak(username));
     }
 
     /** The cards due today, most costly first, to work through one by one. */

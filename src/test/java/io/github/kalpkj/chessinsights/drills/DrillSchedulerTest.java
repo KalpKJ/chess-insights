@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 import org.junit.jupiter.api.Test;
+import io.github.kalpkj.chessinsights.insights.Streak;
 
 /** The Leitner rules (#30), with a fixed clock and cards in memory. */
 class DrillSchedulerTest {
@@ -107,5 +108,14 @@ class DrillSchedulerTest {
         cards.card(7, 4.0, 1, TODAY).card(8, 2.0, 3, TODAY.plusDays(3));
 
         assertThat(at(AFTERNOON).countDueToday("alice")).isEqualTo(1);
+    }
+
+    @Test
+    void asksForTheStreakUpToTodayInTheLocalTimeZone() {
+        cards.streak = new Streak(3, 5);
+
+        assertThat(at(Instant.parse("2026-12-11T03:00:00Z")).streak("alice"))
+                .isEqualTo(new Streak(3, 5));
+        assertThat(cards.streakAsked).isEqualTo("alice 2026-12-10 America/Chicago");
     }
 }
