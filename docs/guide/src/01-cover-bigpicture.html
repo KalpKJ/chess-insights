@@ -9,7 +9,7 @@
     <span class="chip">🗄️ 15 database migrations</span>
     <span class="chip">🔀 27 pull requests merged</span>
     <span class="chip">♟️ 3,130 of your games imported</span>
-    <span class="chip">🏁 Sprint 5 of 7 next</span>
+    <span class="chip">🏁 Sprint 6 of 7 next</span>
   </div>
   <p class="print-only" style="margin-top:2rem;color:var(--muted)">This is the printed edition. The web edition (<code>docs/guide/chess-insights-guide.html</code>) has the same text plus a chapter menu, copy buttons, quiz answers you reveal yourself, and a searchable glossary.</p>
 </header>
@@ -100,21 +100,21 @@
       <div class="row"><span><b>Sprint 2</b>: import your games</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 4</b>: pages and look</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
-      <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
-      <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
+      <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
+      <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
     </div>
-    <figcaption>Progress on 10 December 2026. Sprints 1, 2 and 3 closed early and Sprint 4 on its due date; Sprint 5 is next.</figcaption>
+    <figcaption>Progress on 10 December 2026. Sprints 1, 2, 3 and 5 closed early and Sprint 4 on its due date; Sprint 6 is next.</figcaption>
   </figure>
   <p>What exists today, concretely:</p>
   <ul>
-    <li>A Java web app with an <b>import page</b> (type a Chess.com username, get every game of that player stored), a home page listing the imported players, and a <b>dashboard</b> per player leading to six <b>insights</b>: results by colour and time control, rating over time, results by opening, the opening tree, your leaks, and the games behind any position. Every insight can be filtered by time control, colour and dates, any game can be replayed on a board, and an import shows its progress while it runs. Every page works on a phone, in light or dark mode, and scores 100 for accessibility.</li>
-    <li>A database with seven tables, one view, one materialized view and one domain: <code>players</code>, <code>imported_players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code>, <code>position_results</code> (the materialized view) and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest hold your own games: 3,130 of them, with every position and move. Every insight query runs in under 100 ms, measured.</li>
-    <li>399 automated tests, all passing, that check the pages, the import's rules, the Chess.com client, every insight query and every rule of the database.</li>
-    <li>A GitHub repository with the full history, 37 work items (issues), a project board, and a robot that runs every test on every change.</li>
-    <li>Twenty-eight lessons in <code>docs/learning/</code>, plus this booklet.</li>
+    <li>A Java web app with an <b>import page</b> (type a Chess.com username, get every game of that player stored), a home page listing the imported players, and a <b>dashboard</b> per player leading to six <b>insights</b>: results by colour and time control, rating over time, results by opening, the opening tree, your leaks, and the games behind any position. Every insight can be filtered by time control, colour and dates, any game can be replayed on a board with every move judged by Stockfish, and an import shows its progress while it runs. <b>Drills</b> turn each leak where your usual move is a mistake into a card you answer on a board, coming back on a schedule, with a practice streak. Every page works on a phone, in light or dark mode, and scores 100 for accessibility.</li>
+    <li>A database with twelve tables, two views, one materialized view and one domain: the games (<code>players</code>, <code>imported_players</code>, <code>games</code>, <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code>), what Stockfish said (<code>position_analyses</code>, <code>analysed_moves</code>, <code>position_evaluations</code>), the drills (<code>drill_cards</code>, <code>drill_answers</code>), the views <code>player_games</code> and <code>move_losses</code>, the materialized view <code>position_results</code> and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest hold your own games: 3,176 of them, with every position and move. Every query runs in under 100 ms, measured.</li>
+    <li>569 automated tests, all passing, that check the pages, the import's rules, the Chess.com client, the engine's conversation, the drill schedule, every query and every rule of the database.</li>
+    <li>A GitHub repository with the full history, 39 work items (issues), a project board, and a robot that runs every test on every change.</li>
+    <li>Thirty-five lessons in <code>docs/learning/</code>, plus this booklet.</li>
   </ul>
   <div class="box plain"><span class="tag">Where it stands</span>
-    <p>The insights are right, fast and pleasant to use. What they don't do yet is help you improve: Sprint 5 turns each leak into a drill you practise, with spaced repetition deciding when you see it again.</p>
+    <p>The app now helps you improve, not just see: each leak worth fixing is a drill, and Stockfish judges every move you play. What it isn't yet is public: Sprint 6 puts it on the internet, with a README and a place in the portfolio.</p>
   </div>
 
   <h3>How we work, in one picture</h3>

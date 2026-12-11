@@ -309,7 +309,7 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
     <span class="chip">🗄️ 15 database migrations</span>
     <span class="chip">🔀 27 pull requests merged</span>
     <span class="chip">♟️ 3,130 of your games imported</span>
-    <span class="chip">🏁 Sprint 5 of 7 next</span>
+    <span class="chip">🏁 Sprint 6 of 7 next</span>
   </div>
   <p class="print-only" style="margin-top:2rem;color:var(--muted)">This is the printed edition. The web edition (<code>docs/guide/chess-insights-guide.html</code>) has the same text plus a chapter menu, copy buttons, quiz answers you reveal yourself, and a searchable glossary.</p>
 </header>
@@ -400,21 +400,21 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
       <div class="row"><span><b>Sprint 2</b>: import your games</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 4</b>: pages and look</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
-      <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
-      <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-gray">later</span></div>
+      <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
+      <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
     </div>
-    <figcaption>Progress on 10 December 2026. Sprints 1, 2 and 3 closed early and Sprint 4 on its due date; Sprint 5 is next.</figcaption>
+    <figcaption>Progress on 10 December 2026. Sprints 1, 2, 3 and 5 closed early and Sprint 4 on its due date; Sprint 6 is next.</figcaption>
   </figure>
   <p>What exists today, concretely:</p>
   <ul>
-    <li>A Java web app with an <b>import page</b> (type a Chess.com username, get every game of that player stored), a home page listing the imported players, and a <b>dashboard</b> per player leading to six <b>insights</b>: results by colour and time control, rating over time, results by opening, the opening tree, your leaks, and the games behind any position. Every insight can be filtered by time control, colour and dates, any game can be replayed on a board, and an import shows its progress while it runs. Every page works on a phone, in light or dark mode, and scores 100 for accessibility.</li>
-    <li>A database with seven tables, one view, one materialized view and one domain: <code>players</code>, <code>imported_players</code>, <code>games</code>, <code>player_games</code> (the view), <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code>, <code>position_results</code> (the materialized view) and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest hold your own games: 3,130 of them, with every position and move. Every insight query runs in under 100 ms, measured.</li>
-    <li>399 automated tests, all passing, that check the pages, the import's rules, the Chess.com client, every insight query and every rule of the database.</li>
-    <li>A GitHub repository with the full history, 37 work items (issues), a project board, and a robot that runs every test on every change.</li>
-    <li>Twenty-eight lessons in <code>docs/learning/</code>, plus this booklet.</li>
+    <li>A Java web app with an <b>import page</b> (type a Chess.com username, get every game of that player stored), a home page listing the imported players, and a <b>dashboard</b> per player leading to six <b>insights</b>: results by colour and time control, rating over time, results by opening, the opening tree, your leaks, and the games behind any position. Every insight can be filtered by time control, colour and dates, any game can be replayed on a board with every move judged by Stockfish, and an import shows its progress while it runs. <b>Drills</b> turn each leak where your usual move is a mistake into a card you answer on a board, coming back on a schedule, with a practice streak. Every page works on a phone, in light or dark mode, and scores 100 for accessibility.</li>
+    <li>A database with twelve tables, two views, one materialized view and one domain: the games (<code>players</code>, <code>imported_players</code>, <code>games</code>, <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code>), what Stockfish said (<code>position_analyses</code>, <code>analysed_moves</code>, <code>position_evaluations</code>), the drills (<code>drill_cards</code>, <code>drill_answers</code>), the views <code>player_games</code> and <code>move_losses</code>, the materialized view <code>position_results</code> and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest hold your own games: 3,176 of them, with every position and move. Every query runs in under 100 ms, measured.</li>
+    <li>569 automated tests, all passing, that check the pages, the import's rules, the Chess.com client, the engine's conversation, the drill schedule, every query and every rule of the database.</li>
+    <li>A GitHub repository with the full history, 39 work items (issues), a project board, and a robot that runs every test on every change.</li>
+    <li>Thirty-five lessons in <code>docs/learning/</code>, plus this booklet.</li>
   </ul>
   <div class="box plain"><span class="tag">Where it stands</span>
-    <p>The insights are right, fast and pleasant to use. What they don't do yet is help you improve: Sprint 5 turns each leak into a drill you practise, with spaced repetition deciding when you see it again.</p>
+    <p>The app now helps you improve, not just see: each leak worth fixing is a drill, and Stockfish judges every move you play. What it isn't yet is public: Sprint 6 puts it on the internet, with a README and a place in the portfolio.</p>
   </div>
 
   <h3>How we work, in one picture</h3>
@@ -1995,7 +1995,7 @@ Expected: a string containing "not_the_db"
       <div class="node" style="--nc: var(--orange)"><b>43020dc</b>refactor: move the home page into its own package<br><small>26 Nov 23:07</small></div><div class="arrow">← ...</div>
       <div class="node" style="--nc: var(--green)"><b>bde9309</b>Merge pull request #39<br><small>30 Nov (later commits follow)</small></div>
     </div>
-    <figcaption>The history is a chain: each commit points back to its parent. Your repo had 280 commits on <code>main</code> when this guide was built.</figcaption>
+    <figcaption>The history is a chain: each commit points back to its parent. Your repo had 371 commits on <code>main</code> when this guide was built.</figcaption>
   </figure>
 
   <h3>The three places a change lives</h3>
@@ -2087,8 +2087,8 @@ Optional body: why it was needed, when that isn't obvious from the code.</code><
   <h3>Your history, drawn</h3>
   <p>Each coloured loop is a branch: it leaves <code>main</code>, collects its commits, and returns as a merge commit. Read from top (oldest) to bottom (newest).</p>
   <figure class="fig">
-    <svg viewBox="0 0 820 8734" role="img" aria-label="The project history as branches and merges" style="width:100%;height:auto;font-family:var(--font)">
-<line x1="34" y1="20" x2="34" y2="8714" stroke="#e9edf4" stroke-width="3" opacity=".8"/>
+    <svg viewBox="0 0 820 11542" role="img" aria-label="The project history as branches and merges" style="width:100%;height:auto;font-family:var(--font)">
+<line x1="34" y1="20" x2="34" y2="11522" stroke="#e9edf4" stroke-width="3" opacity=".8"/>
 <circle cx="34" cy="33.5" r="6" fill="#e9edf4"/>
 <text x="124" y="37.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">61da457</tspan>  Start the app: Spring Boot, one page, one query</text>
 <circle cx="34" cy="60.5" r="6" fill="#e9edf4"/>
@@ -2733,8 +2733,216 @@ Optional body: why it was needed, when that isn't obvious from the code.</code><
 <text x="124" y="8677.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">11a0dc8</tspan>  docs: explain the erratic page timings, and lesson 28 part 1</text>
 <circle cx="34" cy="8700.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
 <text x="124" y="8704.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">ba3de59</tspan>  Merge pull request #76 from KalpKJ/feature/design-pass</text>
+<text x="118" y="8731.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/design-look<tspan fill="#8e9aad" font-weight="600">  ·  PR #78</tspan></text>
+<path d="M34 8719.5 C34 8733.5 104 8721.5 104 8737.5 L104 8906.5 C104 8920.5 34 8908.5 34 8916.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="8754.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="8758.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">a7c53cd</tspan>  test: expect every colour and font from a variable, and a dark theme</text>
+<circle cx="104" cy="8781.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="8785.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">4d3f4d7</tspan>  feat: a dark theme, focus on every control, and every colour from a var...</text>
+<circle cx="104" cy="8808.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="8812.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">28cacee</tspan>  docs: add part 2 to lesson 28: one set of colours, and dark mode</text>
+<circle cx="104" cy="8835.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="8839.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">64f3131</tspan>  test: expect the replay&#x27;s status inside its caption, not on it</text>
+<circle cx="104" cy="8862.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="8866.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">6788ebd</tspan>  fix: announce the replay&#x27;s position from a span inside its caption</text>
+<circle cx="104" cy="8889.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="8893.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">13ddcb4</tspan>  docs: add the accessibility scores to lesson 28</text>
+<circle cx="34" cy="8916.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="8920.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">77e985e</tspan>  Merge pull request #78 from KalpKJ/feature/design-look</text>
+<text x="118" y="8947.5" font-size="13.5" font-weight="800" fill="#60a5fa">docs/sprint-4-review<tspan fill="#8e9aad" font-weight="600">  ·  PR #79</tspan></text>
+<path d="M34 8935.5 C34 8949.5 104 8937.5 104 8953.5 L104 9068.5 C104 9082.5 34 9070.5 34 9078.5" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+<circle cx="104" cy="8970.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="8974.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">40dce47</tspan>  docs: add the sprint 4 review and retro</text>
+<circle cx="104" cy="8997.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9001.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">5aac9ce</tspan>  docs: add phones and accessibility to the Definition of Done for pages</text>
+<circle cx="104" cy="9024.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9028.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">5bf5e8c</tspan>  docs: bring the guide&#x27;s chapters up to the end of sprint 4</text>
+<circle cx="104" cy="9051.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9055.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">10880f9</tspan>  docs: rebuild the guide&#x27;s web and printed editions</text>
+<circle cx="34" cy="9078.5" r="7" fill="#0c0f15" stroke="#60a5fa" stroke-width="3"/>
+<text x="124" y="9082.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">00de4fa</tspan>  Merge pull request #79 from KalpKJ/docs/sprint-4-review</text>
+<text x="118" y="9109.5" font-size="13.5" font-weight="800" fill="#60a5fa">docs/sprint-5-plan<tspan fill="#8e9aad" font-weight="600">  ·  PR #81</tspan></text>
+<path d="M34 9097.5 C34 9111.5 104 9099.5 104 9115.5 L104 9149.5 C104 9163.5 34 9151.5 34 9159.5" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+<circle cx="104" cy="9132.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9136.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">0cecaf2</tspan>  docs: plan sprint 5</text>
+<circle cx="34" cy="9159.5" r="7" fill="#0c0f15" stroke="#60a5fa" stroke-width="3"/>
+<text x="124" y="9163.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">9e06af1</tspan>  Merge pull request #81 from KalpKJ/docs/sprint-5-plan</text>
+<text x="118" y="9190.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/engine-analysis<tspan fill="#8e9aad" font-weight="600">  ·  PR #82</tspan></text>
+<path d="M34 9178.5 C34 9192.5 104 9180.5 104 9196.5 L104 9311.5 C104 9325.5 34 9313.5 34 9321.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="9213.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9217.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">ac0e37b</tspan>  test: expect to ask Stockfish for a position&#x27;s best moves over UCI</text>
+<circle cx="104" cy="9240.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9244.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c896932</tspan>  feat: ask a UCI engine such as Stockfish for a position&#x27;s best moves</text>
+<circle cx="104" cy="9267.5" r="5.5" fill="#fbbf24" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9271.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">2d667b3</tspan>  chore: install Stockfish on CI and note where it comes from</text>
+<circle cx="104" cy="9294.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9298.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">e9c5c4b</tspan>  docs: lesson 29, talking to a chess engine over UCI</text>
+<circle cx="34" cy="9321.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="9325.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">aee422b</tspan>  Merge pull request #82 from KalpKJ/feature/engine-analysis</text>
+<text x="118" y="9352.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/analyse-leaks<tspan fill="#8e9aad" font-weight="600">  ·  PR #83</tspan></text>
+<path d="M34 9340.5 C34 9354.5 104 9342.5 104 9358.5 L104 9554.5 C104 9568.5 34 9556.5 34 9564.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="9375.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9379.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">5152137</tspan>  test: expect every leak&#x27;s position to be analysed and saved</text>
+<circle cx="104" cy="9402.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9406.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">b57b531</tspan>  test: check one broken rule per run, since a refused insert ends the tr...</text>
+<circle cx="104" cy="9429.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9433.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">f3db780</tspan>  feat: save what an engine says about a position (V17)</text>
+<circle cx="104" cy="9456.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9460.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">505ce38</tspan>  feat: list every imported player&#x27;s leak positions with the usual move</text>
+<circle cx="104" cy="9483.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9487.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">430e74a</tspan>  feat: analyse every leak in the background once the leaks are refreshed</text>
+<circle cx="104" cy="9510.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9514.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">3299702</tspan>  docs: time the analysis, and lesson 29 part 2</text>
+<circle cx="104" cy="9537.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9541.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">dcaed7a</tspan>  docs: add Stockfish and the leak analysis to the architecture diagrams</text>
+<circle cx="34" cy="9564.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="9568.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">8c7f884</tspan>  Merge pull request #83 from KalpKJ/feature/analyse-leaks</text>
+<text x="118" y="9595.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/board-look<tspan fill="#8e9aad" font-weight="600">  ·  PR #85</tspan></text>
+<path d="M34 9583.5 C34 9597.5 104 9585.5 104 9601.5 L104 9716.5 C104 9730.5 34 9718.5 34 9726.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="9618.5" r="5.5" fill="#fbbf24" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9622.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">492b519</tspan>  chore: add the Fantasy chess pieces (MIT), and what the app should feel...</text>
+<circle cx="104" cy="9645.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9649.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">21dadd1</tspan>  test: expect Fantasy piece images and coordinates inside the board</text>
+<circle cx="104" cy="9672.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9676.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">2793bed</tspan>  feat: draw the board with Fantasy pieces on wood, coordinates inside</text>
+<circle cx="104" cy="9699.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9703.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">5bd16a7</tspan>  feat: a larger board, and the current move marked in the list</text>
+<circle cx="34" cy="9726.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="9730.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">8d86a47</tspan>  Merge pull request #85 from KalpKJ/feature/board-look</text>
+<text x="118" y="9757.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/site-look<tspan fill="#8e9aad" font-weight="600">  ·  PR #86</tspan></text>
+<path d="M34 9745.5 C34 9759.5 104 9747.5 104 9763.5 L104 9932.5 C104 9946.5 34 9934.5 34 9942.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="9780.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9784.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">270951a</tspan>  test: expect one site header, navigation between a player&#x27;s pages, and ...</text>
+<circle cx="104" cy="9807.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9811.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">ed81c6c</tspan>  feat: one header on every page, with a player&#x27;s pages to move between</text>
+<circle cx="104" cy="9834.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9838.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c0224fb</tspan>  feat: one look for buttons, fields, the filter bar and tables, light an...</text>
+<circle cx="104" cy="9861.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9865.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">b19fe8f</tspan>  feat: a dashboard built around results, rating and leaks</text>
+<circle cx="104" cy="9888.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9892.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">68d3538</tspan>  feat: a home page that says what the app is for</text>
+<circle cx="104" cy="9915.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="9919.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">f774b59</tspan>  docs: lesson 30, giving the app a look</text>
+<circle cx="34" cy="9942.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="9946.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">059e0e9</tspan>  Merge pull request #86 from KalpKJ/feature/site-look</text>
+<text x="118" y="9973.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/drill-cards<tspan fill="#8e9aad" font-weight="600">  ·  PR #87</tspan></text>
+<path d="M34 9961.5 C34 9975.5 104 9963.5 104 9979.5 L104 10202.5 C104 10216.5 34 10204.5 34 10212.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="9996.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10000.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">f06ab81</tspan>  test: expect drill cards for leaks whose usual move is a mistake, and f...</text>
+<circle cx="104" cy="10023.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10027.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">7ba01ad</tspan>  feat: judge each leak&#x27;s usual move against Stockfish&#x27;s best</text>
+<circle cx="104" cy="10050.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10054.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">03dd7b7</tspan>  feat: make a drill card for each leak whose usual move is a mistake</text>
+<circle cx="104" cy="10077.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10081.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">4ab7a3d</tspan>  feat: say on the leaks page when the usual move is fine</text>
+<circle cx="104" cy="10104.5" r="5.5" fill="#c3cad6" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10108.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">aeb025f</tspan>  perf: look up a move&#x27;s loss by its keys, not against every analysed move</text>
+<circle cx="104" cy="10131.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10135.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">35582ae</tspan>  docs: the leak queries&#x27; scripts read the move&#x27;s loss; a player&#x27;s cards</text>
+<circle cx="104" cy="10158.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10162.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">45b55fe</tspan>  docs: time the judged leak queries and the cards; CardMaker in the arch...</text>
+<circle cx="104" cy="10185.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10189.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">911330a</tspan>  docs: lesson 31, from an engine&#x27;s verdict to a card</text>
+<circle cx="34" cy="10212.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="10216.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">9eb8e30</tspan>  Merge pull request #87 from KalpKJ/feature/drill-cards</text>
+<text x="118" y="10243.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/drill-board<tspan fill="#8e9aad" font-weight="600">  ·  PR #88</tspan></text>
+<path d="M34 10231.5 C34 10245.5 104 10233.5 104 10249.5 L104 10580.5 C104 10594.5 34 10582.5 34 10590.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="10266.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10270.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">f3a7843</tspan>  test: expect a card&#x27;s page with a board of buttons, and answers judged ...</text>
+<circle cx="104" cy="10293.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10297.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">cbbfd82</tspan>  test: a drawn game ends by agreement, and d4 is the empty square after ...</text>
+<circle cx="104" cy="10320.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10324.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c05b1db</tspan>  feat: name each piece in words, for screen readers</text>
+<circle cx="104" cy="10347.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10351.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">07d6a65</tspan>  feat: a board of 64 buttons that takes a move in two clicks</text>
+<circle cx="104" cy="10374.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10378.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">f37262b</tspan>  feat: judge an answer: in Stockfish&#x27;s top 3 and within 0.3 pawns of its...</text>
+<circle cx="104" cy="10401.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10405.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">661be2c</tspan>  feat: a page for each card, and a list of them under Drills</text>
+<circle cx="104" cy="10428.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10432.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">3900668</tspan>  test: expect the answered board to show the move made, and a heading th...</text>
+<circle cx="104" cy="10455.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10459.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">a285e15</tspan>  fix: show the answered board after the move, and head a card with what ...</text>
+<circle cx="104" cy="10482.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10486.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">9d500ee</tspan>  fix: coordinates as a layer over the drill board, and the group role on...</text>
+<circle cx="104" cy="10509.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10513.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">4e49996</tspan>  docs: time the drill queries; the drill pages in the architecture; thei...</text>
+<circle cx="104" cy="10536.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10540.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">0427ed6</tspan>  docs: lesson 32, a board you can click with no JavaScript</text>
+<circle cx="104" cy="10563.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10567.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">3071087</tspan>  docs: a lesson line that markdown read as a list item</text>
+<circle cx="34" cy="10590.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="10594.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">16b97a5</tspan>  Merge pull request #88 from KalpKJ/feature/drill-board</text>
+<text x="118" y="10621.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/board-and-review<tspan fill="#8e9aad" font-weight="600">  ·  PR #89</tspan></text>
+<path d="M34 10609.5 C34 10623.5 104 10611.5 104 10627.5 L104 10958.5 C104 10972.5 34 10960.5 34 10968.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="10644.5" r="5.5" fill="#fbbf24" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10648.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">a84e1ed</tspan>  chore: add gchessboard 1.4.0 (MIT), unchanged</text>
+<circle cx="104" cy="10671.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10675.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">78004f3</tspan>  test: expect the drill page to hand a draggable board its position and ...</text>
+<circle cx="104" cy="10698.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10702.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">00f6870</tspan>  feat: a draggable drill board with legal-move dots, answered without a ...</text>
+<circle cx="104" cy="10725.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10729.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">2c83e95</tspan>  test: expect each move of a game judged by Stockfish, a move table, and...</text>
+<circle cx="104" cy="10752.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10756.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">67d4026</tspan>  test: no engine on the game page test, and its caption and script as th...</text>
+<circle cx="104" cy="10779.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10783.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">9c5c91b</tspan>  feat: review a game with Stockfish the first time it&#x27;s opened</text>
+<circle cx="104" cy="10806.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10810.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">47bee83</tspan>  feat: judge each move by the winning chance it gave away, as Lichess does</text>
+<circle cx="104" cy="10833.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10837.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">3f17cec</tspan>  feat: a replay that steps without reloading, with a scoresheet of judge...</text>
+<circle cx="104" cy="10860.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10864.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">ec70836</tspan>  feat: say what each page is for, make actions look like buttons, and co...</text>
+<circle cx="104" cy="10887.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10891.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">d055ff0</tspan>  fix: hide the display-only board from screen readers, and open the scor...</text>
+<circle cx="104" cy="10914.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10918.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">d8bcd69</tspan>  fix: find the current move&#x27;s place in the scoresheet by its position on...</text>
+<circle cx="104" cy="10941.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="10945.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">0931fc6</tspan>  docs: lesson 33, the board and the review; timings, scripts and archite...</text>
+<circle cx="34" cy="10968.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="10972.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">b39e33a</tspan>  Merge pull request #89 from KalpKJ/feature/board-and-review</text>
+<text x="118" y="10999.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/pieces-and-badges<tspan fill="#8e9aad" font-weight="600">  ·  PR #90</tspan></text>
+<path d="M34 10987.5 C34 11001.5 104 10989.5 104 11005.5 L104 11093.5 C104 11107.5 34 11095.5 34 11103.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="11022.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11026.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">56a46bf</tspan>  test: expect gchessboard&#x27;s own pieces, and each move&#x27;s label on the board</text>
+<circle cx="104" cy="11049.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11053.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">80de99d</tspan>  feat: gchessboard&#x27;s own pieces (Cburnett, CC BY-SA 3.0) on every board</text>
+<circle cx="104" cy="11076.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11080.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">e0ceb93</tspan>  feat: show how good the last move was on the board, as a badge on its s...</text>
+<circle cx="34" cy="11103.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="11107.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">9d3ff6f</tspan>  Merge pull request #90 from KalpKJ/feature/pieces-and-badges</text>
+<text x="118" y="11134.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/drill-schedule<tspan fill="#8e9aad" font-weight="600">  ·  PR #91</tspan></text>
+<path d="M34 11122.5 C34 11136.5 104 11124.5 104 11140.5 L104 11309.5 C104 11323.5 34 11311.5 34 11319.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="11157.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11161.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">89f8c02</tspan>  test: expect Leitner boxes, saved answers, ten new cards a day, a due-t...</text>
+<circle cx="104" cy="11184.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11188.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">9148d70</tspan>  feat: give each card a box, a due day and its leak&#x27;s cost, and keep eve...</text>
+<circle cx="104" cy="11211.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11215.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">15b7531</tspan>  feat: DrillScheduler, the Leitner rules: up a box when right, back to b...</text>
+<circle cx="104" cy="11238.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11242.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">cbc219d</tspan>  feat: save each answer, a due-today page that leads card to card, and t...</text>
+<circle cx="104" cy="11265.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11269.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">f3992cb</tspan>  docs: time the due-today query; the scheduler in the architecture</text>
+<circle cx="104" cy="11292.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11296.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">f9092d0</tspan>  docs: lesson 34, Leitner boxes and Post/Redirect/Get</text>
+<circle cx="34" cy="11319.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="11323.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">a14aa5e</tspan>  Merge pull request #91 from KalpKJ/feature/drill-schedule</text>
+<text x="118" y="11350.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/streak<tspan fill="#8e9aad" font-weight="600">  ·  PR #92</tspan></text>
+<path d="M34 11338.5 C34 11352.5 104 11340.5 104 11356.5 L104 11498.5 C104 11512.5 34 11500.5 34 11508.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="11373.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11377.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">3887fb2</tspan>  test: expect a practice streak, current and longest, in local days, on ...</text>
+<circle cx="104" cy="11400.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11404.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">59c4734</tspan>  test: import Streak in the drill tests</text>
+<circle cx="104" cy="11427.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11431.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">00b8525</tspan>  feat: the practice streak by gaps and islands, current and longest, in ...</text>
+<circle cx="104" cy="11454.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11458.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">bd47b5f</tspan>  feat: show the practice streak on the dashboard and the drills page</text>
+<circle cx="104" cy="11481.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11485.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">6b99b93</tspan>  docs: lesson 35, gaps and islands; the streak&#x27;s timing and script</text>
+<circle cx="34" cy="11508.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="11512.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">7424e83</tspan>  Merge pull request #92 from KalpKJ/feature/streak</text>
 </svg>
-    <figcaption>All 280 commits on <code>main</code>, grouped by the branch they were made on. Green dots are <code>test:</code> or <code>feat:</code> commits, blue are <code>docs:</code>, amber are <code>chore:</code>, violet are <code>refactor:</code> or <code>fix:</code>.</figcaption>
+    <figcaption>All 371 commits on <code>main</code>, grouped by the branch they were made on. Green dots are <code>test:</code> or <code>feat:</code> commits, blue are <code>docs:</code>, amber are <code>chore:</code>, violet are <code>refactor:</code> or <code>fix:</code>.</figcaption>
   </figure>
   <div class="box try"><span class="tag">Try it: see the graph yourself</span>
     <pre><code class="lang-sh">cd C:\dev\chess-insights
@@ -2882,9 +3090,9 @@ git log --graph --oneline --all --decorate</code></pre>
     <tr><td>Sprint 2: Import</td><td>#16 #17 (+ sub-issues #41–#44) #18</td><td><span class="pill p-green">closed, 7/7</span></td></tr>
     <tr><td>Sprint 3: Insights</td><td>#19 #20 #21 #22 #23 #24 #54</td><td><span class="pill p-green">closed, 7/7</span></td></tr>
     <tr><td>Sprint 4: Pages and look</td><td>#25 #26 #27 #28 #52 #63 #65</td><td><span class="pill p-green">closed, 7/7</span></td></tr>
+    <tr><td>Sprint 5: Drills</td><td>#80 #84 #29 #30 #31</td><td><span class="pill p-green">closed, 5/5</span></td></tr>
     <tr><td>(no milestone: the backlog)</td><td>#11 your exercise</td><td><span class="pill p-gray">open</span></td></tr>
-    <tr><td>Sprint 5: Drills</td><td>#29 #30 #31</td><td><span class="pill p-amber">next</span></td></tr>
-    <tr><td>Sprint 6: Ship</td><td>#32 #33 #34</td><td><span class="pill p-gray">open</span></td></tr>
+    <tr><td>Sprint 6: Ship</td><td>#32 #33 #34</td><td><span class="pill p-amber">next</span></td></tr>
   </table></div>
 
   <h3>The project board</h3>
@@ -3142,7 +3350,7 @@ so that &lt;why&gt;.</code></pre>
       <div class="node" style="--nc: var(--green)"><b>Sprint 2</b>import<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 3</b>insights<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 4</b>pages<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--amber)"><b>Sprint 5</b>drills<br><span class="pill p-amber">next</span></div><div class="arrow">→</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 5</b>drills<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--blue)"><b>Sprint 6</b>ship</div>
     </div>
   </figure>
@@ -3238,18 +3446,24 @@ so that &lt;why&gt;.</code></pre>
   <p><b>The review and retro</b> (<code>docs/sprints/sprint-4.md</code>): 7 issues done, tests up from 295 to 399, migrations from 15 to 16, every CI run green (77 so far). Went well: one pull request per job; hidden scope found at planning, none mid-story; <code>ANALYZE</code> at the end of V16; #63 first; measuring the slow pages down to the machine; accessibility measured on every page. To improve: a stacked pull request (#77) merged into its parent's old branch instead of <code>main</code>; the stale stylesheet waited three days for its fix; the laptop's noise makes whole-page times hard to compare; a long-lived branch conflicted on a shared file; phones and accessibility were checked only at the end. Actions: don't stack pull requests; fix what gets in the way of checking at once; judge speed by query medians; merge <code>main</code> into branches open more than a day; the Definition of Done now covers phones and accessibility for every page.</p>
   <p><b>You learned:</b> refactoring safely, a <code>@ControllerAdvice</code>, threads and an Executor, sharing state between threads, htmx (polling, swapping part of a page, keeping the address in step), filters as "off, or matches", <code>GROUPING SETS</code>, an index for a range, a clock you can stop, sparklines, drawing a board from a FEN in SVG, ARIA live regions, content-hashed file addresses and caching, a servlet filter, JFR and jstat, CSS variables, <code>prefers-color-scheme</code>, focus styles, Lighthouse and axe. <b>Lessons 20 to 28.</b></p>
 
-  <h3>Sprint 5: Drills <span class="pill p-amber">next</span></h3>
-  <p><b>Goal:</b> turn leaks into practice.</p>
-  <ul>
-    <li><b>#29 Drills from leaks</b>: each leak becomes a card: here's the position, what's the better move?</li>
-    <li><b>#30 Spaced repetition</b>: right answers push a card further into the future; wrong ones bring it back tomorrow. A <code>DrillScheduler</code> service with real rules, the best-tested class in the app.</li>
-    <li><b>#31 Practice streak</b>: days in a row practised, with the classic <b>gaps-and-islands</b> SQL query.</li>
-  </ul>
+  <h3>Sprint 5: Drills (10 December) <span class="pill p-green">closed</span></h3>
+  <p><b>Goal:</b> turn leaks into practice. <b>Met:</b> 79 cards, one for each leak where your usual move loses more than 0.3 pawns against Stockfish; answered on a board you can drag; coming back on Leitner boxes; a streak to keep.</p>
+  <div class="tw"><table>
+    <tr><th>Issue</th><th>What, and the idea behind it</th><th>PR</th></tr>
+    <tr><td>#80</td><td>Stockfish, a separate program, spoken to over <b>UCI</b> (lines of text in, lines out); every leak's position analysed once and saved</td><td>#82, #83</td></tr>
+    <tr><td>#84</td><td>One look, dark first, added mid-sprint: a header with tabs, buttons, fields, tables, a dashboard with a shape of its own</td><td>#85, #86</td></tr>
+    <tr><td>#29</td><td>Cards for the 79 leaks whose usual move is a mistake, measured by a view (<code>move_losses</code>); a board to answer on; right = Stockfish's top 3 and within 0.3 pawns. Then, from your feedback: <b>gchessboard</b> (draggable, legal-move dots, no reloads), every move of a game judged by winning chances as Lichess does, pages that explain themselves</td><td>#87, #88, #89, #90</td></tr>
+    <tr><td>#30</td><td><b>Leitner boxes</b>: right moves a card up a box, wrong back to box 1; 1 to 32 days; at most 10 new cards a day; answering is a POST, redirected to the verdict (<b>Post/Redirect/Get</b>)</td><td>#91</td></tr>
+    <tr><td>#31</td><td>The practice streak by <b>gaps and islands</b>: a day minus its row number names each run of days in a row</td><td>#92</td></tr>
+  </table></div>
+  <p><b>Found by looking:</b> a view using a <code>WITH</code> twice compared every leak with every move (64 ms; 42 ms as a plain join); the answered board showed the position before the move; accessibility fell to 99 and then 96 until coordinates and gchessboard's own table were kept away from screen readers.</p>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-5.md</code>): 5 issues done, tests up from 399 to 569, migrations from 16 to 21, every CI run green (104 so far). Went well: measuring before deciding (48 of 268, then 79 worth drilling); no stacked pull requests; looking at every page; rules tested apart from storage; work saved once per position; every query timed. To improve: pull requests passed the 1,000-line aim; the board was rebuilt four times because the look wasn't agreed first; "it's there" said without checking what was running; a check wrote to the real database; mistakes in red tests. Actions: agree a look from options first; check the running branch before saying it's done; check with test data or a rolled-back transaction; split requests with several parts.</p>
+  <p><b>You learned:</b> running another program from Java and talking to it (UCI), test doubles for a process, saving work once, a view and why a <code>WITH</code> used twice is slow, an inlined SQL function, <code>ON CONFLICT … DO UPDATE</code> and <code>xmax</code>, progressive enhancement and a web component, events between packages, winning chances, spaced repetition and Leitner boxes, Post/Redirect/Get, <code>formmethod</code>, gaps and islands, dependency inversion. <b>Lessons 29 to 35.</b></p>
 
-  <h3>Sprint 6: Ship <span class="pill p-gray">later</span></h3>
+  <h3>Sprint 6: Ship <span class="pill p-amber">next</span></h3>
   <p><b>Goal:</b> live on the internet, public, on your portfolio.</p>
   <ul>
-    <li><b>#32 Host the app and its database</b>: a hosting service for the Java app and a hosted PostgreSQL. Migrations run on deploy; secrets go in the host's settings, never in Git.</li>
+    <li><b>#32 Host the app and its database</b>: a hosting service for the Java app and a hosted PostgreSQL. Migrations run on deploy; secrets go in the host's settings, never in Git. Stockfish must be on the server too.</li>
     <li><b>#33 README and go public</b>: what it does, screenshots, how to run it, the architecture, what was learned. Check the history for secrets one last time, then make the repo public.</li>
     <li><b>#34 Portfolio and résumé</b>: into the portfolio's main project list, plus a résumé bullet.</li>
   </ul>
@@ -3468,7 +3682,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
     <span class="icon" aria-hidden="true">📖</span>
     <div class="num">Chapter 13</div>
     <h2>Glossary</h2>
-    <p>Every term in this booklet, A to Z, in one or two sentences. 193 entries. In the web edition, type in the box to filter.</p>
+    <p>Every term in this booklet, A to Z, in one or two sentences. 201 entries. In the web edition, type in the box to filter.</p>
     <label class="mark"><input type="checkbox"> I've read this chapter</label>
   </div>
   <input id="gloss-search" type="search" placeholder="Search the glossary, e.g. stub, FEN, merge" aria-label="Search the glossary">
@@ -3498,6 +3712,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>Cache (browser)</dt><dd>The browser's store of files it has already downloaded, so it needn't fetch them again. Helpful until a file changes and the browser keeps showing the old one; a content hash in the address fixes that.</dd></div>
 <div><dt>CASE</dt><dd>SQL's if/else: <code>CASE WHEN condition THEN a ELSE b END</code>. Used in the <code>player_games</code> view.</dd></div>
 <div><dt>CC0</dt><dd>A licence that gives a work to the public domain: anyone may copy and use it for any purpose without asking. The Lichess opening list uses it.</dd></div>
+<div><dt>Centipawn</dt><dd>A hundredth of a pawn, the unit engines score positions in. +45 means the side to move is almost half a pawn better.</dd></div>
 <div><dt>CHECK constraint</dt><dd>A true/false rule every row must satisfy, e.g. <code>CHECK (white_rating &gt;= 0)</code>. Can look at several columns at once.</dd></div>
 <div><dt>Checksum</dt><dd>A fingerprint of a file's contents. Flyway uses one to notice if a migration was edited after it ran.</dd></div>
 <div><dt>CI (continuous integration)</dt><dd>Automatically building and testing every change on a clean machine before it's merged. Ours runs on GitHub Actions.</dd></div>
@@ -3520,6 +3735,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>Denormalisation</dt><dd>Storing a fact a second time, on purpose, to make reading faster. It needs one keeper that keeps the copies in step, like V13's triggers.</dd></div>
 <div><dt>Dependency</dt><dd>A library our project uses, listed in <code>pom.xml</code> and downloaded by Maven.</dd></div>
 <div><dt>Dependency injection</dt><dd>A class lists what it needs in its constructor and something else (Spring) supplies it.</dd></div>
+<div><dt>Dependency inversion</dt><dd>The D in SOLID: a part depends on an interface it owns, and others plug into it, so dependencies can point one way only.</dd></div>
 <div><dt>DISTINCT ON</dt><dd>PostgreSQL's way to keep the first row of each group, in <code>ORDER BY</code>'s order. Used for each game's deepest named opening.</dd></div>
 <div><dt>Domain (PostgreSQL)</dt><dd>A named type made of an existing type plus rules, e.g. <code>chess_fen</code>: text that must be a FEN without move counters. Write the rule once, use it on many columns.</dd></div>
 <div><dt>Dummy</dt><dd>A test double passed only because a method needs an argument; never actually used.</dd></div>
@@ -3537,6 +3753,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>Flyway</dt><dd>The tool that builds the database from numbered migration files and records what it applied.</dd></div>
 <div><dt>Foreign key</dt><dd>A column whose value must exist as a primary key in another table (<code>REFERENCES</code>).</dd></div>
 <div><dt>Functional dependency</dt><dd>X → Y: knowing X decides Y. Example: (from_position, uci) → to_position, san.</dd></div>
+<div><dt>Gaps and islands</dt><dd>A SQL pattern for runs of consecutive values: subtract a row number from each value, and every run shares one result.</dd></div>
 <div><dt>Generated file</dt><dd>A file written by a script rather than by hand, like <code>V9__load_openings.sql</code>. Edit the script or its input, not the file.</dd></div>
 <div><dt>Git</dt><dd>The program that records every change to the project, on your computer.</dd></div>
 <div><dt>GitHub</dt><dd>The website that hosts our Git repository and adds pull requests, issues, the board and Actions.</dd></div>
@@ -3565,6 +3782,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>LATERAL</dt><dd>A subquery in <code>FROM</code> that runs once per row and can use that row's columns. Used for each leak's usual move.</dd></div>
 <div><dt>Law of Demeter</dt><dd>See principle of least knowledge.</dd></div>
 <div><dt>Least privilege</dt><dd>Give each part only the access it needs; the app uses its own limited database account.</dd></div>
+<div><dt>Leitner boxes</dt><dd>Spaced repetition on paper: cards in numbered boxes, each box reviewed less often; right moves a card up, wrong sends it back to box 1.</dd></div>
 <div><dt>Library</dt><dd>Code someone else wrote and published for others to use, added as a dependency. Check its licence first, as was done for chesslib (Apache 2.0).</dd></div>
 <div><dt>Lighthouse</dt><dd>Google's open-source tool that scores a page for accessibility, speed and good practice, out of 100.</dd></div>
 <div><dt>localhost</dt><dd>"This computer" as a network address.</dd></div>
@@ -3598,9 +3816,11 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>PoLK</dt><dd>The principle of least knowledge: talk only to your direct collaborators.</dd></div>
 <div><dt>Port</dt><dd>A number identifying a program on a computer: our app uses 8080 (or 8090), PostgreSQL uses 5432.</dd></div>
 <div><dt>Post/Redirect/Get</dt><dd>After a form's POST, answer with a redirect to a page fetched by GET, so reloading shows the page again instead of resending the form.</dd></div>
+<div><dt>Post/Redirect/Get</dt><dd>After a form changes something (a POST), the server answers with a redirect to a page that only shows (a GET), so a reload never repeats the change.</dd></div>
 <div><dt>PostgreSQL</dt><dd>The database server that stores our data.</dd></div>
 <div><dt>Primary key</dt><dd>The column (or columns) that uniquely identifies each row; never null.</dd></div>
 <div><dt>Profile (Spring)</dt><dd>A named set of settings, like "test", loaded from <code>application-test.properties</code>.</dd></div>
+<div><dt>Progressive enhancement</dt><dd>Build the page so it works with plain HTML, then let a script improve it where it can. If the script fails, nothing breaks.</dd></div>
 <div><dt>Project board</dt><dd>The GitHub page showing every issue as a card in To do, In progress, Review and Done.</dd></div>
 <div><dt>psql</dt><dd>PostgreSQL's command-line tool for running SQL by hand.</dd></div>
 <div><dt>Public domain</dt><dd>Not owned by anyone: free for anyone to use. Collections of facts, like opening names, often are.</dd></div>
@@ -3652,6 +3872,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>Transaction</dt><dd>A group of database changes that all happen or none do. Tests use rolled-back transactions to leave no trace.</dd></div>
 <div><dt>Transposition</dt><dd>Reaching the same chess position by different move orders.</dd></div>
 <div><dt>Trigger</dt><dd>A function PostgreSQL runs by itself when rows are inserted, updated or deleted. V13's keep <code>positions.opening_id</code> right.</dd></div>
+<div><dt>UCI (Universal Chess Interface)</dt><dd>The text protocol chess programs speak: send <code>position fen …</code> and <code>go depth 18</code>, read back <code>info</code> lines and a <code>bestmove</code>. How the app talks to Stockfish.</dd></div>
 <div><dt>UCI notation</dt><dd>Moves as from-square + to-square (+ promotion): <code>g1f3</code>, <code>e7e8q</code>.</dd></div>
 <div><dt>UNION ALL</dt><dd>SQL that stacks two query results on top of each other, keeping all rows.</dd></div>
 <div><dt>UNIQUE</dt><dd>A constraint: no two rows may share the value (or combination of values).</dd></div>
@@ -3662,6 +3883,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>User-Agent</dt><dd>A request header naming the program making the request. Chess.com asks API users to set one; ours is <code>chess-insights/0.1</code>.</dd></div>
 <div><dt>uuid</dt><dd>A 128-bit identifier that's unique without a central counter; Chess.com uses them for players and games.</dd></div>
 <div><dt>View</dt><dd>A saved query you can select from like a table. Ours: <code>player_games</code>.</dd></div>
+<div><dt>Web component</dt><dd>A custom HTML element, such as <code>&lt;g-chess-board&gt;</code>, that brings its own drawing and behaviour, usable in any page.</dd></div>
 <div><dt>Window function</dt><dd>SQL that computes across related rows without grouping them away, e.g. <code>ROW_NUMBER() OVER (PARTITION BY day ORDER BY ended_at DESC)</code>, which picks each day's closing rating (lesson 16).</dd></div>
 <div><dt>Workflow (GitHub Actions)</dt><dd>A YAML file in <code>.github/workflows</code> that says when to run jobs and what steps they take.</dd></div>
 <div><dt>YAGNI</dt><dd>You aren't gonna need it: don't build things before they're needed.</dd></div>

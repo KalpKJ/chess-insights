@@ -28,10 +28,16 @@ An issue is done when:
   affects them;
 - a new or changed page fits a 375 px wide screen without sideways
   scrolling, and scores 100 for accessibility in Lighthouse;
+- it was checked in the running app, restarted from the branch being
+  merged, using the test database or a transaction that's rolled back,
+  never by writing to the real data;
 - no secrets were committed;
 - the pull request is reviewed and merged.
 
 The pull request template repeats this as a checklist.
+
+A change to how the app looks starts with two or three options shown as
+screenshots or a mock-up, and a pick, before it's built (Sprint 5 retro).
 
 ## Testing
 
