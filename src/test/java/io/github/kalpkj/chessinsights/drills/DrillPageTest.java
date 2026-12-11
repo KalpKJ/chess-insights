@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -168,16 +169,19 @@ class DrillPageTest {
     // --- answering is saved (#30) ---
 
     @Test
-    void theButtonBoardSendsTheFinalMoveAsAPost() throws Exception {
+    void theButtonBoardSendsTheFinalMoveThroughAPostFormWithItsToken() throws Exception {
         mvc.perform(get("/players/Alice_Test/drills/7").param("move", "g1"))
-                .andExpect(content().string(stringContainsInOrder("formmethod=\"post\"", "value=\"g1f3\"")));
+                .andExpect(content().string(stringContainsInOrder("form=\"drill-answer\"", "value=\"g1f3\"")))
+                .andExpect(content().string(stringContainsInOrder("<form id=\"drill-answer\" method=\"post\"",
+                        "name=\"_csrf\"")))
+                .andExpect(content().string(containsString("<meta name=\"_csrf\"")));
     }
 
     @Test
     void savesALegalAnswerThenShowsTheVerdict() throws Exception {
         schedule.card(7, 4.0, 1, TODAY);
 
-        mvc.perform(post("/players/Alice_Test/drills/7").param("move", "b1c3"))
+        mvc.perform(post("/players/Alice_Test/drills/7").with(csrf()).param("move", "b1c3"))
                 .andExpect(status().isSeeOther())
                 .andExpect(redirectedUrl("/players/Alice_Test/drills/7?move=b1c3"));
 
@@ -189,7 +193,7 @@ class DrillPageTest {
     void savesNothingForAnIllegalMove() throws Exception {
         schedule.card(7, 4.0, 1, TODAY);
 
-        mvc.perform(post("/players/Alice_Test/drills/7").param("move", "g1g3"))
+        mvc.perform(post("/players/Alice_Test/drills/7").with(csrf()).param("move", "g1g3"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("That isn’t a legal move here. Try another.")));
 
