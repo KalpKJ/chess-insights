@@ -9,3 +9,6 @@ db/local-setup.sql
 .idea/
 *.iml
 .vscode/
+
+# A copy of the database for moving it online (docs/deploy.md): never committed.
+*.dump
