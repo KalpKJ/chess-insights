@@ -50,9 +50,16 @@ function setUp() {
 // returns to the question.
 async function answer(here, move) {
   try {
+    // The CSRF token the page carries (#32), in the header Spring expects.
+    const token = document.querySelector('meta[name="_csrf"]');
+    const header = document.querySelector('meta[name="_csrf_header"]');
+    const headers = { Accept: 'text/html' };
+    if (token && header) {
+      headers[header.content] = token.content;
+    }
     const response = await fetch(here, {
       method: 'POST',
-      headers: { Accept: 'text/html' },
+      headers: headers,
       body: new URLSearchParams({ move: move })
     });
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');

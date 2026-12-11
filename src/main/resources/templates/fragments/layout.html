@@ -29,6 +29,14 @@
         <a th:href="@{/players/{u}/drills(u=${name})}" th:aria-current="${current == 'drills'} ? 'page' : null">Drills</a>
       </nav>
       <a th:unless="${name != null}" class="header-action" href="/import">Import games</a>
+      <!--/* Online only (#32): the owner's way in and out. Pages Spring draws
+             itself, such as the sign-in page, have no "ownership". */-->
+      <th:block th:if="${ownership != null and ownership.ownerMode()}">
+        <a th:unless="${ownership.signedIn()}" class="sign-in" href="/login">Sign in</a>
+        <form th:if="${ownership.signedIn()}" class="sign-in" th:action="@{/logout}" method="post">
+          <button class="button secondary small" type="submit">Sign out</button>
+        </form>
+      </th:block>
     </div>
   </header>
 </body>

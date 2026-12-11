@@ -18,7 +18,10 @@
 
     <!-- th:action builds the address; th:value refills the box after a mistake.
          Flash values from the POST (username, summary, error) arrive in the model. -->
-    <form class="import-form" th:action="@{/import}" method="post">
+    <!--/* Online, only the signed-in owner imports (#32). */-->
+    <p th:unless="${ownership.mayWrite()}" class="panel">Only the owner can import games here.
+       <a href="/login">Sign in</a> if that’s you.</p>
+    <form th:if="${ownership.mayWrite()}" class="import-form" th:action="@{/import}" method="post">
       <label for="username">Chess.com username</label>
       <div class="import-row">
         <input id="username" name="username" type="text" required maxlength="25"
