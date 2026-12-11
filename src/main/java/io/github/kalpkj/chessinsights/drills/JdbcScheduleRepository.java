@@ -4,16 +4,48 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.github.kalpkj.chessinsights.insights.Streak;
+
 @Repository
 class JdbcScheduleRepository implements ScheduleRepository {
 
     private static final String PLAYER = "(SELECT id FROM players WHERE lower(username) = lower(?))";
+
+    // The streak (#31), by "gaps and islands":
+    // - days: each local day with an answer, once;
+    // - islands: a day minus its row number. In a run of days in a row both
+    //   go up by one each time, so the difference stays the same; after a
+    //   gap it jumps. Each run of days in a row gets its own value;
+    // - runs: each island's last day and length.
+    // The current streak is the run that reaches yesterday or today (only
+    // one can); the longest is the longest run.
+    private static final String STREAK = """
+            WITH days AS (
+                SELECT DISTINCT (a.answered_at AT TIME ZONE ?)::date AS day
+                FROM drill_answers a
+                JOIN drill_cards c ON c.id = a.card_id
+                WHERE c.player_id = %s
+            )
+            , islands AS (
+                SELECT day, day - CAST(row_number() OVER (ORDER BY day) AS integer) AS island
+                FROM days
+            )
+            , runs AS (
+                SELECT max(day) AS last_day, count(*) AS length
+                FROM islands
+                GROUP BY island
+            )
+            SELECT COALESCE(max(length) FILTER (WHERE last_day >= CAST(? AS date) - 1), 0) AS current,
+                   COALESCE(max(length), 0) AS longest
+            FROM runs
+            """.formatted(PLAYER);
 
     private final JdbcTemplate jdbc;
 
@@ -70,5 +102,11 @@ class JdbcScheduleRepository implements ScheduleRepository {
                 ORDER BY cost DESC, id
                 """.formatted(PLAYER), (row, n) -> new DueCard(row.getLong("id"), row.getInt("box"),
                         row.getDate("due_on").toLocalDate()), username, Date.valueOf(day));
+    }
+
+    @Override
+    public Streak streak(String username, LocalDate today, ZoneId zone) {
+        return jdbc.queryForObject(STREAK, (row, n) -> new Streak(row.getInt("current"), row.getInt("longest")),
+                zone.getId(), username, Date.valueOf(today));
     }
 }

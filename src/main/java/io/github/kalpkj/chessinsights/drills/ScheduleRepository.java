@@ -2,7 +2,10 @@ package io.github.kalpkj.chessinsights.drills;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
+
+import io.github.kalpkj.chessinsights.insights.Streak;
 
 /** Card schedules and answers (V21). The rules are DrillScheduler's. */
 public interface ScheduleRepository {
@@ -21,4 +24,7 @@ public interface ScheduleRepository {
 
     /** The player's cards due on or before that day, most costly first. */
     List<DueCard> due(String username, LocalDate day);
+
+    /** The player's practice streak up to {@code today}, counting days in {@code zone} (#31). */
+    Streak streak(String username, LocalDate today, ZoneId zone);
 }
