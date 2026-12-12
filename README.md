@@ -119,3 +119,10 @@ Chess Insights uses other people's work: chesslib, the Lichess opening
 names, htmx, gchessboard, the Cburnett pieces and Stockfish. Their
 licences are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 Chess.com's public API supplies the games.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The works of others listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) keep their own licences:
+the Cburnett pieces are CC BY-SA 3.0, and Stockfish, installed into the
+Docker image but not part of this repository, is GPL-3.0.
