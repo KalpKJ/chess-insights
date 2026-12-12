@@ -12,3 +12,6 @@ src/main/resources/static/js/vendor/** -text
 
 # The favicon is a binary image.
 src/main/resources/static/favicon.ico binary
+
+# Screenshots are binary images.
+docs/screenshots/*.png binary
