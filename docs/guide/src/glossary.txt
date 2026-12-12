@@ -199,3 +199,7 @@ Leitner boxes|Spaced repetition on paper: cards in numbered boxes, each box revi
 Post/Redirect/Get|After a form changes something (a POST), the server answers with a redirect to a page that only shows (a GET), so a reload never repeats the change.
 Gaps and islands|A SQL pattern for runs of consecutive values: subtract a row number from each value, and every run shares one result.
 Dependency inversion|The D in SOLID: a part depends on an interface it owns, and others plug into it, so dependencies can point one way only.
+BCrypt|A slow, one-way way to scramble a password. The site keeps only the scrambled form (the hash), which can check a password but never be turned back into one.
+CSRF (cross-site request forgery)|Another website making your browser post a form to this one while you're signed in. Stopped by a secret token in every form that only this site's own pages know.
+Docker image|A packaged copy of an app with everything it needs to run (here, Java and Stockfish), which a host like Render starts as it is.
+Cron job|A command a server runs on a schedule, such as "every 10 minutes". Here, one asks /ping to keep the app awake.

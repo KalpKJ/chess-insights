@@ -309,7 +309,7 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
     <span class="chip">🗄️ 15 database migrations</span>
     <span class="chip">🔀 27 pull requests merged</span>
     <span class="chip">♟️ 3,130 of your games imported</span>
-    <span class="chip">🏁 Sprint 6 of 7 next</span>
+    <span class="chip">🏁 All 7 sprints done</span>
   </div>
   <p class="print-only" style="margin-top:2rem;color:var(--muted)">This is the printed edition. The web edition (<code>docs/guide/chess-insights-guide.html</code>) has the same text plus a chapter menu, copy buttons, quiz answers you reveal yourself, and a searchable glossary.</p>
 </header>
@@ -401,20 +401,21 @@ dl.gloss dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .93rem; }
       <div class="row"><span><b>Sprint 3</b>: insights (the SQL)</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 4</b>: pages and look</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
       <div class="row"><span><b>Sprint 5</b>: drills</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
-      <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:0"></i></div><span class="pill p-amber">next</span></div>
+      <div class="row"><span><b>Sprint 6</b>: ship it</span><div class="track"><i style="width:100%;--bc:var(--green)"></i></div><span class="pill p-green">done</span></div>
     </div>
-    <figcaption>Progress on 10 December 2026. Sprints 1, 2, 3 and 5 closed early and Sprint 4 on its due date; Sprint 6 is next.</figcaption>
+    <figcaption>Finished on 12 December 2026. Sprints 1, 2, 3, 5 and 6 closed early and Sprint 4 on its due date.</figcaption>
   </figure>
   <p>What exists today, concretely:</p>
   <ul>
     <li>A Java web app with an <b>import page</b> (type a Chess.com username, get every game of that player stored), a home page listing the imported players, and a <b>dashboard</b> per player leading to six <b>insights</b>: results by colour and time control, rating over time, results by opening, the opening tree, your leaks, and the games behind any position. Every insight can be filtered by time control, colour and dates, any game can be replayed on a board with every move judged by Stockfish, and an import shows its progress while it runs. <b>Drills</b> turn each leak where your usual move is a mistake into a card you answer on a board, coming back on a schedule, with a practice streak. Every page works on a phone, in light or dark mode, and scores 100 for accessibility.</li>
     <li>A database with twelve tables, two views, one materialized view and one domain: the games (<code>players</code>, <code>imported_players</code>, <code>games</code>, <code>positions</code>, <code>moves</code>, <code>game_moves</code>, <code>openings</code>), what Stockfish said (<code>position_analyses</code>, <code>analysed_moves</code>, <code>position_evaluations</code>), the drills (<code>drill_cards</code>, <code>drill_answers</code>), the views <code>player_games</code> and <code>move_losses</code>, the materialized view <code>position_results</code> and the <code>chess_fen</code> domain. <code>openings</code> holds 3,865 named openings; the rest hold your own games: 3,176 of them, with every position and move. Every query runs in under 100 ms, measured.</li>
-    <li>569 automated tests, all passing, that check the pages, the import's rules, the Chess.com client, the engine's conversation, the drill schedule, every query and every rule of the database.</li>
-    <li>A GitHub repository with the full history, 39 work items (issues), a project board, and a robot that runs every test on every change.</li>
-    <li>Thirty-five lessons in <code>docs/learning/</code>, plus this booklet.</li>
+    <li>586 automated tests, all passing, that check the pages, the import's rules, the Chess.com client, the engine's conversation, the drill schedule, every query and every rule of the database.</li>
+    <li>A <b>public</b> GitHub repository under the MIT licence, with the full history, 39 work items (issues), a project board, and a robot that runs every test, and builds and starts the Docker image, on every change.</li>
+    <li>The app <b>live</b> at <a href="https://chess-insights-9kgr.onrender.com">chess-insights-9kgr.onrender.com</a> (Render, with the database on Neon), on the portfolio and on the résumé. Visitors read every page; only you, signed in, import or have drill answers saved.</li>
+    <li>Thirty-six lessons in <code>docs/learning/</code>, plus this booklet.</li>
   </ul>
   <div class="box plain"><span class="tag">Where it stands</span>
-    <p>The app now helps you improve, not just see: each leak worth fixing is a drill, and Stockfish judges every move you play. What it isn't yet is public: Sprint 6 puts it on the internet, with a README and a place in the portfolio.</p>
+    <p>Finished: the app helps you improve, not just see, and it's on the internet, public and on your portfolio. From here, every merge to <code>main</code> goes live by itself.</p>
   </div>
 
   <h3>How we work, in one picture</h3>
@@ -1995,7 +1996,7 @@ Expected: a string containing "not_the_db"
       <div class="node" style="--nc: var(--orange)"><b>43020dc</b>refactor: move the home page into its own package<br><small>26 Nov 23:07</small></div><div class="arrow">← ...</div>
       <div class="node" style="--nc: var(--green)"><b>bde9309</b>Merge pull request #39<br><small>30 Nov (later commits follow)</small></div>
     </div>
-    <figcaption>The history is a chain: each commit points back to its parent. Your repo had 371 commits on <code>main</code> when this guide was built.</figcaption>
+    <figcaption>The history is a chain: each commit points back to its parent. Your repo had 394 commits on <code>main</code> when this guide was built.</figcaption>
   </figure>
 
   <h3>The three places a change lives</h3>
@@ -2087,8 +2088,8 @@ Optional body: why it was needed, when that isn't obvious from the code.</code><
   <h3>Your history, drawn</h3>
   <p>Each coloured loop is a branch: it leaves <code>main</code>, collects its commits, and returns as a merge commit. Read from top (oldest) to bottom (newest).</p>
   <figure class="fig">
-    <svg viewBox="0 0 820 11542" role="img" aria-label="The project history as branches and merges" style="width:100%;height:auto;font-family:var(--font)">
-<line x1="34" y1="20" x2="34" y2="11522" stroke="#e9edf4" stroke-width="3" opacity=".8"/>
+    <svg viewBox="0 0 820 12352" role="img" aria-label="The project history as branches and merges" style="width:100%;height:auto;font-family:var(--font)">
+<line x1="34" y1="20" x2="34" y2="12332" stroke="#e9edf4" stroke-width="3" opacity=".8"/>
 <circle cx="34" cy="33.5" r="6" fill="#e9edf4"/>
 <text x="124" y="37.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">61da457</tspan>  Start the app: Spring Boot, one page, one query</text>
 <circle cx="34" cy="60.5" r="6" fill="#e9edf4"/>
@@ -2941,8 +2942,68 @@ Optional body: why it was needed, when that isn't obvious from the code.</code><
 <text x="124" y="11485.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">6b99b93</tspan>  docs: lesson 35, gaps and islands; the streak&#x27;s timing and script</text>
 <circle cx="34" cy="11508.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
 <text x="124" y="11512.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">7424e83</tspan>  Merge pull request #92 from KalpKJ/feature/streak</text>
+<text x="118" y="11539.5" font-size="13.5" font-weight="800" fill="#60a5fa">docs/sprint-5-review<tspan fill="#8e9aad" font-weight="600">  ·  PR #93</tspan></text>
+<path d="M34 11527.5 C34 11541.5 104 11529.5 104 11545.5 L104 11579.5 C104 11593.5 34 11581.5 34 11589.5" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+<circle cx="104" cy="11562.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11566.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">b092a2e</tspan>  docs: sprint 5 review, retro and guide update</text>
+<circle cx="34" cy="11589.5" r="7" fill="#0c0f15" stroke="#60a5fa" stroke-width="3"/>
+<text x="124" y="11593.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">49e6070</tspan>  Merge pull request #93 from KalpKJ/docs/sprint-5-review</text>
+<text x="118" y="11620.5" font-size="13.5" font-weight="800" fill="#60a5fa">docs/sprint-6-plan<tspan fill="#8e9aad" font-weight="600">  ·  PR #94</tspan></text>
+<path d="M34 11608.5 C34 11622.5 104 11610.5 104 11626.5 L104 11660.5 C104 11674.5 34 11662.5 34 11670.5" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+<circle cx="104" cy="11643.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11647.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">2937358</tspan>  docs: sprint 6 plan</text>
+<circle cx="34" cy="11670.5" r="7" fill="#0c0f15" stroke="#60a5fa" stroke-width="3"/>
+<text x="124" y="11674.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">2d2f52d</tspan>  Merge pull request #94 from KalpKJ/docs/sprint-6-plan</text>
+<text x="118" y="11701.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/owner-sign-in<tspan fill="#8e9aad" font-weight="600">  ·  PR #95</tspan></text>
+<path d="M34 11689.5 C34 11703.5 104 11691.5 104 11707.5 L104 11822.5 C104 11836.5 34 11824.5 34 11832.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="11724.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11728.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">c152bc3</tspan>  test: expect only the signed-in owner to change data when an owner is s...</text>
+<circle cx="104" cy="11751.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11755.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">def0fc9</tspan>  test: the visitor&#x27;s redirect goes to /login itself</text>
+<circle cx="104" cy="11778.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11782.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">a35086c</tspan>  feat: online, only the signed-in owner imports or has drill answers saved</text>
+<circle cx="104" cy="11805.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11809.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">ecb5cdf</tspan>  docs: lesson 36 and a script to make the owner&#x27;s password hash</text>
+<circle cx="34" cy="11832.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="11836.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">216cadf</tspan>  Merge pull request #95 from KalpKJ/feature/owner-sign-in</text>
+<text x="118" y="11863.5" font-size="13.5" font-weight="800" fill="#4ade80">feature/deploy-image<tspan fill="#8e9aad" font-weight="600">  ·  PR #96</tspan></text>
+<path d="M34 11851.5 C34 11865.5 104 11853.5 104 11869.5 L104 11984.5 C104 11998.5 34 11986.5 34 11994.5" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="104" cy="11886.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11890.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">29ff782</tspan>  test: expect /ping without the database, and production settings that t...</text>
+<circle cx="104" cy="11913.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11917.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">a784e04</tspan>  feat: /ping without the database, and production settings from the host</text>
+<circle cx="104" cy="11940.5" r="5.5" fill="#c3cad6" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11944.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">b637c14</tspan>  build: a Docker image with Stockfish, render.yaml, and CI that starts t...</text>
+<circle cx="104" cy="11967.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="11971.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">1132c69</tspan>  docs: deploy.md, the steps to put the app online and keep it awake</text>
+<circle cx="34" cy="11994.5" r="7" fill="#0c0f15" stroke="#4ade80" stroke-width="3"/>
+<text x="124" y="11998.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">36b4961</tspan>  Merge pull request #96 from KalpKJ/feature/deploy-image</text>
+<text x="118" y="12025.5" font-size="13.5" font-weight="800" fill="#f472b6">fix/favicon<tspan fill="#8e9aad" font-weight="600">  ·  PR #97</tspan></text>
+<path d="M34 12013.5 C34 12027.5 104 12015.5 104 12031.5 L104 12092.5 C104 12106.5 34 12094.5 34 12102.5" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+<circle cx="104" cy="12048.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="12052.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">8b680a9</tspan>  test: expect a favicon</text>
+<circle cx="104" cy="12075.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="12079.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">58874a1</tspan>  fix: a favicon, the header&#x27;s four squares of wood</text>
+<circle cx="34" cy="12102.5" r="7" fill="#0c0f15" stroke="#f472b6" stroke-width="3"/>
+<text x="124" y="12106.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">a916c59</tspan>  Merge pull request #97 from KalpKJ/fix/favicon</text>
+<text x="118" y="12133.5" font-size="13.5" font-weight="800" fill="#60a5fa">docs/readme<tspan fill="#8e9aad" font-weight="600">  ·  PR #98</tspan></text>
+<path d="M34 12121.5 C34 12135.5 104 12123.5 104 12139.5 L104 12200.5 C104 12214.5 34 12202.5 34 12210.5" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+<circle cx="104" cy="12156.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="12160.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">a7f56f5</tspan>  docs: a README, with screenshots of the live site and the steps to run it</text>
+<circle cx="104" cy="12183.5" r="5.5" fill="#60a5fa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="12187.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">599a11f</tspan>  docs: the MIT licence</text>
+<circle cx="34" cy="12210.5" r="7" fill="#0c0f15" stroke="#60a5fa" stroke-width="3"/>
+<text x="124" y="12214.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">5e56613</tspan>  Merge pull request #98 from KalpKJ/docs/readme</text>
+<text x="118" y="12241.5" font-size="13.5" font-weight="800" fill="#f472b6">fix/favicon-link<tspan fill="#8e9aad" font-weight="600">  ·  PR #99</tspan></text>
+<path d="M34 12229.5 C34 12243.5 104 12231.5 104 12247.5 L104 12308.5 C104 12322.5 34 12310.5 34 12318.5" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+<circle cx="104" cy="12264.5" r="5.5" fill="#4ade80" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="12268.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">a28da7d</tspan>  test: expect every page to link the favicon</text>
+<circle cx="104" cy="12291.5" r="5.5" fill="#a78bfa" stroke="#0c0f15" stroke-width="2"/>
+<text x="124" y="12295.5" font-size="13.5" fill="#c3cad6"><tspan fill="#8e9aad" font-family="var(--mono)">d75e3d7</tspan>  fix: link the favicon from every page, through its versioned address</text>
+<circle cx="34" cy="12318.5" r="7" fill="#0c0f15" stroke="#f472b6" stroke-width="3"/>
+<text x="124" y="12322.5" font-size="13.5" font-weight="700" fill="#e9edf4"><tspan fill="#8e9aad" font-family="var(--mono)" font-weight="400">435e19c</tspan>  Merge pull request #99 from KalpKJ/fix/favicon-link</text>
 </svg>
-    <figcaption>All 371 commits on <code>main</code>, grouped by the branch they were made on. Green dots are <code>test:</code> or <code>feat:</code> commits, blue are <code>docs:</code>, amber are <code>chore:</code>, violet are <code>refactor:</code> or <code>fix:</code>.</figcaption>
+    <figcaption>All 394 commits on <code>main</code>, grouped by the branch they were made on. Green dots are <code>test:</code> or <code>feat:</code> commits, blue are <code>docs:</code>, amber are <code>chore:</code>, violet are <code>refactor:</code> or <code>fix:</code>.</figcaption>
   </figure>
   <div class="box try"><span class="tag">Try it: see the graph yourself</span>
     <pre><code class="lang-sh">cd C:\dev\chess-insights
@@ -2976,7 +3037,7 @@ git log --graph --oneline --all --decorate</code></pre>
   </div>
 
   <h3>Your repository</h3>
-  <p>Address: <a href="https://github.com/KalpKJ/chess-insights">github.com/KalpKJ/chess-insights</a>. It's <b>private</b>: only you (and anyone you invite) can see it. In Sprint 6 it becomes public. Along the top of the page are tabs; these are the ones we use:</p>
+  <p>Address: <a href="https://github.com/KalpKJ/chess-insights">github.com/KalpKJ/chess-insights</a>. It was private until Sprint 6, and is now <b>public</b>, under the MIT licence: anyone can read it. Along the top of the page are tabs; these are the ones we use:</p>
   <div class="tw"><table>
     <tr><th>Tab</th><th>What's there</th><th>Used for</th></tr>
     <tr><td><b>Code</b></td><td>The files on the chosen branch (default <code>main</code>), the latest commit, a <b>commits</b> link with the whole history, the <b>branches</b> list</td><td>Reading code and docs; GitHub draws <code>.md</code> files and their Mermaid diagrams</td></tr>
@@ -3092,7 +3153,7 @@ git log --graph --oneline --all --decorate</code></pre>
     <tr><td>Sprint 4: Pages and look</td><td>#25 #26 #27 #28 #52 #63 #65</td><td><span class="pill p-green">closed, 7/7</span></td></tr>
     <tr><td>Sprint 5: Drills</td><td>#80 #84 #29 #30 #31</td><td><span class="pill p-green">closed, 5/5</span></td></tr>
     <tr><td>(no milestone: the backlog)</td><td>#11 your exercise</td><td><span class="pill p-gray">open</span></td></tr>
-    <tr><td>Sprint 6: Ship</td><td>#32 #33 #34</td><td><span class="pill p-amber">next</span></td></tr>
+    <tr><td>Sprint 6: Ship</td><td>#32 #33 #34</td><td><span class="pill p-green">closed, 3/3</span></td></tr>
   </table></div>
 
   <h3>The project board</h3>
@@ -3351,7 +3412,7 @@ so that &lt;why&gt;.</code></pre>
       <div class="node" style="--nc: var(--green)"><b>Sprint 3</b>insights<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 4</b>pages<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 5</b>drills<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--blue)"><b>Sprint 6</b>ship</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 6</b>ship<br><span class="pill p-green">done</span></div>
     </div>
   </figure>
 
@@ -3460,13 +3521,16 @@ so that &lt;why&gt;.</code></pre>
   <p><b>The review and retro</b> (<code>docs/sprints/sprint-5.md</code>): 5 issues done, tests up from 399 to 569, migrations from 16 to 21, every CI run green (104 so far). Went well: measuring before deciding (48 of 268, then 79 worth drilling); no stacked pull requests; looking at every page; rules tested apart from storage; work saved once per position; every query timed. To improve: pull requests passed the 1,000-line aim; the board was rebuilt four times because the look wasn't agreed first; "it's there" said without checking what was running; a check wrote to the real database; mistakes in red tests. Actions: agree a look from options first; check the running branch before saying it's done; check with test data or a rolled-back transaction; split requests with several parts.</p>
   <p><b>You learned:</b> running another program from Java and talking to it (UCI), test doubles for a process, saving work once, a view and why a <code>WITH</code> used twice is slow, an inlined SQL function, <code>ON CONFLICT … DO UPDATE</code> and <code>xmax</code>, progressive enhancement and a web component, events between packages, winning chances, spaced repetition and Leitner boxes, Post/Redirect/Get, <code>formmethod</code>, gaps and islands, dependency inversion. <b>Lessons 29 to 35.</b></p>
 
-  <h3>Sprint 6: Ship <span class="pill p-amber">next</span></h3>
-  <p><b>Goal:</b> live on the internet, public, on your portfolio.</p>
-  <ul>
-    <li><b>#32 Host the app and its database</b>: a hosting service for the Java app and a hosted PostgreSQL. Migrations run on deploy; secrets go in the host's settings, never in Git. Stockfish must be on the server too.</li>
-    <li><b>#33 README and go public</b>: what it does, screenshots, how to run it, the architecture, what was learned. Check the history for secrets one last time, then make the repo public.</li>
-    <li><b>#34 Portfolio and résumé</b>: into the portfolio's main project list, plus a résumé bullet.</li>
-  </ul>
+  <h3>Sprint 6: Ship (11 – 12 December) <span class="pill p-green">closed</span></h3>
+  <p><b>Goal:</b> live on the internet, public, on your portfolio. <b>Met:</b> live at <a href="https://chess-insights-9kgr.onrender.com">chess-insights-9kgr.onrender.com</a>, public under MIT, second in the portfolio's projects and first on the résumé.</p>
+  <div class="tw"><table>
+    <tr><th>Issue</th><th>What, and the idea behind it</th><th>PR</th></tr>
+    <tr><td>#32</td><td>Only the <b>owner</b> changes data online: Spring Security, a <b>BCrypt hash</b> of the password in the host's settings, <b>CSRF</b> tokens on every form that posts. Then a <b>Docker</b> image with Stockfish, production settings from the host, <code>/ping</code>, and a CI job that starts the image. Render runs it, Neon holds the database, and a <b>cron job</b> keeps it awake</td><td>#95, #96, #97, #99</td></tr>
+    <tr><td>#33</td><td>The README with screenshots, the MIT licence, the history checked for secrets, then public</td><td>#98</td></tr>
+    <tr><td>#34</td><td>On the portfolio and the résumé (in the portfolio's own repository)</td><td>KalpKJ.github.io #1, #2</td></tr>
+  </table></div>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-6.md</code>): 3 issues done, tests up from 569 to 586, every CI run green (119 in all), every pull request under 700 lines. Went well: small pull requests; no secret ever passed through the chat; checks in the running app without real data; the Dockerfile proven on CI before the first deploy; the host and licence chosen from options. To improve: a placeholder in a command got pasted as it was; the favicon took two pull requests.</p>
+  <p><b>You learned:</b> authentication and authorisation, password hashing, CSRF, Docker images in stages, settings per environment, health checks, keeping a free service awake, moving a database with <code>pg_dump</code> and <code>pg_restore</code>, a README someone new can follow, licences. <b>Lesson 36</b> and <code>docs/deploy.md</code>.</p>
 
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">Which sprint used window functions, and for what?</p><button type="button">Show answer</button><div class="a"><p>Sprint 3, issue #21: <code>ROW_NUMBER() OVER (PARTITION BY time_class, day ORDER BY ended_at DESC)</code> numbers each day's games, latest first, and keeps number 1, each day's closing rating. <code>lag</code> and <code>lead</code> checked what the stored rating means.</p></div></div>
@@ -3682,7 +3746,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
     <span class="icon" aria-hidden="true">📖</span>
     <div class="num">Chapter 13</div>
     <h2>Glossary</h2>
-    <p>Every term in this booklet, A to Z, in one or two sentences. 201 entries. In the web edition, type in the box to filter.</p>
+    <p>Every term in this booklet, A to Z, in one or two sentences. 205 entries. In the web edition, type in the box to filter.</p>
     <label class="mark"><input type="checkbox"> I've read this chapter</label>
   </div>
   <input id="gloss-search" type="search" placeholder="Search the glossary, e.g. stub, FEN, merge" aria-label="Search the glossary">
@@ -3706,6 +3770,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>B-tree index</dt><dd>PostgreSQL's usual kind of index: a sorted structure that finds rows by a column's value quickly. It helps queries that filter on its first column.</dd></div>
 <div><dt>Backlog</dt><dd>The list of all work not done yet: every open issue.</dd></div>
 <div><dt>BCNF (Boyce–Codd normal form)</dt><dd>A stricter third normal form: every column set that determines other columns must be a key. The shared <code>moves</code> table is the BCNF design.</dd></div>
+<div><dt>BCrypt</dt><dd>A slow, one-way way to scramble a password. The site keeps only the scrambled form (the hash), which can check a password but never be turned back into one.</dd></div>
 <div><dt>Bean</dt><dd>An object that Spring creates and manages, such as our controller and repository, or Spring's <code>JdbcTemplate</code>.</dd></div>
 <div><dt>Branch</dt><dd>A named, separate line of work in Git. <code>main</code> is the official one; every change is made on its own branch first.</dd></div>
 <div><dt>Build</dt><dd>Turning source code into a runnable program: compile, test, package. Maven does ours.</dd></div>
@@ -3729,6 +3794,8 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>Cookie</dt><dd>A small value a website asks the browser to keep and send back with every request. Our session id travels in one.</dd></div>
 <div><dt>count(*) OVER ()</dt><dd>A window over the whole result: every row gets the total number of rows, worked out before <code>LIMIT</code>. "The 20 most costly of 268 leaks".</dd></div>
 <div><dt>CRLF / LF</dt><dd>The invisible line-ending characters. Windows uses CRLF, Linux and macOS use LF. Git converts between them; its warnings about it are harmless.</dd></div>
+<div><dt>Cron job</dt><dd>A command a server runs on a schedule, such as "every 10 minutes". Here, one asks /ping to keep the app awake.</dd></div>
+<div><dt>CSRF (cross-site request forgery)</dt><dd>Another website making your browser post a form to this one while you're signed in. Stopped by a secret token in every form that only this site's own pages know.</dd></div>
 <div><dt>CTE (common table expression)</dt><dd>A named temporary result inside one query, written <code>WITH name AS (SELECT ...)</code>. Coming in Sprint 3.</dd></div>
 <div><dt>Dark mode</dt><dd>Light text on a dark background. The page follows the computer's setting through the CSS <code>prefers-color-scheme</code> media query, which swaps the values of the colour variables.</dd></div>
 <div><dt>Definition of Done</dt><dd>The list of conditions an issue must meet before it counts as done (tests first, CI green, docs updated, no secrets, reviewed and merged).</dd></div>
@@ -3737,6 +3804,7 @@ EXPLAIN ANALYZE SELECT ...;           -- how a query ran, and how long each step
 <div><dt>Dependency injection</dt><dd>A class lists what it needs in its constructor and something else (Spring) supplies it.</dd></div>
 <div><dt>Dependency inversion</dt><dd>The D in SOLID: a part depends on an interface it owns, and others plug into it, so dependencies can point one way only.</dd></div>
 <div><dt>DISTINCT ON</dt><dd>PostgreSQL's way to keep the first row of each group, in <code>ORDER BY</code>'s order. Used for each game's deepest named opening.</dd></div>
+<div><dt>Docker image</dt><dd>A packaged copy of an app with everything it needs to run (here, Java and Stockfish), which a host like Render starts as it is.</dd></div>
 <div><dt>Domain (PostgreSQL)</dt><dd>A named type made of an existing type plus rules, e.g. <code>chess_fen</code>: text that must be a FEN without move counters. Write the rule once, use it on many columns.</dd></div>
 <div><dt>Dummy</dt><dd>A test double passed only because a method needs an argument; never actually used.</dd></div>
 <div><dt>ECO code</dt><dd>Encyclopaedia of Chess Openings code: a letter A–E and two digits, like <code>B90</code> for the Najdorf.</dd></div>
