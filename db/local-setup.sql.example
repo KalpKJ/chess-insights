@@ -1,0 +1,8 @@
+-- Creates the app's own database account and database on this computer.
+-- Copy this file to db/local-setup.sql (Git ignores that name), replace
+-- CHOOSE-A-PASSWORD with a password of your own, and run it once as the
+-- postgres superuser:
+--   psql -U postgres -f db/local-setup.sql
+-- Put the same password in local.properties.
+CREATE ROLE chess_insights WITH LOGIN PASSWORD 'CHOOSE-A-PASSWORD';
+CREATE DATABASE chess_insights OWNER chess_insights;
