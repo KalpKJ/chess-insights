@@ -76,10 +76,82 @@
 - #11, Kalp's exercise: still in the backlog.
 - A custom domain: an `onrender.com` address is enough for now.
 
-## Review
+## Review: what shipped
 
-(At the end of the sprint.)
+Finished on 12 December, six days before the due date.
+
+| Issue | What | Pull request |
+|---|---|---|
+| #32 | Online, only the signed-in owner changes data (Spring Security, a BCrypt hash in the host's settings, CSRF tokens on every posting form) | #95 |
+| #32 | A Docker image with Stockfish, production settings, `/ping`, `render.yaml`, CI that starts the image, and `docs/deploy.md` | #96 |
+| #32 | Live on Render with Neon, the data copied, a Hostinger cron job keeping it awake; a favicon, linked from every page | #97, #99 |
+| #33 | The README with screenshots of the live site, the MIT licence, and the repository made public | #98 |
+| #34 | On the portfolio (second in the main projects, and in place of Ask the Gita) and first on the résumé | KalpKJ.github.io #1, #2 |
+
+Also: the sprint 6 plan (#94) and lesson 36.
+
+**The sprint goal was met.** Chess Insights is live at
+<https://chess-insights-9kgr.onrender.com>, public at
+<https://github.com/KalpKJ/chess-insights>, and on the portfolio.
+
+- **Free:** Render, Neon and a friend's cron job.
+- **Always awake:** after 21 minutes with no other visits, `/ping`
+  answered in 0.4 s.
+- **Live checks:** every page loads in 0.2–1.3 s once warm, Lighthouse
+  accessibility is 100, nothing scrolls sideways at 375 px, and visitors
+  can't import or save answers.
+- **A fresh clone,** set up from the README, passed every test and ran.
+
+### Found by looking, not in the plan
+
+- **Two restores, and one check too early.** `pg_restore` ran twice: the
+  second run's "already exists" errors were harmless. A check run before
+  the restore finished said `games` didn't exist. Counting the tables in
+  each schema settled it.
+- **No favicon.** Browsers ask for `/favicon.ico` by themselves, so every
+  live page logged a 404. Adding the file wasn't enough, because a browser
+  that had seen the 404 kept showing no icon, so every page now links it.
+- **One failed deploy** (#98, docs only), on Render's side. The site kept
+  serving the previous version, and the next deploy succeeded.
+- **`git stash` doesn't hide new files,** so a "red" run of the favicon
+  test passed. Moving the file away proved it red.
+
+### Numbers at the end of the project
+
+| | Sprint 0 | Sprint 1 | Sprint 2 | Sprint 3 | Sprint 4 | Sprint 5 | Sprint 6 |
+|---|---|---|---|---|---|---|---|
+| Tests | 5 | 69 | 146 | 295 | 399 | 569 | 586 |
+| Migrations | 0 | 9 | 9 | 15 | 16 | 21 | 21 |
+| Largest pull request (lines added) | | 8,269 (mostly data) | 838 | 1,872 | 1,087 | 3,891 | 665 |
+| CI runs, all green | 6 | 12 more (18) | 14 more (32) | 18 more (50) | 27 more (77) | 27 more (104) | 15 more (119) |
+
+**Not done:** #11, Kalp's Lesson 1 exercise, is closed as not planned.
 
 ## Retro
 
-(At the end of the sprint.)
+**Went well**
+
+- **Small pull requests again.** Every one was under 700 lines (a Sprint 5
+  action).
+- **No secrets passed through the chat.** Kalp ran every command that
+  needed a password, and Render holds only the owner's password hash.
+- **Checked in the running app, without real data** (a Sprint 5 action).
+  The owner rules were checked as a visitor on a local jar, and the image
+  on CI against an empty database.
+- **The Dockerfile was proven before the first deploy,** by a CI job,
+  since the laptop has no Docker.
+- **Choices were made from options.** The host (three paths, then the
+  Hostinger question) and the licence were Kalp's picks.
+
+**To improve**
+
+- **Instructions with placeholders invite pasting them as they are.**
+  `PASTE-NEON-LINE-HERE` ended up in a command. Next time, give an empty
+  `""` and say where to paste.
+- **The favicon took two pull requests.** A file, then the link; checking
+  how browsers ask for it would have made it one.
+
+**After the project**
+
+- Keep `main` deployable: every merge goes live.
+- If the cron job stops, the site only sleeps; cron-job.org is the backup.

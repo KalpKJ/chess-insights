@@ -17,7 +17,7 @@
       <div class="node" style="--nc: var(--green)"><b>Sprint 3</b>insights<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 4</b>pages<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
       <div class="node" style="--nc: var(--green)"><b>Sprint 5</b>drills<br><span class="pill p-green">done</span></div><div class="arrow">→</div>
-      <div class="node" style="--nc: var(--blue)"><b>Sprint 6</b>ship</div>
+      <div class="node" style="--nc: var(--green)"><b>Sprint 6</b>ship<br><span class="pill p-green">done</span></div>
     </div>
   </figure>
 
@@ -126,13 +126,16 @@
   <p><b>The review and retro</b> (<code>docs/sprints/sprint-5.md</code>): 5 issues done, tests up from 399 to 569, migrations from 16 to 21, every CI run green (104 so far). Went well: measuring before deciding (48 of 268, then 79 worth drilling); no stacked pull requests; looking at every page; rules tested apart from storage; work saved once per position; every query timed. To improve: pull requests passed the 1,000-line aim; the board was rebuilt four times because the look wasn't agreed first; "it's there" said without checking what was running; a check wrote to the real database; mistakes in red tests. Actions: agree a look from options first; check the running branch before saying it's done; check with test data or a rolled-back transaction; split requests with several parts.</p>
   <p><b>You learned:</b> running another program from Java and talking to it (UCI), test doubles for a process, saving work once, a view and why a <code>WITH</code> used twice is slow, an inlined SQL function, <code>ON CONFLICT … DO UPDATE</code> and <code>xmax</code>, progressive enhancement and a web component, events between packages, winning chances, spaced repetition and Leitner boxes, Post/Redirect/Get, <code>formmethod</code>, gaps and islands, dependency inversion. <b>Lessons 29 to 35.</b></p>
 
-  <h3>Sprint 6: Ship <span class="pill p-amber">next</span></h3>
-  <p><b>Goal:</b> live on the internet, public, on your portfolio.</p>
-  <ul>
-    <li><b>#32 Host the app and its database</b>: a hosting service for the Java app and a hosted PostgreSQL. Migrations run on deploy; secrets go in the host's settings, never in Git. Stockfish must be on the server too.</li>
-    <li><b>#33 README and go public</b>: what it does, screenshots, how to run it, the architecture, what was learned. Check the history for secrets one last time, then make the repo public.</li>
-    <li><b>#34 Portfolio and résumé</b>: into the portfolio's main project list, plus a résumé bullet.</li>
-  </ul>
+  <h3>Sprint 6: Ship (11 – 12 December) <span class="pill p-green">closed</span></h3>
+  <p><b>Goal:</b> live on the internet, public, on your portfolio. <b>Met:</b> live at <a href="https://chess-insights-9kgr.onrender.com">chess-insights-9kgr.onrender.com</a>, public under MIT, second in the portfolio's projects and first on the résumé.</p>
+  <div class="tw"><table>
+    <tr><th>Issue</th><th>What, and the idea behind it</th><th>PR</th></tr>
+    <tr><td>#32</td><td>Only the <b>owner</b> changes data online: Spring Security, a <b>BCrypt hash</b> of the password in the host's settings, <b>CSRF</b> tokens on every form that posts. Then a <b>Docker</b> image with Stockfish, production settings from the host, <code>/ping</code>, and a CI job that starts the image. Render runs it, Neon holds the database, and a <b>cron job</b> keeps it awake</td><td>#95, #96, #97, #99</td></tr>
+    <tr><td>#33</td><td>The README with screenshots, the MIT licence, the history checked for secrets, then public</td><td>#98</td></tr>
+    <tr><td>#34</td><td>On the portfolio and the résumé (in the portfolio's own repository)</td><td>KalpKJ.github.io #1, #2</td></tr>
+  </table></div>
+  <p><b>The review and retro</b> (<code>docs/sprints/sprint-6.md</code>): 3 issues done, tests up from 569 to 586, every CI run green (119 in all), every pull request under 700 lines. Went well: small pull requests; no secret ever passed through the chat; checks in the running app without real data; the Dockerfile proven on CI before the first deploy; the host and licence chosen from options. To improve: a placeholder in a command got pasted as it was; the favicon took two pull requests.</p>
+  <p><b>You learned:</b> authentication and authorisation, password hashing, CSRF, Docker images in stages, settings per environment, health checks, keeping a free service awake, moving a database with <code>pg_dump</code> and <code>pg_restore</code>, a README someone new can follow, licences. <b>Lesson 36</b> and <code>docs/deploy.md</code>.</p>
 
   <h3>Check yourself</h3>
   <div class="quiz"><p class="q">Which sprint used window functions, and for what?</p><button type="button">Show answer</button><div class="a"><p>Sprint 3, issue #21: <code>ROW_NUMBER() OVER (PARTITION BY time_class, day ORDER BY ended_at DESC)</code> numbers each day's games, latest first, and keeps number 1, each day's closing rating. <code>lag</code> and <code>lead</code> checked what the stored rating means.</p></div></div>
