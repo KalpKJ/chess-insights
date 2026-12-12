@@ -9,3 +9,6 @@ src/main/resources/static/pieces/** -text
 
 # gchessboard, kept exactly as published.
 src/main/resources/static/js/vendor/** -text
+
+# The favicon is a binary image.
+src/main/resources/static/favicon.ico binary
